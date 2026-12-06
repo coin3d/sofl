@@ -129,6 +129,27 @@ report_prepare(
 find_package(OpenGL REQUIRED)
 find_package(FLTK REQUIRED CONFIG)
 
+# SoFl and the programs that use it must all link the same FLTK libraries:
+# mixing the static and the shared FLTK duplicates its symbols. Use the
+# shared FLTK libraries when available. With MSVC, FLTK builds a single
+# shared library which also contains fltk_gl and fltk_images, so there are
+# no fltk::gl-shared and fltk::images-shared targets.
+if(TARGET fltk::fltk-shared)
+  set(SO${GUI}_FLTK_LIBRARIES fltk::fltk-shared)
+  set(SO${GUI}_FLTK_GL_LIBRARIES)
+  set(SO${GUI}_FLTK_IMAGES_LIBRARIES)
+  if(TARGET fltk::gl-shared)
+    set(SO${GUI}_FLTK_GL_LIBRARIES fltk::gl-shared)
+  endif()
+  if(TARGET fltk::images-shared)
+    set(SO${GUI}_FLTK_IMAGES_LIBRARIES fltk::images-shared)
+  endif()
+else()
+  set(SO${GUI}_FLTK_LIBRARIES fltk::fltk)
+  set(SO${GUI}_FLTK_GL_LIBRARIES fltk::gl)
+  set(SO${GUI}_FLTK_IMAGES_LIBRARIES fltk::images)
+endif()
+
 # On Mac OS X, GLX is provided as a separate OpenGL implementation, different
 # from the standard OpenGL framework which provides support for GLUT and native
 # Mac OS X applications.
