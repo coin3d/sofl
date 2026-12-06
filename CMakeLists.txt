@@ -213,6 +213,10 @@ endforeach()
 set(GUI_TOOLKIT_VERSION ${FLTK_VERSION_MAJOR}.${FLTK_VERSION_MINOR}.${FLTK_VERSION_PATCH})
 
 if(WIN32)
+  # config.h includes <winsock2.h>: keep <windows.h>, included by the
+  # FLTK and Coin OpenGL headers, from including the old <winsock.h>,
+  # which conflicts with it.
+  add_compile_definitions(WIN32_LEAN_AND_MEAN)
   if(MINGW)
     set(SO${GUI}_DEFAULT_SHARED_POSTFIX "")
     set(SO${GUI}_DEFAULT_STATIC_POSTFIX "")
