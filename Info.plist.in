@@ -1,0 +1,28 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple Computer//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<plist version="1.0">
+<dict>
+    <key>CFBundleDevelopmentRegion</key>
+    <string>English</string>
+    <key>CFBundleExecutable</key>
+    <string>SoFl</string>
+    <key>CFBundleGetInfoString</key>
+    <string>SoFl framework, Copyright (c) 2025, Fabrizio Morciano</string>
+    <key>CFBundleIdentifier</key>
+    <string>org.coin3d.SoFl.framework</string>
+    <key>CFBundleInfoDictionaryVersion</key>
+    <string>0.1</string>
+    <key>CFBundlePackageType</key>
+    <string>FMWK</string>
+    <key>CFBundleShortVersionString</key>
+    <string>@SOFL_VERSION@</string>
+    <key>CFBundleSignature</key>
+    <string>????</string>
+    <key>CFBundleVersion</key>
+    <string>@SOFL_VERSION@</string>
+    <key>NSHumanReadableCopyright</key>
+    <string>Copyright (C) Copyright (c) 2025, Fabrizio Morciano</string>
+    <key>CSResourcesFileMapped</key>
+    <true/>
+</dict>
+</plist>

@@ -44,6 +44,11 @@ runs:
       run: |
         src_dir="${RUNNER_TEMP//\\//}/fltk_source_dir"
         git clone --depth 1 --branch "release-${FLTK_VERSION}" https://github.com/fltk/fltk "${src_dir}"
+        # Recent MSVC versions provide copysign() as an intrinsic, which
+        # FL/math.h must not redefine. Apply the fix of FLTK branch-1.4,
+        # not part of a release yet.
+        sed -i.orig 's/&& !defined(__MINGW32__)$/&\&\& (!defined(_MSC_VER) || _MSC_VER < 1800)/' "${src_dir}/FL/math.h"
+        grep -n '_MSC_VER < 1800' "${src_dir}/FL/math.h"
         cmake -S "${src_dir}" -B "${src_dir}/build" \
           -DCMAKE_BUILD_TYPE=Release \
           -DCMAKE_INSTALL_PREFIX="${FLTK_PREFIX}" \

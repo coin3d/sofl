@@ -32,7 +32,7 @@
 
 #include "Inventor/Fl/SoFlGLWidget.h"
 
-#include <GL/gl.h>
+#include <FL/gl.h>
 
 #include "Inventor/Fl/SoFlGLWidgetP.h"
 #include "Inventor/Fl/widgets/SoFlGLArea.h"

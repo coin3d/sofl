@@ -37,7 +37,7 @@
 
 #include <Inventor/SbTime.h>
 
-#include <GL/glx.h>
+#include <FL/gl.h>
 #include "sofldefs.h"
 
 #define PRIVATE(obj) ((obj)->pimpl)
