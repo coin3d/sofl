@@ -1,0 +1,1189 @@
+<!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Transitional//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-transitional.dtd">
+<html xmlns="http://www.w3.org/1999/xhtml">
+<head>
+<meta http-equiv="Content-Type" content="text/xhtml;charset=UTF-8"/>
+<meta http-equiv="X-UA-Compatible" content="IE=9"/>
+<meta name="generator" content="Doxygen 1.10.0"/>
+<meta name="viewport" content="width=device-width, initial-scale=1"/>
+<!-- BEGIN opengraph metadata -->
+<meta property="og:title" content="Doxygen Awesome" />
+<meta property="og:image" content="https://repository-images.githubusercontent.com/348492097/4f16df80-88fb-11eb-9d31-4015ff22c452" />
+<meta property="og:description" content="Custom CSS theme for doxygen html-documentation with lots of customization parameters." />
+<meta property="og:url" content="https://jothepro.github.io/doxygen-awesome-css/" />
+<!-- END opengraph metadata -->
+<!-- BEGIN twitter metadata -->
+<meta name="twitter:image:src" content="https://repository-images.githubusercontent.com/348492097/4f16df80-88fb-11eb-9d31-4015ff22c452" />
+<meta name="twitter:title" content="Doxygen Awesome" />
+<meta name="twitter:description" content="Custom CSS theme for doxygen html-documentation with lots of customization parameters." />
+<!-- END twitter metadata -->
+<title>SoFl: SoFlConstrainedViewer Class Reference</title>
+<link href="tabs.css" rel="stylesheet" type="text/css"/>
+<link rel="icon" type="image/svg+xml" href="logo.drawio.svg"/>
+<script type="text/javascript" src="jquery.js"></script>
+<script type="text/javascript" src="dynsections.js"></script>
+<script type="text/javascript" src="doxygen-awesome-darkmode-toggle.js"></script>
+<script type="text/javascript" src="doxygen-awesome-fragment-copy-button.js"></script>
+<script type="text/javascript" src="doxygen-awesome-paragraph-link.js"></script>
+<script type="text/javascript" src="doxygen-awesome-interactive-toc.js"></script>
+<script type="text/javascript" src="doxygen-awesome-tabs.js"></script>
+<script type="text/javascript" src="toggle-alternative-theme.js"></script>
+<script type="text/javascript">
+    DoxygenAwesomeFragmentCopyButton.init()
+    DoxygenAwesomeDarkModeToggle.init()
+    DoxygenAwesomeParagraphLink.init()
+    DoxygenAwesomeInteractiveToc.init()
+    DoxygenAwesomeTabs.init()
+</script>
+<link href="navtree.css" rel="stylesheet" type="text/css"/>
+<script type="text/javascript" src="resize.js"></script>
+<script type="text/javascript" src="navtreedata.js"></script>
+<script type="text/javascript" src="navtree.js"></script>
+<script type="text/javascript" src="cookie.js"></script>
+<link href="search/search.css" rel="stylesheet" type="text/css"/>
+<script type="text/javascript" src="search/searchdata.js"></script>
+<script type="text/javascript" src="search/search.js"></script>
+<link href="doxygen.css" rel="stylesheet" type="text/css" />
+<link href="doxygen-awesome.css" rel="stylesheet" type="text/css"/>
+<link href="custom.css" rel="stylesheet" type="text/css"/>
+<link href="doxygen-awesome-sidebar-only.css" rel="stylesheet" type="text/css"/>
+<link href="doxygen-awesome-sidebar-only-darkmode-toggle.css" rel="stylesheet" type="text/css"/>
+<link href="custom-alternative.css" rel="stylesheet" type="text/css"/>
+</head>
+<body>
+<!-- https://tholman.com/github-corners/ -->
+<a href="https://github.com/coin3d/sofl" class="github-corner" title="View source on GitHub" target="_blank" rel="noopener noreferrer">
+    <svg viewBox="0 0 250 250" width="40" height="40" style="position: absolute; top: 0; border: 0; right: 0; z-index: 99;" aria-hidden="true">
+    <path d="M0,0 L115,115 L130,115 L142,142 L250,250 L250,0 Z"></path><path d="M128.3,109.0 C113.8,99.7 119.0,89.6 119.0,89.6 C122.0,82.7 120.5,78.6 120.5,78.6 C119.2,72.0 123.4,76.3 123.4,76.3 C127.3,80.9 125.5,87.3 125.5,87.3 C122.9,97.6 130.6,101.9 134.4,103.2" fill="currentColor" style="transform-origin: 130px 106px;" class="octo-arm"></path><path d="M115.0,115.0 C114.9,115.1 118.7,116.5 119.8,115.4 L133.7,101.6 C136.9,99.2 139.9,98.4 142.2,98.6 C133.8,88.0 127.5,74.4 143.8,58.0 C148.5,53.4 154.0,51.2 159.7,51.0 C160.3,49.4 163.2,43.6 171.4,40.1 C171.4,40.1 176.1,42.5 178.8,56.2 C183.1,58.6 187.2,61.8 190.9,65.4 C194.5,69.0 197.7,73.2 200.1,77.6 C213.8,80.2 216.3,84.9 216.3,84.9 C212.7,93.1 206.9,96.0 205.4,96.6 C205.1,102.4 203.0,107.8 198.3,112.5 C181.9,128.9 168.3,122.5 157.7,114.1 C157.9,116.9 156.7,120.9 152.7,124.9 L141.0,136.5 C139.8,137.7 141.6,141.9 141.8,141.8 Z" fill="currentColor" class="octo-body"></path></svg></a><style>.github-corner:hover .octo-arm{animation:octocat-wave 560ms ease-in-out}@keyframes octocat-wave{0%,100%{transform:rotate(0)}20%,60%{transform:rotate(-25deg)}40%,80%{transform:rotate(10deg)}}@media (max-width:500px){.github-corner:hover .octo-arm{animation:none}.github-corner .octo-arm{animation:octocat-wave 560ms ease-in-out}}</style>
+<div id="top"><!-- do not remove this div, it is closed by doxygen! -->
+<div id="titlearea">
+<table cellspacing="0" cellpadding="0">
+ <tbody>
+ <tr style="height: 56px;">
+  <td id="projectlogo"><img alt="Logo" src="Coin_logo.png"/></td>
+  <td id="projectalign" style="padding-left: 0.5em;">
+   <div id="projectname">SoFl
+   &#160;<span id="projectnumber">0.0.4</span>
+   </div>
+   <div id="projectbrief">Coin3D GUI toolkit binding</div>
+  </td>
+ </tr>
+ </tbody>
+</table>
+</div>
+<!-- end header part -->
+<!-- Generated by Doxygen 1.10.0 -->
+<script type="text/javascript">
+/* @license magnet:?xt=urn:btih:d3d9a9a6595521f9666a5e94cc830dab83b65699&amp;dn=expat.txt MIT */
+var searchBox = new SearchBox("searchBox", "search/",'.html');
+/* @license-end */
+</script>
+<script type="text/javascript" src="menudata.js"></script>
+<script type="text/javascript" src="menu.js"></script>
+<script type="text/javascript">
+/* @license magnet:?xt=urn:btih:d3d9a9a6595521f9666a5e94cc830dab83b65699&amp;dn=expat.txt MIT */
+$(function() {
+  initMenu('',true,false,'search.php','Search');
+  $(function() { init_search(); });
+});
+/* @license-end */
+</script>
+<div id="main-nav"></div>
+</div><!-- top -->
+<div id="side-nav" class="ui-resizable side-nav-resizable">
+  <div id="nav-tree">
+    <div id="nav-tree-contents">
+      <div id="nav-sync" class="sync"></div>
+    </div>
+  </div>
+  <div id="splitbar" style="-moz-user-select:none;" 
+       class="ui-resizable-handle">
+  </div>
+</div>
+<script type="text/javascript">
+/* @license magnet:?xt=urn:btih:d3d9a9a6595521f9666a5e94cc830dab83b65699&amp;dn=expat.txt MIT */
+$(function(){initNavTree('classSoFlConstrainedViewer.html',''); initResizable(); });
+/* @license-end */
+</script>
+<div id="doc-content">
+<!-- window showing the filter options -->
+<div id="MSearchSelectWindow"
+     onmouseover="return searchBox.OnSearchSelectShow()"
+     onmouseout="return searchBox.OnSearchSelectHide()"
+     onkeydown="return searchBox.OnSearchSelectKey(event)">
+</div>
+
+<!-- iframe showing the search results (closed by default) -->
+<div id="MSearchResultsWindow">
+<div id="MSearchResults">
+<div class="SRPage">
+<div id="SRIndex">
+<div id="SRResults"></div>
+<div class="SRStatus" id="Loading">Loading...</div>
+<div class="SRStatus" id="Searching">Searching...</div>
+<div class="SRStatus" id="NoMatches">No Matches</div>
+</div>
+</div>
+</div>
+</div>
+
+<div class="header">
+  <div class="summary">
+<a href="#pub-methods">Public Member Functions</a> &#124;
+<a href="#pro-methods">Protected Member Functions</a> &#124;
+<a href="classSoFlConstrainedViewer-members.html">List of all members</a>  </div>
+  <div class="headertitle"><div class="title">SoFlConstrainedViewer Class Reference<div class="ingroups"><a class="el" href="group__components.html">Fl Components</a> &#124; <a class="el" href="group__viewers.html">Fl Viewer Components</a></div></div></div>
+</div><!--header-->
+<div class="contents">
+
+<p>The <a class="el" href="classSoFlConstrainedViewer.html" title="The SoFlConstrainedViewer class is the superclass for viewers with constrains on the viewpoint.">SoFlConstrainedViewer</a> class is the superclass for viewers with constrains on the viewpoint.  
+ <a href="#details">More...</a></p>
+
+<p><code>#include &lt;<a class="el" href="SoFlConstrainedViewer_8h_source.html">Inventor/Fl/viewers/SoFlConstrainedViewer.h</a>&gt;</code></p>
+<div class="dynheader">
+Inheritance diagram for SoFlConstrainedViewer:</div>
+<div class="dyncontent">
+ <div class="center">
+  <img src="classSoFlConstrainedViewer.png" usemap="#SoFlConstrainedViewer_map" alt=""/>
+  <map id="SoFlConstrainedViewer_map" name="SoFlConstrainedViewer_map">
+<area href="classSoFlFullViewer.html" title="The SoFlFullViewer class adds some user interface components to the viewer canvas." alt="SoFlFullViewer" shape="rect" coords="0,280,146,304"/>
+<area href="classSoFlViewer.html" title="The SoFlViewer class is the top level base viewer class." alt="SoFlViewer" shape="rect" coords="0,224,146,248"/>
+<area href="classSoFlRenderArea.html" title="The SoFlRenderArea class adds scene graph handling and event management." alt="SoFlRenderArea" shape="rect" coords="0,168,146,192"/>
+<area href="classSoFlGLWidget.html" title="The SoFlGLWidget class manages OpenGL contexts." alt="SoFlGLWidget" shape="rect" coords="0,112,146,136"/>
+<area href="classSoFlComponent.html" title="The SoFlComponent class is the base class for all GUI components." alt="SoFlComponent" shape="rect" coords="0,56,146,80"/>
+<area href="classSoFlObject.html" title="The SoFlObject class is the common superclass for all SoFl component classes." alt="SoFlObject" shape="rect" coords="0,0,146,24"/>
+<area href="classSoFlFlyViewer.html" title="The SoFlFlyViewer class implements controls for moving the camera in a &quot;flying&quot; motion." alt="SoFlFlyViewer" shape="rect" coords="0,392,146,416"/>
+  </map>
+</div></div>
+<table class="memberdecls">
+<tr class="heading"><td colspan="2"><h2 class="groupheader"><a id="pub-methods" name="pub-methods"></a>
+Public Member Functions</h2></td></tr>
+<tr class="memitem:acff6af7c1e587ec62c227eb1a4a35a06" id="r_acff6af7c1e587ec62c227eb1a4a35a06"><td class="memItemLeft" align="right" valign="top">const SbVec3f &amp;&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#acff6af7c1e587ec62c227eb1a4a35a06">getUpDirection</a> (void) const</td></tr>
+<tr class="separator:acff6af7c1e587ec62c227eb1a4a35a06"><td class="memSeparator" colspan="2">&#160;</td></tr>
+<tr class="memitem:a7a60b17199eb43455f1181198efebe7a" id="r_a7a60b17199eb43455f1181198efebe7a"><td class="memItemLeft" align="right" valign="top">virtual void&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a7a60b17199eb43455f1181198efebe7a">resetToHomePosition</a> (void)</td></tr>
+<tr class="separator:a7a60b17199eb43455f1181198efebe7a"><td class="memSeparator" colspan="2">&#160;</td></tr>
+<tr class="memitem:a267882da3306e470a10b507babc6ca1e" id="r_a267882da3306e470a10b507babc6ca1e"><td class="memItemLeft" align="right" valign="top">virtual void&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a267882da3306e470a10b507babc6ca1e">saveHomePosition</a> (void)</td></tr>
+<tr class="separator:a267882da3306e470a10b507babc6ca1e"><td class="memSeparator" colspan="2">&#160;</td></tr>
+<tr class="memitem:a9f84f2cda664074c9e6ec5fadb8a27b2" id="r_a9f84f2cda664074c9e6ec5fadb8a27b2"><td class="memItemLeft" align="right" valign="top">virtual void&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a9f84f2cda664074c9e6ec5fadb8a27b2">setCamera</a> (SoCamera *newcam)</td></tr>
+<tr class="separator:a9f84f2cda664074c9e6ec5fadb8a27b2"><td class="memSeparator" colspan="2">&#160;</td></tr>
+<tr class="memitem:a138717f49c679f4bb24c1d3b30922168" id="r_a138717f49c679f4bb24c1d3b30922168"><td class="memItemLeft" align="right" valign="top">void&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a138717f49c679f4bb24c1d3b30922168">setUpDirection</a> (const SbVec3f &amp;dir)</td></tr>
+<tr class="separator:a138717f49c679f4bb24c1d3b30922168"><td class="memSeparator" colspan="2">&#160;</td></tr>
+<tr class="inherit_header pub_methods_classSoFlFullViewer"><td colspan="2" onclick="javascript:dynsection.toggleInherit('pub_methods_classSoFlFullViewer')"><img src="closed.png" alt="-"/>&#160;Public Member Functions inherited from <a class="el" href="classSoFlFullViewer.html">SoFlFullViewer</a></td></tr>
+<tr class="memitem:adcc93e2f048c2e4aec1396f867595806 inherit pub_methods_classSoFlFullViewer" id="r_adcc93e2f048c2e4aec1396f867595806"><td class="memItemLeft" align="right" valign="top">void&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="classSoFlFullViewer.html#adcc93e2f048c2e4aec1396f867595806">addAppPushButton</a> (Fl_Window *newButton)</td></tr>
+<tr class="separator:adcc93e2f048c2e4aec1396f867595806 inherit pub_methods_classSoFlFullViewer"><td class="memSeparator" colspan="2">&#160;</td></tr>
+<tr class="memitem:a75e92f000e59f1bba6a85926a54c4616 inherit pub_methods_classSoFlFullViewer" id="r_a75e92f000e59f1bba6a85926a54c4616"><td class="memItemLeft" align="right" valign="top">int&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="classSoFlFullViewer.html#a75e92f000e59f1bba6a85926a54c4616">findAppPushButton</a> (Fl_Window *oldButton) const</td></tr>
+<tr class="separator:a75e92f000e59f1bba6a85926a54c4616 inherit pub_methods_classSoFlFullViewer"><td class="memSeparator" colspan="2">&#160;</td></tr>
+<tr class="memitem:aa84603f11f3c3b5bd3cf7a2fe9d47912 inherit pub_methods_classSoFlFullViewer" id="r_aa84603f11f3c3b5bd3cf7a2fe9d47912"><td class="memItemLeft" align="right" valign="top">Fl_Window *&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="classSoFlFullViewer.html#aa84603f11f3c3b5bd3cf7a2fe9d47912">getAppPushButtonParent</a> (void) const</td></tr>
+<tr class="separator:aa84603f11f3c3b5bd3cf7a2fe9d47912 inherit pub_methods_classSoFlFullViewer"><td class="memSeparator" colspan="2">&#160;</td></tr>
+<tr class="memitem:acde9f48f2f4b2804d07481a0b8909d81 inherit pub_methods_classSoFlFullViewer" id="r_acde9f48f2f4b2804d07481a0b8909d81"><td class="memItemLeft" align="right" valign="top">Fl_Window *&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="classSoFlFullViewer.html#acde9f48f2f4b2804d07481a0b8909d81">getRenderAreaWidget</a> (void) const</td></tr>
+<tr class="separator:acde9f48f2f4b2804d07481a0b8909d81 inherit pub_methods_classSoFlFullViewer"><td class="memSeparator" colspan="2">&#160;</td></tr>
+<tr class="memitem:aeaf4950a3fbbf0fff47af09010637ca1 inherit pub_methods_classSoFlFullViewer" id="r_aeaf4950a3fbbf0fff47af09010637ca1"><td class="memItemLeft" align="right" valign="top">void&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="classSoFlFullViewer.html#aeaf4950a3fbbf0fff47af09010637ca1">insertAppPushButton</a> (Fl_Window *newButton, int index)</td></tr>
+<tr class="separator:aeaf4950a3fbbf0fff47af09010637ca1 inherit pub_methods_classSoFlFullViewer"><td class="memSeparator" colspan="2">&#160;</td></tr>
+<tr class="memitem:a18fcc036f99769de822403273a7215c5 inherit pub_methods_classSoFlFullViewer" id="r_a18fcc036f99769de822403273a7215c5"><td class="memItemLeft" align="right" valign="top">SbBool&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="classSoFlFullViewer.html#a18fcc036f99769de822403273a7215c5">isDecoration</a> (void) const</td></tr>
+<tr class="separator:a18fcc036f99769de822403273a7215c5 inherit pub_methods_classSoFlFullViewer"><td class="memSeparator" colspan="2">&#160;</td></tr>
+<tr class="memitem:aae942cfe0bdabec452bbef6d83957d52 inherit pub_methods_classSoFlFullViewer" id="r_aae942cfe0bdabec452bbef6d83957d52"><td class="memItemLeft" align="right" valign="top">SbBool&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="classSoFlFullViewer.html#aae942cfe0bdabec452bbef6d83957d52">isPopupMenuEnabled</a> (void) const</td></tr>
+<tr class="separator:aae942cfe0bdabec452bbef6d83957d52 inherit pub_methods_classSoFlFullViewer"><td class="memSeparator" colspan="2">&#160;</td></tr>
+<tr class="memitem:a9c37c9ad8f8b476c4eeec7c1444332c6 inherit pub_methods_classSoFlFullViewer" id="r_a9c37c9ad8f8b476c4eeec7c1444332c6"><td class="memItemLeft" align="right" valign="top">int&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="classSoFlFullViewer.html#a9c37c9ad8f8b476c4eeec7c1444332c6">lengthAppPushButton</a> (void) const</td></tr>
+<tr class="separator:a9c37c9ad8f8b476c4eeec7c1444332c6 inherit pub_methods_classSoFlFullViewer"><td class="memSeparator" colspan="2">&#160;</td></tr>
+<tr class="memitem:a885cce0fbf60ca2f640ca513f41c11cd inherit pub_methods_classSoFlFullViewer" id="r_a885cce0fbf60ca2f640ca513f41c11cd"><td class="memItemLeft" align="right" valign="top">void&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="classSoFlFullViewer.html#a885cce0fbf60ca2f640ca513f41c11cd">removeAppPushButton</a> (Fl_Window *oldButton)</td></tr>
+<tr class="separator:a885cce0fbf60ca2f640ca513f41c11cd inherit pub_methods_classSoFlFullViewer"><td class="memSeparator" colspan="2">&#160;</td></tr>
+<tr class="memitem:afbb0cfebbbbe2aa0ed89ec19b9dfb8ff inherit pub_methods_classSoFlFullViewer" id="r_afbb0cfebbbbe2aa0ed89ec19b9dfb8ff"><td class="memItemLeft" align="right" valign="top">virtual void&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="classSoFlFullViewer.html#afbb0cfebbbbe2aa0ed89ec19b9dfb8ff">setComponentCursor</a> (const <a class="el" href="classSoFlCursor.html">SoFlCursor</a> &amp;cursor)</td></tr>
+<tr class="separator:afbb0cfebbbbe2aa0ed89ec19b9dfb8ff inherit pub_methods_classSoFlFullViewer"><td class="memSeparator" colspan="2">&#160;</td></tr>
+<tr class="memitem:a272af68eaddb3d4695173bb3b7e1454a inherit pub_methods_classSoFlFullViewer" id="r_a272af68eaddb3d4695173bb3b7e1454a"><td class="memItemLeft" align="right" valign="top">void&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="classSoFlFullViewer.html#a272af68eaddb3d4695173bb3b7e1454a">setDecoration</a> (const SbBool on)</td></tr>
+<tr class="separator:a272af68eaddb3d4695173bb3b7e1454a inherit pub_methods_classSoFlFullViewer"><td class="memSeparator" colspan="2">&#160;</td></tr>
+<tr class="memitem:ac2eb8315277e54b31d22afe2c18bbb7a inherit pub_methods_classSoFlFullViewer" id="r_ac2eb8315277e54b31d22afe2c18bbb7a"><td class="memItemLeft" align="right" valign="top">void&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="classSoFlFullViewer.html#ac2eb8315277e54b31d22afe2c18bbb7a">setPopupMenuEnabled</a> (const SbBool on)</td></tr>
+<tr class="separator:ac2eb8315277e54b31d22afe2c18bbb7a inherit pub_methods_classSoFlFullViewer"><td class="memSeparator" colspan="2">&#160;</td></tr>
+<tr class="memitem:ac6c9ef116baf00e67ed6f642d0efcc5e inherit pub_methods_classSoFlFullViewer" id="r_ac6c9ef116baf00e67ed6f642d0efcc5e"><td class="memItemLeft" align="right" valign="top">virtual void&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="classSoFlFullViewer.html#ac6c9ef116baf00e67ed6f642d0efcc5e">setViewing</a> (SbBool on)</td></tr>
+<tr class="separator:ac6c9ef116baf00e67ed6f642d0efcc5e inherit pub_methods_classSoFlFullViewer"><td class="memSeparator" colspan="2">&#160;</td></tr>
+<tr class="inherit_header pub_methods_classSoFlViewer"><td colspan="2" onclick="javascript:dynsection.toggleInherit('pub_methods_classSoFlViewer')"><img src="closed.png" alt="-"/>&#160;Public Member Functions inherited from <a class="el" href="classSoFlViewer.html">SoFlViewer</a></td></tr>
+<tr class="memitem:a4bb1c289a2b86dac647ff4850234604f inherit pub_methods_classSoFlViewer" id="r_a4bb1c289a2b86dac647ff4850234604f"><td class="memItemLeft" align="right" valign="top">void&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="classSoFlViewer.html#a4bb1c289a2b86dac647ff4850234604f">addFinishCallback</a> (SoFlViewerCB *func, void *data=NULL)</td></tr>
+<tr class="separator:a4bb1c289a2b86dac647ff4850234604f inherit pub_methods_classSoFlViewer"><td class="memSeparator" colspan="2">&#160;</td></tr>
+<tr class="memitem:acf8aa9c4b5f1f76468fadbbb822cfc2e inherit pub_methods_classSoFlViewer" id="r_acf8aa9c4b5f1f76468fadbbb822cfc2e"><td class="memItemLeft" align="right" valign="top">void&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="classSoFlViewer.html#acf8aa9c4b5f1f76468fadbbb822cfc2e">addStartCallback</a> (SoFlViewerCB *func, void *data=NULL)</td></tr>
+<tr class="separator:acf8aa9c4b5f1f76468fadbbb822cfc2e inherit pub_methods_classSoFlViewer"><td class="memSeparator" colspan="2">&#160;</td></tr>
+<tr class="memitem:ab8f4bab907a38ce1e2b504ec40c577ad inherit pub_methods_classSoFlViewer" id="r_ab8f4bab907a38ce1e2b504ec40c577ad"><td class="memItemLeft" align="right" valign="top">void&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="classSoFlViewer.html#ab8f4bab907a38ce1e2b504ec40c577ad">getAnaglyphStereoColorMasks</a> (SbBool left[3], SbBool right[3])</td></tr>
+<tr class="separator:ab8f4bab907a38ce1e2b504ec40c577ad inherit pub_methods_classSoFlViewer"><td class="memSeparator" colspan="2">&#160;</td></tr>
+<tr class="memitem:a57cf8afebd8ca4f3a7673e1453ee5264 inherit pub_methods_classSoFlViewer" id="r_a57cf8afebd8ca4f3a7673e1453ee5264"><td class="memItemLeft" align="right" valign="top"><a class="el" href="classSoFlViewer.html#a2f56e5c7ad2c315346f72bc99ae5425a">SoFlViewer::BufferType</a>&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="classSoFlViewer.html#a57cf8afebd8ca4f3a7673e1453ee5264">getBufferingType</a> (void) const</td></tr>
+<tr class="separator:a57cf8afebd8ca4f3a7673e1453ee5264 inherit pub_methods_classSoFlViewer"><td class="memSeparator" colspan="2">&#160;</td></tr>
+<tr class="memitem:a606221ddc8673b6a73782ff430eb72ed inherit pub_methods_classSoFlViewer" id="r_a606221ddc8673b6a73782ff430eb72ed"><td class="memItemLeft" align="right" valign="top">SoCamera *&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="classSoFlViewer.html#a606221ddc8673b6a73782ff430eb72ed">getCamera</a> (void) const</td></tr>
+<tr class="separator:a606221ddc8673b6a73782ff430eb72ed inherit pub_methods_classSoFlViewer"><td class="memSeparator" colspan="2">&#160;</td></tr>
+<tr class="memitem:af7f77952325d09919d2db7ba5d1bfda7 inherit pub_methods_classSoFlViewer" id="r_af7f77952325d09919d2db7ba5d1bfda7"><td class="memItemLeft" align="right" valign="top">SoType&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="classSoFlViewer.html#af7f77952325d09919d2db7ba5d1bfda7">getCameraType</a> (void) const</td></tr>
+<tr class="separator:af7f77952325d09919d2db7ba5d1bfda7 inherit pub_methods_classSoFlViewer"><td class="memSeparator" colspan="2">&#160;</td></tr>
+<tr class="memitem:aa42b7d8aadac0add5286fb61b3d90d0b inherit pub_methods_classSoFlViewer" id="r_aa42b7d8aadac0add5286fb61b3d90d0b"><td class="memItemLeft" align="right" valign="top"><a class="el" href="classSoFlViewer.html#acd915cb2e3f015e5a4436d249e4e0558">SoFlViewer::DrawStyle</a>&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="classSoFlViewer.html#aa42b7d8aadac0add5286fb61b3d90d0b">getDrawStyle</a> (const <a class="el" href="classSoFlViewer.html#a59145a15b0423e032cd2b9dff0483400">SoFlViewer::DrawType</a> type) const</td></tr>
+<tr class="separator:aa42b7d8aadac0add5286fb61b3d90d0b inherit pub_methods_classSoFlViewer"><td class="memSeparator" colspan="2">&#160;</td></tr>
+<tr class="memitem:ab576cddbdc0c07618314930415304059 inherit pub_methods_classSoFlViewer" id="r_ab576cddbdc0c07618314930415304059"><td class="memItemLeft" align="right" valign="top">SoDirectionalLight *&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="classSoFlViewer.html#ab576cddbdc0c07618314930415304059">getHeadlight</a> (void) const</td></tr>
+<tr class="separator:ab576cddbdc0c07618314930415304059 inherit pub_methods_classSoFlViewer"><td class="memSeparator" colspan="2">&#160;</td></tr>
+<tr class="memitem:a43f725a175e2b3b30be9278aebbe3ebb inherit pub_methods_classSoFlViewer" id="r_a43f725a175e2b3b30be9278aebbe3ebb"><td class="memItemLeft" align="right" valign="top">virtual SoNode *&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="classSoFlViewer.html#a43f725a175e2b3b30be9278aebbe3ebb">getSceneGraph</a> (void)</td></tr>
+<tr class="separator:a43f725a175e2b3b30be9278aebbe3ebb inherit pub_methods_classSoFlViewer"><td class="memSeparator" colspan="2">&#160;</td></tr>
+<tr class="memitem:a4b963015538ef0f1f1d42da5a1982536 inherit pub_methods_classSoFlViewer" id="r_a4b963015538ef0f1f1d42da5a1982536"><td class="memItemLeft" align="right" valign="top">float&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="classSoFlViewer.html#a4b963015538ef0f1f1d42da5a1982536">getSeekTime</a> (void) const</td></tr>
+<tr class="separator:a4b963015538ef0f1f1d42da5a1982536 inherit pub_methods_classSoFlViewer"><td class="memSeparator" colspan="2">&#160;</td></tr>
+<tr class="memitem:ab484732bede4402d29747a0b8df99719 inherit pub_methods_classSoFlViewer" id="r_ab484732bede4402d29747a0b8df99719"><td class="memItemLeft" align="right" valign="top">float&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="classSoFlViewer.html#ab484732bede4402d29747a0b8df99719">getStereoOffset</a> (void) const</td></tr>
+<tr class="separator:ab484732bede4402d29747a0b8df99719 inherit pub_methods_classSoFlViewer"><td class="memSeparator" colspan="2">&#160;</td></tr>
+<tr class="memitem:a34fde5a5dceec41e55cb436547c08210 inherit pub_methods_classSoFlViewer" id="r_a34fde5a5dceec41e55cb436547c08210"><td class="memItemLeft" align="right" valign="top"><a class="el" href="classSoFlViewer.html#abdf08a9c537f191d78e7845fc1627b10">SoFlViewer::StereoType</a>&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="classSoFlViewer.html#a34fde5a5dceec41e55cb436547c08210">getStereoType</a> (void) const</td></tr>
+<tr class="separator:a34fde5a5dceec41e55cb436547c08210 inherit pub_methods_classSoFlViewer"><td class="memSeparator" colspan="2">&#160;</td></tr>
+<tr class="memitem:ac240315afef6f295859b2b4f9a37c227 inherit pub_methods_classSoFlViewer" id="r_ac240315afef6f295859b2b4f9a37c227"><td class="memItemLeft" align="right" valign="top">const SbColor &amp;&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="classSoFlViewer.html#ac240315afef6f295859b2b4f9a37c227">getWireframeOverlayColor</a> (void) const</td></tr>
+<tr class="separator:ac240315afef6f295859b2b4f9a37c227 inherit pub_methods_classSoFlViewer"><td class="memSeparator" colspan="2">&#160;</td></tr>
+<tr class="memitem:abd3179516ead236f8b50e67465fbd5bd inherit pub_methods_classSoFlViewer" id="r_abd3179516ead236f8b50e67465fbd5bd"><td class="memItemLeft" align="right" valign="top">SbBool&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="classSoFlViewer.html#abd3179516ead236f8b50e67465fbd5bd">isAutoClipping</a> (void) const</td></tr>
+<tr class="separator:abd3179516ead236f8b50e67465fbd5bd inherit pub_methods_classSoFlViewer"><td class="memSeparator" colspan="2">&#160;</td></tr>
+<tr class="memitem:a896a84b19b0b9e8d324163103aa80f24 inherit pub_methods_classSoFlViewer" id="r_a896a84b19b0b9e8d324163103aa80f24"><td class="memItemLeft" align="right" valign="top">SbBool&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="classSoFlViewer.html#a896a84b19b0b9e8d324163103aa80f24">isCursorEnabled</a> (void) const</td></tr>
+<tr class="separator:a896a84b19b0b9e8d324163103aa80f24 inherit pub_methods_classSoFlViewer"><td class="memSeparator" colspan="2">&#160;</td></tr>
+<tr class="memitem:a7bfffa8b97d9396d10508b57d27597f7 inherit pub_methods_classSoFlViewer" id="r_a7bfffa8b97d9396d10508b57d27597f7"><td class="memItemLeft" align="right" valign="top">SbBool&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="classSoFlViewer.html#a7bfffa8b97d9396d10508b57d27597f7">isDetailSeek</a> (void) const</td></tr>
+<tr class="separator:a7bfffa8b97d9396d10508b57d27597f7 inherit pub_methods_classSoFlViewer"><td class="memSeparator" colspan="2">&#160;</td></tr>
+<tr class="memitem:a23f2e79fcc001eb67c11fd37bd1ac196 inherit pub_methods_classSoFlViewer" id="r_a23f2e79fcc001eb67c11fd37bd1ac196"><td class="memItemLeft" align="right" valign="top">SbBool&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="classSoFlViewer.html#a23f2e79fcc001eb67c11fd37bd1ac196">isHeadlight</a> (void) const</td></tr>
+<tr class="separator:a23f2e79fcc001eb67c11fd37bd1ac196 inherit pub_methods_classSoFlViewer"><td class="memSeparator" colspan="2">&#160;</td></tr>
+<tr class="memitem:a016b932120c979523d6af71f3e73751d inherit pub_methods_classSoFlViewer" id="r_a016b932120c979523d6af71f3e73751d"><td class="memItemLeft" align="right" valign="top">SbBool&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="classSoFlViewer.html#a016b932120c979523d6af71f3e73751d">isStereoViewing</a> (void) const</td></tr>
+<tr class="separator:a016b932120c979523d6af71f3e73751d inherit pub_methods_classSoFlViewer"><td class="memSeparator" colspan="2">&#160;</td></tr>
+<tr class="memitem:a96c0907f8a70765d0b80a074710e4875 inherit pub_methods_classSoFlViewer" id="r_a96c0907f8a70765d0b80a074710e4875"><td class="memItemLeft" align="right" valign="top">SbBool&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="classSoFlViewer.html#a96c0907f8a70765d0b80a074710e4875">isViewing</a> (void) const</td></tr>
+<tr class="separator:a96c0907f8a70765d0b80a074710e4875 inherit pub_methods_classSoFlViewer"><td class="memSeparator" colspan="2">&#160;</td></tr>
+<tr class="memitem:abdc6fab640bc2d25acd8b4d148cd099b inherit pub_methods_classSoFlViewer" id="r_abdc6fab640bc2d25acd8b4d148cd099b"><td class="memItemLeft" align="right" valign="top">void&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="classSoFlViewer.html#abdc6fab640bc2d25acd8b4d148cd099b">removeFinishCallback</a> (SoFlViewerCB *func, void *data=NULL)</td></tr>
+<tr class="separator:abdc6fab640bc2d25acd8b4d148cd099b inherit pub_methods_classSoFlViewer"><td class="memSeparator" colspan="2">&#160;</td></tr>
+<tr class="memitem:a7d30e2eb0dd6e1bf2c71c7983a899899 inherit pub_methods_classSoFlViewer" id="r_a7d30e2eb0dd6e1bf2c71c7983a899899"><td class="memItemLeft" align="right" valign="top">void&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="classSoFlViewer.html#a7d30e2eb0dd6e1bf2c71c7983a899899">removeStartCallback</a> (SoFlViewerCB *func, void *data=NULL)</td></tr>
+<tr class="separator:a7d30e2eb0dd6e1bf2c71c7983a899899 inherit pub_methods_classSoFlViewer"><td class="memSeparator" colspan="2">&#160;</td></tr>
+<tr class="memitem:a9cae781e9beef1ac37a27d3d86e75745 inherit pub_methods_classSoFlViewer" id="r_a9cae781e9beef1ac37a27d3d86e75745"><td class="memItemLeft" align="right" valign="top">void&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="classSoFlViewer.html#a9cae781e9beef1ac37a27d3d86e75745">setAnaglyphStereoColorMasks</a> (const SbBool left[3], const SbBool right[3])</td></tr>
+<tr class="separator:a9cae781e9beef1ac37a27d3d86e75745 inherit pub_methods_classSoFlViewer"><td class="memSeparator" colspan="2">&#160;</td></tr>
+<tr class="memitem:a8da05e1ebbb9efed01164d96567ae099 inherit pub_methods_classSoFlViewer" id="r_a8da05e1ebbb9efed01164d96567ae099"><td class="memItemLeft" align="right" valign="top">void&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="classSoFlViewer.html#a8da05e1ebbb9efed01164d96567ae099">setAutoClipping</a> (SbBool enable)</td></tr>
+<tr class="separator:a8da05e1ebbb9efed01164d96567ae099 inherit pub_methods_classSoFlViewer"><td class="memSeparator" colspan="2">&#160;</td></tr>
+<tr class="memitem:a73a8dfa85a665043eef403cdade3a516 inherit pub_methods_classSoFlViewer" id="r_a73a8dfa85a665043eef403cdade3a516"><td class="memItemLeft" align="right" valign="top">void&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="classSoFlViewer.html#a73a8dfa85a665043eef403cdade3a516">setAutoClippingStrategy</a> (const <a class="el" href="classSoFlViewer.html#ab476d1c0bb2924e65891abb9186ff171">AutoClippingStrategy</a> strategy, const float value=0.6f, SoFlAutoClippingCB *cb=NULL, void *cbuserdata=NULL)</td></tr>
+<tr class="separator:a73a8dfa85a665043eef403cdade3a516 inherit pub_methods_classSoFlViewer"><td class="memSeparator" colspan="2">&#160;</td></tr>
+<tr class="memitem:a91af0321fe41ba54d89ae38daa24db43 inherit pub_methods_classSoFlViewer" id="r_a91af0321fe41ba54d89ae38daa24db43"><td class="memItemLeft" align="right" valign="top">virtual void&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="classSoFlViewer.html#a91af0321fe41ba54d89ae38daa24db43">setBufferingType</a> (<a class="el" href="classSoFlViewer.html#a2f56e5c7ad2c315346f72bc99ae5425a">SoFlViewer::BufferType</a> type)</td></tr>
+<tr class="separator:a91af0321fe41ba54d89ae38daa24db43 inherit pub_methods_classSoFlViewer"><td class="memSeparator" colspan="2">&#160;</td></tr>
+<tr class="memitem:ac70e5ad47194e274043a51e415cf2d9d inherit pub_methods_classSoFlViewer" id="r_ac70e5ad47194e274043a51e415cf2d9d"><td class="memItemLeft" align="right" valign="top">virtual void&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="classSoFlViewer.html#ac70e5ad47194e274043a51e415cf2d9d">setCameraType</a> (SoType type)</td></tr>
+<tr class="separator:ac70e5ad47194e274043a51e415cf2d9d inherit pub_methods_classSoFlViewer"><td class="memSeparator" colspan="2">&#160;</td></tr>
+<tr class="memitem:a212cac7faa06d2a7e818ed5033deb98f inherit pub_methods_classSoFlViewer" id="r_a212cac7faa06d2a7e818ed5033deb98f"><td class="memItemLeft" align="right" valign="top">virtual void&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="classSoFlViewer.html#a212cac7faa06d2a7e818ed5033deb98f">setCursorEnabled</a> (SbBool enable)</td></tr>
+<tr class="separator:a212cac7faa06d2a7e818ed5033deb98f inherit pub_methods_classSoFlViewer"><td class="memSeparator" colspan="2">&#160;</td></tr>
+<tr class="memitem:aee859e308125973ec1b90f6f36580484 inherit pub_methods_classSoFlViewer" id="r_aee859e308125973ec1b90f6f36580484"><td class="memItemLeft" align="right" valign="top">void&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="classSoFlViewer.html#aee859e308125973ec1b90f6f36580484">setDetailSeek</a> (const SbBool enable)</td></tr>
+<tr class="separator:aee859e308125973ec1b90f6f36580484 inherit pub_methods_classSoFlViewer"><td class="memSeparator" colspan="2">&#160;</td></tr>
+<tr class="memitem:aa2bdc00cc6c9ded111b9c59da241492f inherit pub_methods_classSoFlViewer" id="r_aa2bdc00cc6c9ded111b9c59da241492f"><td class="memItemLeft" align="right" valign="top">virtual void&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="classSoFlViewer.html#aa2bdc00cc6c9ded111b9c59da241492f">setDoubleBuffer</a> (const SbBool enable)</td></tr>
+<tr class="separator:aa2bdc00cc6c9ded111b9c59da241492f inherit pub_methods_classSoFlViewer"><td class="memSeparator" colspan="2">&#160;</td></tr>
+<tr class="memitem:a1b29ceb12eb6244a9f90f65253350452 inherit pub_methods_classSoFlViewer" id="r_a1b29ceb12eb6244a9f90f65253350452"><td class="memItemLeft" align="right" valign="top">virtual void&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="classSoFlViewer.html#a1b29ceb12eb6244a9f90f65253350452">setDrawStyle</a> (<a class="el" href="classSoFlViewer.html#a59145a15b0423e032cd2b9dff0483400">SoFlViewer::DrawType</a> type, <a class="el" href="classSoFlViewer.html#acd915cb2e3f015e5a4436d249e4e0558">SoFlViewer::DrawStyle</a> style)</td></tr>
+<tr class="separator:a1b29ceb12eb6244a9f90f65253350452 inherit pub_methods_classSoFlViewer"><td class="memSeparator" colspan="2">&#160;</td></tr>
+<tr class="memitem:a24d23d72e0b2cf5b365967f167133750 inherit pub_methods_classSoFlViewer" id="r_a24d23d72e0b2cf5b365967f167133750"><td class="memItemLeft" align="right" valign="top">virtual void&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="classSoFlViewer.html#a24d23d72e0b2cf5b365967f167133750">setHeadlight</a> (SbBool enable)</td></tr>
+<tr class="separator:a24d23d72e0b2cf5b365967f167133750 inherit pub_methods_classSoFlViewer"><td class="memSeparator" colspan="2">&#160;</td></tr>
+<tr class="memitem:a7408f4704d1139ef994b267f1eaa0ea4 inherit pub_methods_classSoFlViewer" id="r_a7408f4704d1139ef994b267f1eaa0ea4"><td class="memItemLeft" align="right" valign="top">virtual void&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="classSoFlViewer.html#a7408f4704d1139ef994b267f1eaa0ea4">setSceneGraph</a> (SoNode *root)</td></tr>
+<tr class="separator:a7408f4704d1139ef994b267f1eaa0ea4 inherit pub_methods_classSoFlViewer"><td class="memSeparator" colspan="2">&#160;</td></tr>
+<tr class="memitem:a61420f8cb679493f5361f12e09b25e5f inherit pub_methods_classSoFlViewer" id="r_a61420f8cb679493f5361f12e09b25e5f"><td class="memItemLeft" align="right" valign="top">void&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="classSoFlViewer.html#a61420f8cb679493f5361f12e09b25e5f">setSeekTime</a> (const float seconds)</td></tr>
+<tr class="separator:a61420f8cb679493f5361f12e09b25e5f inherit pub_methods_classSoFlViewer"><td class="memSeparator" colspan="2">&#160;</td></tr>
+<tr class="memitem:a435bfd94de129d50d5444e4e04950d3c inherit pub_methods_classSoFlViewer" id="r_a435bfd94de129d50d5444e4e04950d3c"><td class="memItemLeft" align="right" valign="top">virtual void&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="classSoFlViewer.html#a435bfd94de129d50d5444e4e04950d3c">setStereoOffset</a> (const float dist)</td></tr>
+<tr class="separator:a435bfd94de129d50d5444e4e04950d3c inherit pub_methods_classSoFlViewer"><td class="memSeparator" colspan="2">&#160;</td></tr>
+<tr class="memitem:afa1ff4a93a56c0ec5e6250b0a319c7b1 inherit pub_methods_classSoFlViewer" id="r_afa1ff4a93a56c0ec5e6250b0a319c7b1"><td class="memItemLeft" align="right" valign="top">SbBool&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="classSoFlViewer.html#afa1ff4a93a56c0ec5e6250b0a319c7b1">setStereoType</a> (<a class="el" href="classSoFlViewer.html#abdf08a9c537f191d78e7845fc1627b10">SoFlViewer::StereoType</a> s)</td></tr>
+<tr class="separator:afa1ff4a93a56c0ec5e6250b0a319c7b1 inherit pub_methods_classSoFlViewer"><td class="memSeparator" colspan="2">&#160;</td></tr>
+<tr class="memitem:aeaba7fc48bcbb2d7062f7d50893163a4 inherit pub_methods_classSoFlViewer" id="r_aeaba7fc48bcbb2d7062f7d50893163a4"><td class="memItemLeft" align="right" valign="top">virtual void&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="classSoFlViewer.html#aeaba7fc48bcbb2d7062f7d50893163a4">setStereoViewing</a> (SbBool enable)</td></tr>
+<tr class="separator:aeaba7fc48bcbb2d7062f7d50893163a4 inherit pub_methods_classSoFlViewer"><td class="memSeparator" colspan="2">&#160;</td></tr>
+<tr class="memitem:a5f31c59a1161808b3fdb26710724baae inherit pub_methods_classSoFlViewer" id="r_a5f31c59a1161808b3fdb26710724baae"><td class="memItemLeft" align="right" valign="top">void&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="classSoFlViewer.html#a5f31c59a1161808b3fdb26710724baae">setWireframeOverlayColor</a> (const SbColor &amp;color)</td></tr>
+<tr class="separator:a5f31c59a1161808b3fdb26710724baae inherit pub_methods_classSoFlViewer"><td class="memSeparator" colspan="2">&#160;</td></tr>
+<tr class="memitem:a558c5e35dea2fd0ab6ec9256c4603a12 inherit pub_methods_classSoFlViewer" id="r_a558c5e35dea2fd0ab6ec9256c4603a12"><td class="memItemLeft" align="right" valign="top">virtual void&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="classSoFlViewer.html#a558c5e35dea2fd0ab6ec9256c4603a12">toggleCameraType</a> (void)</td></tr>
+<tr class="separator:a558c5e35dea2fd0ab6ec9256c4603a12 inherit pub_methods_classSoFlViewer"><td class="memSeparator" colspan="2">&#160;</td></tr>
+<tr class="memitem:a4e921eb0bcdf0252ba9fbc01bcb87bfa inherit pub_methods_classSoFlViewer" id="r_a4e921eb0bcdf0252ba9fbc01bcb87bfa"><td class="memItemLeft" align="right" valign="top">virtual void&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="classSoFlViewer.html#a4e921eb0bcdf0252ba9fbc01bcb87bfa">viewAll</a> (void)</td></tr>
+<tr class="separator:a4e921eb0bcdf0252ba9fbc01bcb87bfa inherit pub_methods_classSoFlViewer"><td class="memSeparator" colspan="2">&#160;</td></tr>
+<tr class="inherit_header pub_methods_classSoFlRenderArea"><td colspan="2" onclick="javascript:dynsection.toggleInherit('pub_methods_classSoFlRenderArea')"><img src="closed.png" alt="-"/>&#160;Public Member Functions inherited from <a class="el" href="classSoFlRenderArea.html">SoFlRenderArea</a></td></tr>
+<tr class="memitem:a9181fda80887ded6722e0fe8b917d073 inherit pub_methods_classSoFlRenderArea" id="r_a9181fda80887ded6722e0fe8b917d073"><td class="memItemLeft" align="right" valign="top">&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="classSoFlRenderArea.html#a9181fda80887ded6722e0fe8b917d073">SoFlRenderArea</a> (Fl_Window *parent=NULL, const char *name=NULL, SbBool embed=TRUE, SbBool mouseInput=TRUE, SbBool keyboardInput=TRUE)</td></tr>
+<tr class="separator:a9181fda80887ded6722e0fe8b917d073 inherit pub_methods_classSoFlRenderArea"><td class="memSeparator" colspan="2">&#160;</td></tr>
+<tr class="memitem:acfcbd7c8407357326ef91852b991699d inherit pub_methods_classSoFlRenderArea" id="r_acfcbd7c8407357326ef91852b991699d"><td class="memItemLeft" align="right" valign="top">&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="classSoFlRenderArea.html#acfcbd7c8407357326ef91852b991699d">~SoFlRenderArea</a> ()</td></tr>
+<tr class="separator:acfcbd7c8407357326ef91852b991699d inherit pub_methods_classSoFlRenderArea"><td class="memSeparator" colspan="2">&#160;</td></tr>
+<tr class="memitem:afcb89c49579a8165d4548f8501955244 inherit pub_methods_classSoFlRenderArea" id="r_afcb89c49579a8165d4548f8501955244"><td class="memItemLeft" align="right" valign="top">void&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="classSoFlRenderArea.html#afcb89c49579a8165d4548f8501955244">getAntialiasing</a> (SbBool &amp;smoothing, int &amp;numPasses) const</td></tr>
+<tr class="separator:afcb89c49579a8165d4548f8501955244 inherit pub_methods_classSoFlRenderArea"><td class="memSeparator" colspan="2">&#160;</td></tr>
+<tr class="memitem:a867e734ae55492db022c4dc150ac1816 inherit pub_methods_classSoFlRenderArea" id="r_a867e734ae55492db022c4dc150ac1816"><td class="memItemLeft" align="right" valign="top">const SbColor &amp;&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="classSoFlRenderArea.html#a867e734ae55492db022c4dc150ac1816">getBackgroundColor</a> (void) const</td></tr>
+<tr class="separator:a867e734ae55492db022c4dc150ac1816 inherit pub_methods_classSoFlRenderArea"><td class="memSeparator" colspan="2">&#160;</td></tr>
+<tr class="memitem:ac7eb9701e29dc867b98ce397cb3a8b50 inherit pub_methods_classSoFlRenderArea" id="r_ac7eb9701e29dc867b98ce397cb3a8b50"><td class="memItemLeft" align="right" valign="top">int&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="classSoFlRenderArea.html#ac7eb9701e29dc867b98ce397cb3a8b50">getBackgroundIndex</a> (void) const</td></tr>
+<tr class="separator:ac7eb9701e29dc867b98ce397cb3a8b50 inherit pub_methods_classSoFlRenderArea"><td class="memSeparator" colspan="2">&#160;</td></tr>
+<tr class="memitem:aa67b9156953bf3cf04cd805606f17729 inherit pub_methods_classSoFlRenderArea" id="r_aa67b9156953bf3cf04cd805606f17729"><td class="memItemLeft" align="right" valign="top">SoGLRenderAction *&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="classSoFlRenderArea.html#aa67b9156953bf3cf04cd805606f17729">getGLRenderAction</a> (void) const</td></tr>
+<tr class="separator:aa67b9156953bf3cf04cd805606f17729 inherit pub_methods_classSoFlRenderArea"><td class="memSeparator" colspan="2">&#160;</td></tr>
+<tr class="memitem:ad8febde394a5f6e28c2f39eda2fed51c inherit pub_methods_classSoFlRenderArea" id="r_ad8febde394a5f6e28c2f39eda2fed51c"><td class="memItemLeft" align="right" valign="top">int&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="classSoFlRenderArea.html#ad8febde394a5f6e28c2f39eda2fed51c">getOverlayBackgroundIndex</a> (void) const</td></tr>
+<tr class="separator:ad8febde394a5f6e28c2f39eda2fed51c inherit pub_methods_classSoFlRenderArea"><td class="memSeparator" colspan="2">&#160;</td></tr>
+<tr class="memitem:ac155fcc2b5e44ef5c0c861bc542c3894 inherit pub_methods_classSoFlRenderArea" id="r_ac155fcc2b5e44ef5c0c861bc542c3894"><td class="memItemLeft" align="right" valign="top">SoGLRenderAction *&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="classSoFlRenderArea.html#ac155fcc2b5e44ef5c0c861bc542c3894">getOverlayGLRenderAction</a> (void) const</td></tr>
+<tr class="separator:ac155fcc2b5e44ef5c0c861bc542c3894 inherit pub_methods_classSoFlRenderArea"><td class="memSeparator" colspan="2">&#160;</td></tr>
+<tr class="memitem:abb8e083e9938828df4f7888d0e095d80 inherit pub_methods_classSoFlRenderArea" id="r_abb8e083e9938828df4f7888d0e095d80"><td class="memItemLeft" align="right" valign="top">SoNode *&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="classSoFlRenderArea.html#abb8e083e9938828df4f7888d0e095d80">getOverlaySceneGraph</a> (void)</td></tr>
+<tr class="separator:abb8e083e9938828df4f7888d0e095d80 inherit pub_methods_classSoFlRenderArea"><td class="memSeparator" colspan="2">&#160;</td></tr>
+<tr class="memitem:a2e3b2001e1618784c38c15b11a697e47 inherit pub_methods_classSoFlRenderArea" id="r_a2e3b2001e1618784c38c15b11a697e47"><td class="memItemLeft" align="right" valign="top">SoSceneManager *&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="classSoFlRenderArea.html#a2e3b2001e1618784c38c15b11a697e47">getOverlaySceneManager</a> (void) const</td></tr>
+<tr class="separator:a2e3b2001e1618784c38c15b11a697e47 inherit pub_methods_classSoFlRenderArea"><td class="memSeparator" colspan="2">&#160;</td></tr>
+<tr class="memitem:a49d6b54be262344f71801c8912965cf2 inherit pub_methods_classSoFlRenderArea" id="r_a49d6b54be262344f71801c8912965cf2"><td class="memItemLeft" align="right" valign="top">uint32_t&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="classSoFlRenderArea.html#a49d6b54be262344f71801c8912965cf2">getRedrawPriority</a> (void) const</td></tr>
+<tr class="separator:a49d6b54be262344f71801c8912965cf2 inherit pub_methods_classSoFlRenderArea"><td class="memSeparator" colspan="2">&#160;</td></tr>
+<tr class="memitem:afbb2c63ff788a3dde596675b008c7528 inherit pub_methods_classSoFlRenderArea" id="r_afbb2c63ff788a3dde596675b008c7528"><td class="memItemLeft" align="right" valign="top">SoSceneManager *&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="classSoFlRenderArea.html#afbb2c63ff788a3dde596675b008c7528">getSceneManager</a> (void) const</td></tr>
+<tr class="separator:afbb2c63ff788a3dde596675b008c7528 inherit pub_methods_classSoFlRenderArea"><td class="memSeparator" colspan="2">&#160;</td></tr>
+<tr class="memitem:a76ab083ee7dd0d0391f97b844f712262 inherit pub_methods_classSoFlRenderArea" id="r_a76ab083ee7dd0d0391f97b844f712262"><td class="memItemLeft" align="right" valign="top">SoGLRenderAction::TransparencyType&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="classSoFlRenderArea.html#a76ab083ee7dd0d0391f97b844f712262">getTransparencyType</a> (void) const</td></tr>
+<tr class="separator:a76ab083ee7dd0d0391f97b844f712262 inherit pub_methods_classSoFlRenderArea"><td class="memSeparator" colspan="2">&#160;</td></tr>
+<tr class="memitem:a3d0e5b19943510445e52a7f66913dd01 inherit pub_methods_classSoFlRenderArea" id="r_a3d0e5b19943510445e52a7f66913dd01"><td class="memItemLeft" align="right" valign="top">const SbViewportRegion &amp;&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="classSoFlRenderArea.html#a3d0e5b19943510445e52a7f66913dd01">getViewportRegion</a> (void) const</td></tr>
+<tr class="separator:a3d0e5b19943510445e52a7f66913dd01 inherit pub_methods_classSoFlRenderArea"><td class="memSeparator" colspan="2">&#160;</td></tr>
+<tr class="memitem:a8515ff1effa4e7c0916a8e7a48211dae inherit pub_methods_classSoFlRenderArea" id="r_a8515ff1effa4e7c0916a8e7a48211dae"><td class="memItemLeft" align="right" valign="top">SbBool&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="classSoFlRenderArea.html#a8515ff1effa4e7c0916a8e7a48211dae">isAutoRedraw</a> (void) const</td></tr>
+<tr class="separator:a8515ff1effa4e7c0916a8e7a48211dae inherit pub_methods_classSoFlRenderArea"><td class="memSeparator" colspan="2">&#160;</td></tr>
+<tr class="memitem:a3cfbbc74fe4e36cb387954da74449df9 inherit pub_methods_classSoFlRenderArea" id="r_a3cfbbc74fe4e36cb387954da74449df9"><td class="memItemLeft" align="right" valign="top">SbBool&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="classSoFlRenderArea.html#a3cfbbc74fe4e36cb387954da74449df9">isClearBeforeOverlayRender</a> (void) const</td></tr>
+<tr class="separator:a3cfbbc74fe4e36cb387954da74449df9 inherit pub_methods_classSoFlRenderArea"><td class="memSeparator" colspan="2">&#160;</td></tr>
+<tr class="memitem:ae6b4e6f18534f54750521218501563a3 inherit pub_methods_classSoFlRenderArea" id="r_ae6b4e6f18534f54750521218501563a3"><td class="memItemLeft" align="right" valign="top">SbBool&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="classSoFlRenderArea.html#ae6b4e6f18534f54750521218501563a3">isClearBeforeRender</a> (void) const</td></tr>
+<tr class="separator:ae6b4e6f18534f54750521218501563a3 inherit pub_methods_classSoFlRenderArea"><td class="memSeparator" colspan="2">&#160;</td></tr>
+<tr class="memitem:a8f3554f8bb6f42925521577391acd3ab inherit pub_methods_classSoFlRenderArea" id="r_a8f3554f8bb6f42925521577391acd3ab"><td class="memItemLeft" align="right" valign="top">SbBool&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="classSoFlRenderArea.html#a8f3554f8bb6f42925521577391acd3ab">isClearZBufferBeforeRender</a> (void) const</td></tr>
+<tr class="separator:a8f3554f8bb6f42925521577391acd3ab inherit pub_methods_classSoFlRenderArea"><td class="memSeparator" colspan="2">&#160;</td></tr>
+<tr class="memitem:af8ee7e8e09ba5310aec9927c6f4b5410 inherit pub_methods_classSoFlRenderArea" id="r_af8ee7e8e09ba5310aec9927c6f4b5410"><td class="memItemLeft" align="right" valign="top">void&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="classSoFlRenderArea.html#af8ee7e8e09ba5310aec9927c6f4b5410">redrawOnSelectionChange</a> (SoSelection *selection)</td></tr>
+<tr class="separator:af8ee7e8e09ba5310aec9927c6f4b5410 inherit pub_methods_classSoFlRenderArea"><td class="memSeparator" colspan="2">&#160;</td></tr>
+<tr class="memitem:a5b8b3f3e3f6c6279ff321f9c930811a0 inherit pub_methods_classSoFlRenderArea" id="r_a5b8b3f3e3f6c6279ff321f9c930811a0"><td class="memItemLeft" align="right" valign="top">void&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="classSoFlRenderArea.html#a5b8b3f3e3f6c6279ff321f9c930811a0">redrawOverlayOnSelectionChange</a> (SoSelection *selection)</td></tr>
+<tr class="separator:a5b8b3f3e3f6c6279ff321f9c930811a0 inherit pub_methods_classSoFlRenderArea"><td class="memSeparator" colspan="2">&#160;</td></tr>
+<tr class="memitem:ab7e96edebaed628c957e3e243cee44d9 inherit pub_methods_classSoFlRenderArea" id="r_ab7e96edebaed628c957e3e243cee44d9"><td class="memItemLeft" align="right" valign="top">void&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="classSoFlRenderArea.html#ab7e96edebaed628c957e3e243cee44d9">registerDevice</a> (<a class="el" href="classSoFlDevice.html">SoFlDevice</a> *device)</td></tr>
+<tr class="separator:ab7e96edebaed628c957e3e243cee44d9 inherit pub_methods_classSoFlRenderArea"><td class="memSeparator" colspan="2">&#160;</td></tr>
+<tr class="memitem:ac6ff17cb35b02b0a34be890562eb6579 inherit pub_methods_classSoFlRenderArea" id="r_ac6ff17cb35b02b0a34be890562eb6579"><td class="memItemLeft" align="right" valign="top">void&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="classSoFlRenderArea.html#ac6ff17cb35b02b0a34be890562eb6579">render</a> (void)</td></tr>
+<tr class="separator:ac6ff17cb35b02b0a34be890562eb6579 inherit pub_methods_classSoFlRenderArea"><td class="memSeparator" colspan="2">&#160;</td></tr>
+<tr class="memitem:a15e40df9cd30e0cc0c7ff2fd28e022ac inherit pub_methods_classSoFlRenderArea" id="r_a15e40df9cd30e0cc0c7ff2fd28e022ac"><td class="memItemLeft" align="right" valign="top">void&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="classSoFlRenderArea.html#a15e40df9cd30e0cc0c7ff2fd28e022ac">renderOverlay</a> (void)</td></tr>
+<tr class="separator:a15e40df9cd30e0cc0c7ff2fd28e022ac inherit pub_methods_classSoFlRenderArea"><td class="memSeparator" colspan="2">&#160;</td></tr>
+<tr class="memitem:a699aae0511f97e47116edd56efec58eb inherit pub_methods_classSoFlRenderArea" id="r_a699aae0511f97e47116edd56efec58eb"><td class="memItemLeft" align="right" valign="top">void&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="classSoFlRenderArea.html#a699aae0511f97e47116edd56efec58eb">scheduleOverlayRedraw</a> (void)</td></tr>
+<tr class="separator:a699aae0511f97e47116edd56efec58eb inherit pub_methods_classSoFlRenderArea"><td class="memSeparator" colspan="2">&#160;</td></tr>
+<tr class="memitem:a37fe54e87402c3c25a4c0b21446a5584 inherit pub_methods_classSoFlRenderArea" id="r_a37fe54e87402c3c25a4c0b21446a5584"><td class="memItemLeft" align="right" valign="top">void&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="classSoFlRenderArea.html#a37fe54e87402c3c25a4c0b21446a5584">scheduleRedraw</a> (void)</td></tr>
+<tr class="separator:a37fe54e87402c3c25a4c0b21446a5584 inherit pub_methods_classSoFlRenderArea"><td class="memSeparator" colspan="2">&#160;</td></tr>
+<tr class="memitem:a4a29acda489ca53d64543e9a4146f28e inherit pub_methods_classSoFlRenderArea" id="r_a4a29acda489ca53d64543e9a4146f28e"><td class="memItemLeft" align="right" valign="top">SbBool&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="classSoFlRenderArea.html#a4a29acda489ca53d64543e9a4146f28e">sendSoEvent</a> (const SoEvent *event)</td></tr>
+<tr class="separator:a4a29acda489ca53d64543e9a4146f28e inherit pub_methods_classSoFlRenderArea"><td class="memSeparator" colspan="2">&#160;</td></tr>
+<tr class="memitem:ac3a0ef20736237d449c80bede86ead72 inherit pub_methods_classSoFlRenderArea" id="r_ac3a0ef20736237d449c80bede86ead72"><td class="memItemLeft" align="right" valign="top">void&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="classSoFlRenderArea.html#ac3a0ef20736237d449c80bede86ead72">setAntialiasing</a> (SbBool smoothing, int numPasses)</td></tr>
+<tr class="separator:ac3a0ef20736237d449c80bede86ead72 inherit pub_methods_classSoFlRenderArea"><td class="memSeparator" colspan="2">&#160;</td></tr>
+<tr class="memitem:a2a55cd7862aacb6e77359b7c8e06053b inherit pub_methods_classSoFlRenderArea" id="r_a2a55cd7862aacb6e77359b7c8e06053b"><td class="memItemLeft" align="right" valign="top">void&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="classSoFlRenderArea.html#a2a55cd7862aacb6e77359b7c8e06053b">setAutoRedraw</a> (SbBool enable)</td></tr>
+<tr class="separator:a2a55cd7862aacb6e77359b7c8e06053b inherit pub_methods_classSoFlRenderArea"><td class="memSeparator" colspan="2">&#160;</td></tr>
+<tr class="memitem:a0c0b55387960500cf750b7cbd349c02e inherit pub_methods_classSoFlRenderArea" id="r_a0c0b55387960500cf750b7cbd349c02e"><td class="memItemLeft" align="right" valign="top">void&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="classSoFlRenderArea.html#a0c0b55387960500cf750b7cbd349c02e">setBackgroundColor</a> (const SbColor &amp;color)</td></tr>
+<tr class="separator:a0c0b55387960500cf750b7cbd349c02e inherit pub_methods_classSoFlRenderArea"><td class="memSeparator" colspan="2">&#160;</td></tr>
+<tr class="memitem:a07c9bc17d213bd952bf780da0be10510 inherit pub_methods_classSoFlRenderArea" id="r_a07c9bc17d213bd952bf780da0be10510"><td class="memItemLeft" align="right" valign="top">void&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="classSoFlRenderArea.html#a07c9bc17d213bd952bf780da0be10510">setBackgroundIndex</a> (int idx)</td></tr>
+<tr class="separator:a07c9bc17d213bd952bf780da0be10510 inherit pub_methods_classSoFlRenderArea"><td class="memSeparator" colspan="2">&#160;</td></tr>
+<tr class="memitem:a156b0bdd6467f401f91c6ef7a50c0b61 inherit pub_methods_classSoFlRenderArea" id="r_a156b0bdd6467f401f91c6ef7a50c0b61"><td class="memItemLeft" align="right" valign="top">void&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="classSoFlRenderArea.html#a156b0bdd6467f401f91c6ef7a50c0b61">setClearBeforeOverlayRender</a> (SbBool enable)</td></tr>
+<tr class="separator:a156b0bdd6467f401f91c6ef7a50c0b61 inherit pub_methods_classSoFlRenderArea"><td class="memSeparator" colspan="2">&#160;</td></tr>
+<tr class="memitem:a8c69296a43d73fd26dfcd6125280e514 inherit pub_methods_classSoFlRenderArea" id="r_a8c69296a43d73fd26dfcd6125280e514"><td class="memItemLeft" align="right" valign="top">void&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="classSoFlRenderArea.html#a8c69296a43d73fd26dfcd6125280e514">setClearBeforeRender</a> (SbBool enable, SbBool zbEnable=TRUE)</td></tr>
+<tr class="separator:a8c69296a43d73fd26dfcd6125280e514 inherit pub_methods_classSoFlRenderArea"><td class="memSeparator" colspan="2">&#160;</td></tr>
+<tr class="memitem:a7990f270d96f8aeae7953dc1037e9bec inherit pub_methods_classSoFlRenderArea" id="r_a7990f270d96f8aeae7953dc1037e9bec"><td class="memItemLeft" align="right" valign="top">void&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="classSoFlRenderArea.html#a7990f270d96f8aeae7953dc1037e9bec">setColorMap</a> (int start, int num, const SbColor *colors)</td></tr>
+<tr class="separator:a7990f270d96f8aeae7953dc1037e9bec inherit pub_methods_classSoFlRenderArea"><td class="memSeparator" colspan="2">&#160;</td></tr>
+<tr class="memitem:ada8612d42393d8362fe4949d0550bbc5 inherit pub_methods_classSoFlRenderArea" id="r_ada8612d42393d8362fe4949d0550bbc5"><td class="memItemLeft" align="right" valign="top">void&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="classSoFlRenderArea.html#ada8612d42393d8362fe4949d0550bbc5">setEventCallback</a> (SoFlRenderAreaEventCB *func, void *user=NULL)</td></tr>
+<tr class="separator:ada8612d42393d8362fe4949d0550bbc5 inherit pub_methods_classSoFlRenderArea"><td class="memSeparator" colspan="2">&#160;</td></tr>
+<tr class="memitem:a3e792fe8101d772fede0386290d5f040 inherit pub_methods_classSoFlRenderArea" id="r_a3e792fe8101d772fede0386290d5f040"><td class="memItemLeft" align="right" valign="top">void&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="classSoFlRenderArea.html#a3e792fe8101d772fede0386290d5f040">setGLRenderAction</a> (SoGLRenderAction *action)</td></tr>
+<tr class="separator:a3e792fe8101d772fede0386290d5f040 inherit pub_methods_classSoFlRenderArea"><td class="memSeparator" colspan="2">&#160;</td></tr>
+<tr class="memitem:a1eae0069034e5aca2ea69a412a531274 inherit pub_methods_classSoFlRenderArea" id="r_a1eae0069034e5aca2ea69a412a531274"><td class="memItemLeft" align="right" valign="top">void&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="classSoFlRenderArea.html#a1eae0069034e5aca2ea69a412a531274">setOverlayBackgroundIndex</a> (int idx)</td></tr>
+<tr class="separator:a1eae0069034e5aca2ea69a412a531274 inherit pub_methods_classSoFlRenderArea"><td class="memSeparator" colspan="2">&#160;</td></tr>
+<tr class="memitem:af1927e0c4ce5011e9d4834030625aafa inherit pub_methods_classSoFlRenderArea" id="r_af1927e0c4ce5011e9d4834030625aafa"><td class="memItemLeft" align="right" valign="top">void&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="classSoFlRenderArea.html#af1927e0c4ce5011e9d4834030625aafa">setOverlayColorMap</a> (int start, int num, const SbColor *colors)</td></tr>
+<tr class="separator:af1927e0c4ce5011e9d4834030625aafa inherit pub_methods_classSoFlRenderArea"><td class="memSeparator" colspan="2">&#160;</td></tr>
+<tr class="memitem:ab5e7341435dad2e2ba1315abf12e14ce inherit pub_methods_classSoFlRenderArea" id="r_ab5e7341435dad2e2ba1315abf12e14ce"><td class="memItemLeft" align="right" valign="top">void&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="classSoFlRenderArea.html#ab5e7341435dad2e2ba1315abf12e14ce">setOverlayGLRenderAction</a> (SoGLRenderAction *action)</td></tr>
+<tr class="separator:ab5e7341435dad2e2ba1315abf12e14ce inherit pub_methods_classSoFlRenderArea"><td class="memSeparator" colspan="2">&#160;</td></tr>
+<tr class="memitem:a931af7fedda33a175b4a1d553f549e61 inherit pub_methods_classSoFlRenderArea" id="r_a931af7fedda33a175b4a1d553f549e61"><td class="memItemLeft" align="right" valign="top">void&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="classSoFlRenderArea.html#a931af7fedda33a175b4a1d553f549e61">setOverlaySceneGraph</a> (SoNode *scene)</td></tr>
+<tr class="separator:a931af7fedda33a175b4a1d553f549e61 inherit pub_methods_classSoFlRenderArea"><td class="memSeparator" colspan="2">&#160;</td></tr>
+<tr class="memitem:a469ed21611b5db329428e2b7af3512b5 inherit pub_methods_classSoFlRenderArea" id="r_a469ed21611b5db329428e2b7af3512b5"><td class="memItemLeft" align="right" valign="top">void&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="classSoFlRenderArea.html#a469ed21611b5db329428e2b7af3512b5">setOverlaySceneManager</a> (SoSceneManager *manager)</td></tr>
+<tr class="separator:a469ed21611b5db329428e2b7af3512b5 inherit pub_methods_classSoFlRenderArea"><td class="memSeparator" colspan="2">&#160;</td></tr>
+<tr class="memitem:a5127df58a9945a53d184541e47f337fd inherit pub_methods_classSoFlRenderArea" id="r_a5127df58a9945a53d184541e47f337fd"><td class="memItemLeft" align="right" valign="top">void&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="classSoFlRenderArea.html#a5127df58a9945a53d184541e47f337fd">setRedrawPriority</a> (uint32_t priority)</td></tr>
+<tr class="separator:a5127df58a9945a53d184541e47f337fd inherit pub_methods_classSoFlRenderArea"><td class="memSeparator" colspan="2">&#160;</td></tr>
+<tr class="memitem:a65f2dfe016522c40d285156d84e49250 inherit pub_methods_classSoFlRenderArea" id="r_a65f2dfe016522c40d285156d84e49250"><td class="memItemLeft" align="right" valign="top">void&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="classSoFlRenderArea.html#a65f2dfe016522c40d285156d84e49250">setSceneManager</a> (SoSceneManager *manager)</td></tr>
+<tr class="separator:a65f2dfe016522c40d285156d84e49250 inherit pub_methods_classSoFlRenderArea"><td class="memSeparator" colspan="2">&#160;</td></tr>
+<tr class="memitem:a43ae70ddce0092bb6bb007b56a251627 inherit pub_methods_classSoFlRenderArea" id="r_a43ae70ddce0092bb6bb007b56a251627"><td class="memItemLeft" align="right" valign="top">void&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="classSoFlRenderArea.html#a43ae70ddce0092bb6bb007b56a251627">setTransparencyType</a> (SoGLRenderAction::TransparencyType type)</td></tr>
+<tr class="separator:a43ae70ddce0092bb6bb007b56a251627 inherit pub_methods_classSoFlRenderArea"><td class="memSeparator" colspan="2">&#160;</td></tr>
+<tr class="memitem:ae63dffaf53d392dd32e0d2340d69875e inherit pub_methods_classSoFlRenderArea" id="r_ae63dffaf53d392dd32e0d2340d69875e"><td class="memItemLeft" align="right" valign="top">void&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="classSoFlRenderArea.html#ae63dffaf53d392dd32e0d2340d69875e">setViewportRegion</a> (const SbViewportRegion &amp;newRegion)</td></tr>
+<tr class="separator:ae63dffaf53d392dd32e0d2340d69875e inherit pub_methods_classSoFlRenderArea"><td class="memSeparator" colspan="2">&#160;</td></tr>
+<tr class="memitem:a6a3087f3ac2fec84f4152c9fa741b64d inherit pub_methods_classSoFlRenderArea" id="r_a6a3087f3ac2fec84f4152c9fa741b64d"><td class="memItemLeft" align="right" valign="top">void&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="classSoFlRenderArea.html#a6a3087f3ac2fec84f4152c9fa741b64d">unregisterDevice</a> (<a class="el" href="classSoFlDevice.html">SoFlDevice</a> *device)</td></tr>
+<tr class="separator:a6a3087f3ac2fec84f4152c9fa741b64d inherit pub_methods_classSoFlRenderArea"><td class="memSeparator" colspan="2">&#160;</td></tr>
+<tr class="inherit_header pub_methods_classSoFlGLWidget"><td colspan="2" onclick="javascript:dynsection.toggleInherit('pub_methods_classSoFlGLWidget')"><img src="closed.png" alt="-"/>&#160;Public Member Functions inherited from <a class="el" href="classSoFlGLWidget.html">SoFlGLWidget</a></td></tr>
+<tr class="memitem:a8448963404ba712b64ae7e9633c2b163 inherit pub_methods_classSoFlGLWidget" id="r_a8448963404ba712b64ae7e9633c2b163"><td class="memItemLeft" align="right" valign="top">SbBool&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="classSoFlGLWidget.html#a8448963404ba712b64ae7e9633c2b163">getAccumulationBuffer</a> (void) const</td></tr>
+<tr class="separator:a8448963404ba712b64ae7e9633c2b163 inherit pub_methods_classSoFlGLWidget"><td class="memSeparator" colspan="2">&#160;</td></tr>
+<tr class="memitem:aebf19207c533b60831c9a8bd976583a1 inherit pub_methods_classSoFlGLWidget" id="r_aebf19207c533b60831c9a8bd976583a1"><td class="memItemLeft" align="right" valign="top">SbBool&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="classSoFlGLWidget.html#aebf19207c533b60831c9a8bd976583a1">getAlphaChannel</a> (void) const</td></tr>
+<tr class="separator:aebf19207c533b60831c9a8bd976583a1 inherit pub_methods_classSoFlGLWidget"><td class="memSeparator" colspan="2">&#160;</td></tr>
+<tr class="memitem:ab4b911e9e36906632c740e0f982d6d97 inherit pub_methods_classSoFlGLWidget" id="r_ab4b911e9e36906632c740e0f982d6d97"><td class="memItemLeft" align="right" valign="top">Fl_Window *&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="classSoFlGLWidget.html#ab4b911e9e36906632c740e0f982d6d97">getGLWidget</a> (void) const</td></tr>
+<tr class="separator:ab4b911e9e36906632c740e0f982d6d97 inherit pub_methods_classSoFlGLWidget"><td class="memSeparator" colspan="2">&#160;</td></tr>
+<tr class="memitem:a27397e896adca514d3925232323fb350 inherit pub_methods_classSoFlGLWidget" id="r_a27397e896adca514d3925232323fb350"><td class="memItemLeft" align="right" valign="top">void&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="classSoFlGLWidget.html#a27397e896adca514d3925232323fb350">getLineWidthLimits</a> (SbVec2f &amp;range, float &amp;granularity)</td></tr>
+<tr class="separator:a27397e896adca514d3925232323fb350 inherit pub_methods_classSoFlGLWidget"><td class="memSeparator" colspan="2">&#160;</td></tr>
+<tr class="memitem:a763a138db4a11008a17da6f4c6a1096d inherit pub_methods_classSoFlGLWidget" id="r_a763a138db4a11008a17da6f4c6a1096d"><td class="memItemLeft" align="right" valign="top">Fl_Window *&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="classSoFlGLWidget.html#a763a138db4a11008a17da6f4c6a1096d">getNormalWidget</a> (void) const</td></tr>
+<tr class="separator:a763a138db4a11008a17da6f4c6a1096d inherit pub_methods_classSoFlGLWidget"><td class="memSeparator" colspan="2">&#160;</td></tr>
+<tr class="memitem:a316b07d869cf10675613984ba2c9b775 inherit pub_methods_classSoFlGLWidget" id="r_a316b07d869cf10675613984ba2c9b775"><td class="memItemLeft" align="right" valign="top">unsigned long&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="classSoFlGLWidget.html#a316b07d869cf10675613984ba2c9b775">getOverlayTransparentPixel</a> (void)</td></tr>
+<tr class="separator:a316b07d869cf10675613984ba2c9b775 inherit pub_methods_classSoFlGLWidget"><td class="memSeparator" colspan="2">&#160;</td></tr>
+<tr class="memitem:a31de4ef79d48076e0cb747b26bf50e1e inherit pub_methods_classSoFlGLWidget" id="r_a31de4ef79d48076e0cb747b26bf50e1e"><td class="memItemLeft" align="right" valign="top">Fl_Window *&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="classSoFlGLWidget.html#a31de4ef79d48076e0cb747b26bf50e1e">getOverlayWidget</a> (void) const</td></tr>
+<tr class="separator:a31de4ef79d48076e0cb747b26bf50e1e inherit pub_methods_classSoFlGLWidget"><td class="memSeparator" colspan="2">&#160;</td></tr>
+<tr class="memitem:aefcc02e1c219cd6ed2b5e5b2915964f2 inherit pub_methods_classSoFlGLWidget" id="r_aefcc02e1c219cd6ed2b5e5b2915964f2"><td class="memItemLeft" align="right" valign="top">void&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="classSoFlGLWidget.html#aefcc02e1c219cd6ed2b5e5b2915964f2">getPointSizeLimits</a> (SbVec2f &amp;range, float &amp;granularity)</td></tr>
+<tr class="separator:aefcc02e1c219cd6ed2b5e5b2915964f2 inherit pub_methods_classSoFlGLWidget"><td class="memSeparator" colspan="2">&#160;</td></tr>
+<tr class="memitem:ac63cd44207dc7ceeb5c0450ed81a939e inherit pub_methods_classSoFlGLWidget" id="r_ac63cd44207dc7ceeb5c0450ed81a939e"><td class="memItemLeft" align="right" valign="top">int&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="classSoFlGLWidget.html#ac63cd44207dc7ceeb5c0450ed81a939e">getSampleBuffers</a> (void) const</td></tr>
+<tr class="separator:ac63cd44207dc7ceeb5c0450ed81a939e inherit pub_methods_classSoFlGLWidget"><td class="memSeparator" colspan="2">&#160;</td></tr>
+<tr class="memitem:a62692f892fe7dcc253c111e47017c32f inherit pub_methods_classSoFlGLWidget" id="r_a62692f892fe7dcc253c111e47017c32f"><td class="memItemLeft" align="right" valign="top">SbBool&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="classSoFlGLWidget.html#a62692f892fe7dcc253c111e47017c32f">getStencilBuffer</a> (void) const</td></tr>
+<tr class="separator:a62692f892fe7dcc253c111e47017c32f inherit pub_methods_classSoFlGLWidget"><td class="memSeparator" colspan="2">&#160;</td></tr>
+<tr class="memitem:af25cb2657b1405d140540c6e45f46e90 inherit pub_methods_classSoFlGLWidget" id="r_af25cb2657b1405d140540c6e45f46e90"><td class="memItemLeft" align="right" valign="top">SbBool&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="classSoFlGLWidget.html#af25cb2657b1405d140540c6e45f46e90">hasNormalGLArea</a> (void) const</td></tr>
+<tr class="separator:af25cb2657b1405d140540c6e45f46e90 inherit pub_methods_classSoFlGLWidget"><td class="memSeparator" colspan="2">&#160;</td></tr>
+<tr class="memitem:a90bfcb4c7842b49b9676cb2e7e4e1fb7 inherit pub_methods_classSoFlGLWidget" id="r_a90bfcb4c7842b49b9676cb2e7e4e1fb7"><td class="memItemLeft" align="right" valign="top">SbBool&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="classSoFlGLWidget.html#a90bfcb4c7842b49b9676cb2e7e4e1fb7">hasOverlayGLArea</a> (void) const</td></tr>
+<tr class="separator:a90bfcb4c7842b49b9676cb2e7e4e1fb7 inherit pub_methods_classSoFlGLWidget"><td class="memSeparator" colspan="2">&#160;</td></tr>
+<tr class="memitem:a4440b194e5dd7766a469bf71dacee0aa inherit pub_methods_classSoFlGLWidget" id="r_a4440b194e5dd7766a469bf71dacee0aa"><td class="memItemLeft" align="right" valign="top">SbBool&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="classSoFlGLWidget.html#a4440b194e5dd7766a469bf71dacee0aa">isBorder</a> (void) const</td></tr>
+<tr class="separator:a4440b194e5dd7766a469bf71dacee0aa inherit pub_methods_classSoFlGLWidget"><td class="memSeparator" colspan="2">&#160;</td></tr>
+<tr class="memitem:a900bdd39c1639eae554a38e7126fc680 inherit pub_methods_classSoFlGLWidget" id="r_a900bdd39c1639eae554a38e7126fc680"><td class="memItemLeft" align="right" valign="top">SbBool&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="classSoFlGLWidget.html#a900bdd39c1639eae554a38e7126fc680">isDoubleBuffer</a> (void) const</td></tr>
+<tr class="separator:a900bdd39c1639eae554a38e7126fc680 inherit pub_methods_classSoFlGLWidget"><td class="memSeparator" colspan="2">&#160;</td></tr>
+<tr class="memitem:a437826ff69e19f68e1edf01ce741ca56 inherit pub_methods_classSoFlGLWidget" id="r_a437826ff69e19f68e1edf01ce741ca56"><td class="memItemLeft" align="right" valign="top">SbBool&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="classSoFlGLWidget.html#a437826ff69e19f68e1edf01ce741ca56">isDrawToFrontBufferEnable</a> (void) const</td></tr>
+<tr class="separator:a437826ff69e19f68e1edf01ce741ca56 inherit pub_methods_classSoFlGLWidget"><td class="memSeparator" colspan="2">&#160;</td></tr>
+<tr class="memitem:a82ae1aeab233f382f3cdf59398592f99 inherit pub_methods_classSoFlGLWidget" id="r_a82ae1aeab233f382f3cdf59398592f99"><td class="memItemLeft" align="right" valign="top">SbBool&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="classSoFlGLWidget.html#a82ae1aeab233f382f3cdf59398592f99">isOverlayRender</a> (void) const</td></tr>
+<tr class="separator:a82ae1aeab233f382f3cdf59398592f99 inherit pub_methods_classSoFlGLWidget"><td class="memSeparator" colspan="2">&#160;</td></tr>
+<tr class="memitem:acf7047cb21dbf170460f888c2caae5d2 inherit pub_methods_classSoFlGLWidget" id="r_acf7047cb21dbf170460f888c2caae5d2"><td class="memItemLeft" align="right" valign="top">SbBool&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="classSoFlGLWidget.html#acf7047cb21dbf170460f888c2caae5d2">isQuadBufferStereo</a> (void) const</td></tr>
+<tr class="separator:acf7047cb21dbf170460f888c2caae5d2 inherit pub_methods_classSoFlGLWidget"><td class="memSeparator" colspan="2">&#160;</td></tr>
+<tr class="memitem:a457d58a183d4a1034ae6babe12d8c2a0 inherit pub_methods_classSoFlGLWidget" id="r_a457d58a183d4a1034ae6babe12d8c2a0"><td class="memItemLeft" align="right" valign="top">SbBool&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="classSoFlGLWidget.html#a457d58a183d4a1034ae6babe12d8c2a0">isStealFocus</a> (void) const</td></tr>
+<tr class="separator:a457d58a183d4a1034ae6babe12d8c2a0 inherit pub_methods_classSoFlGLWidget"><td class="memSeparator" colspan="2">&#160;</td></tr>
+<tr class="memitem:ae9360f4f53b6207c39fd1d86157de84b inherit pub_methods_classSoFlGLWidget" id="r_ae9360f4f53b6207c39fd1d86157de84b"><td class="memItemLeft" align="right" valign="top">void&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="classSoFlGLWidget.html#ae9360f4f53b6207c39fd1d86157de84b">setAccumulationBuffer</a> (const SbBool enable)</td></tr>
+<tr class="separator:ae9360f4f53b6207c39fd1d86157de84b inherit pub_methods_classSoFlGLWidget"><td class="memSeparator" colspan="2">&#160;</td></tr>
+<tr class="memitem:aaba25a4923c2804d7d56b653b5b6b753 inherit pub_methods_classSoFlGLWidget" id="r_aaba25a4923c2804d7d56b653b5b6b753"><td class="memItemLeft" align="right" valign="top">void&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="classSoFlGLWidget.html#aaba25a4923c2804d7d56b653b5b6b753">setAlphaChannel</a> (const SbBool enable)</td></tr>
+<tr class="separator:aaba25a4923c2804d7d56b653b5b6b753 inherit pub_methods_classSoFlGLWidget"><td class="memSeparator" colspan="2">&#160;</td></tr>
+<tr class="memitem:a62e93a910482c4a39eb1735610e16733 inherit pub_methods_classSoFlGLWidget" id="r_a62e93a910482c4a39eb1735610e16733"><td class="memItemLeft" align="right" valign="top">void&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="classSoFlGLWidget.html#a62e93a910482c4a39eb1735610e16733">setBorder</a> (const SbBool enable)</td></tr>
+<tr class="separator:a62e93a910482c4a39eb1735610e16733 inherit pub_methods_classSoFlGLWidget"><td class="memSeparator" colspan="2">&#160;</td></tr>
+<tr class="memitem:a1d92d38c3c01b5b3f9747b1fa3717669 inherit pub_methods_classSoFlGLWidget" id="r_a1d92d38c3c01b5b3f9747b1fa3717669"><td class="memItemLeft" align="right" valign="top">void&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="classSoFlGLWidget.html#a1d92d38c3c01b5b3f9747b1fa3717669">setDrawToFrontBufferEnable</a> (const SbBool enable)</td></tr>
+<tr class="separator:a1d92d38c3c01b5b3f9747b1fa3717669 inherit pub_methods_classSoFlGLWidget"><td class="memSeparator" colspan="2">&#160;</td></tr>
+<tr class="memitem:ad64473b76d2381e998d4858a096b02a2 inherit pub_methods_classSoFlGLWidget" id="r_ad64473b76d2381e998d4858a096b02a2"><td class="memItemLeft" align="right" valign="top">void&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="classSoFlGLWidget.html#ad64473b76d2381e998d4858a096b02a2">setOverlayRender</a> (const SbBool onoff)</td></tr>
+<tr class="separator:ad64473b76d2381e998d4858a096b02a2 inherit pub_methods_classSoFlGLWidget"><td class="memSeparator" colspan="2">&#160;</td></tr>
+<tr class="memitem:aca3992deedb4dd2040c3efd40d9add05 inherit pub_methods_classSoFlGLWidget" id="r_aca3992deedb4dd2040c3efd40d9add05"><td class="memItemLeft" align="right" valign="top">void&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="classSoFlGLWidget.html#aca3992deedb4dd2040c3efd40d9add05">setQuadBufferStereo</a> (const SbBool enable)</td></tr>
+<tr class="separator:aca3992deedb4dd2040c3efd40d9add05 inherit pub_methods_classSoFlGLWidget"><td class="memSeparator" colspan="2">&#160;</td></tr>
+<tr class="memitem:a65463497a302b5ee2a2a07bb899cbcab inherit pub_methods_classSoFlGLWidget" id="r_a65463497a302b5ee2a2a07bb899cbcab"><td class="memItemLeft" align="right" valign="top">void&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="classSoFlGLWidget.html#a65463497a302b5ee2a2a07bb899cbcab">setSampleBuffers</a> (const int numsamples)</td></tr>
+<tr class="separator:a65463497a302b5ee2a2a07bb899cbcab inherit pub_methods_classSoFlGLWidget"><td class="memSeparator" colspan="2">&#160;</td></tr>
+<tr class="memitem:a46d0f3099ecc288856ac163b16e36b88 inherit pub_methods_classSoFlGLWidget" id="r_a46d0f3099ecc288856ac163b16e36b88"><td class="memItemLeft" align="right" valign="top">void&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="classSoFlGLWidget.html#a46d0f3099ecc288856ac163b16e36b88">setStealFocus</a> (SbBool enable)</td></tr>
+<tr class="separator:a46d0f3099ecc288856ac163b16e36b88 inherit pub_methods_classSoFlGLWidget"><td class="memSeparator" colspan="2">&#160;</td></tr>
+<tr class="memitem:aee14d7c01671140a0be35138e73534da inherit pub_methods_classSoFlGLWidget" id="r_aee14d7c01671140a0be35138e73534da"><td class="memItemLeft" align="right" valign="top">void&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="classSoFlGLWidget.html#aee14d7c01671140a0be35138e73534da">setStencilBuffer</a> (const SbBool enable)</td></tr>
+<tr class="separator:aee14d7c01671140a0be35138e73534da inherit pub_methods_classSoFlGLWidget"><td class="memSeparator" colspan="2">&#160;</td></tr>
+<tr class="inherit_header pub_methods_classSoFlComponent"><td colspan="2" onclick="javascript:dynsection.toggleInherit('pub_methods_classSoFlComponent')"><img src="closed.png" alt="-"/>&#160;Public Member Functions inherited from <a class="el" href="classSoFlComponent.html">SoFlComponent</a></td></tr>
+<tr class="memitem:af932d0ac3d8652f195a1a59572e21f33 inherit pub_methods_classSoFlComponent" id="r_af932d0ac3d8652f195a1a59572e21f33"><td class="memItemLeft" align="right" valign="top">virtual&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="classSoFlComponent.html#af932d0ac3d8652f195a1a59572e21f33">~SoFlComponent</a> ()</td></tr>
+<tr class="separator:af932d0ac3d8652f195a1a59572e21f33 inherit pub_methods_classSoFlComponent"><td class="memSeparator" colspan="2">&#160;</td></tr>
+<tr class="memitem:a86539e8f0f1fa615f090e5ba878775e8 inherit pub_methods_classSoFlComponent" id="r_a86539e8f0f1fa615f090e5ba878775e8"><td class="memItemLeft" align="right" valign="top">Fl_Window *&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="classSoFlComponent.html#a86539e8f0f1fa615f090e5ba878775e8">getBaseWidget</a> (void) const</td></tr>
+<tr class="separator:a86539e8f0f1fa615f090e5ba878775e8 inherit pub_methods_classSoFlComponent"><td class="memSeparator" colspan="2">&#160;</td></tr>
+<tr class="memitem:a85ffca9d6d465268caaece38cc52920a inherit pub_methods_classSoFlComponent" id="r_a85ffca9d6d465268caaece38cc52920a"><td class="memItemLeft" align="right" valign="top">const char *&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="classSoFlComponent.html#a85ffca9d6d465268caaece38cc52920a">getClassName</a> (void) const</td></tr>
+<tr class="separator:a85ffca9d6d465268caaece38cc52920a inherit pub_methods_classSoFlComponent"><td class="memSeparator" colspan="2">&#160;</td></tr>
+<tr class="memitem:a8b2cd013e94ed2494538f75a63261073 inherit pub_methods_classSoFlComponent" id="r_a8b2cd013e94ed2494538f75a63261073"><td class="memItemLeft" align="right" valign="top">const char *&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="classSoFlComponent.html#a8b2cd013e94ed2494538f75a63261073">getIconTitle</a> (void) const</td></tr>
+<tr class="separator:a8b2cd013e94ed2494538f75a63261073 inherit pub_methods_classSoFlComponent"><td class="memSeparator" colspan="2">&#160;</td></tr>
+<tr class="memitem:adcb1e57fef9b919ed46938f56854f85c inherit pub_methods_classSoFlComponent" id="r_adcb1e57fef9b919ed46938f56854f85c"><td class="memItemLeft" align="right" valign="top">Fl_Window *&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="classSoFlComponent.html#adcb1e57fef9b919ed46938f56854f85c">getParentWidget</a> (void) const</td></tr>
+<tr class="separator:adcb1e57fef9b919ed46938f56854f85c inherit pub_methods_classSoFlComponent"><td class="memSeparator" colspan="2">&#160;</td></tr>
+<tr class="memitem:acbee2a9aa4f75bed1d3190f2acce0238 inherit pub_methods_classSoFlComponent" id="r_acbee2a9aa4f75bed1d3190f2acce0238"><td class="memItemLeft" align="right" valign="top">Fl_Window *&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="classSoFlComponent.html#acbee2a9aa4f75bed1d3190f2acce0238">getShellWidget</a> (void) const</td></tr>
+<tr class="separator:acbee2a9aa4f75bed1d3190f2acce0238 inherit pub_methods_classSoFlComponent"><td class="memSeparator" colspan="2">&#160;</td></tr>
+<tr class="memitem:a35ebf976f6f8b351a8adf44cbfae2475 inherit pub_methods_classSoFlComponent" id="r_a35ebf976f6f8b351a8adf44cbfae2475"><td class="memItemLeft" align="right" valign="top">SbVec2s&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="classSoFlComponent.html#a35ebf976f6f8b351a8adf44cbfae2475">getSize</a> (void) const</td></tr>
+<tr class="separator:a35ebf976f6f8b351a8adf44cbfae2475 inherit pub_methods_classSoFlComponent"><td class="memSeparator" colspan="2">&#160;</td></tr>
+<tr class="memitem:a2e50f689e5eab17c1cb204ae53fcd921 inherit pub_methods_classSoFlComponent" id="r_a2e50f689e5eab17c1cb204ae53fcd921"><td class="memItemLeft" align="right" valign="top">const char *&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="classSoFlComponent.html#a2e50f689e5eab17c1cb204ae53fcd921">getTitle</a> (void) const</td></tr>
+<tr class="separator:a2e50f689e5eab17c1cb204ae53fcd921 inherit pub_methods_classSoFlComponent"><td class="memSeparator" colspan="2">&#160;</td></tr>
+<tr class="memitem:a4da1f5a63af8db00eb2c8e65cfed55be inherit pub_methods_classSoFlComponent" id="r_a4da1f5a63af8db00eb2c8e65cfed55be"><td class="memItemLeft" align="right" valign="top">Fl_Window *&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="classSoFlComponent.html#a4da1f5a63af8db00eb2c8e65cfed55be">getWidget</a> (void) const</td></tr>
+<tr class="separator:a4da1f5a63af8db00eb2c8e65cfed55be inherit pub_methods_classSoFlComponent"><td class="memSeparator" colspan="2">&#160;</td></tr>
+<tr class="memitem:ae7e75a3280af73f9f1814888dee233a6 inherit pub_methods_classSoFlComponent" id="r_ae7e75a3280af73f9f1814888dee233a6"><td class="memItemLeft" align="right" valign="top">const char *&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="classSoFlComponent.html#ae7e75a3280af73f9f1814888dee233a6">getWidgetName</a> (void) const</td></tr>
+<tr class="separator:ae7e75a3280af73f9f1814888dee233a6 inherit pub_methods_classSoFlComponent"><td class="memSeparator" colspan="2">&#160;</td></tr>
+<tr class="memitem:a80ebf7a86b006cdb56fa786da8025e54 inherit pub_methods_classSoFlComponent" id="r_a80ebf7a86b006cdb56fa786da8025e54"><td class="memItemLeft" align="right" valign="top">virtual void&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="classSoFlComponent.html#a80ebf7a86b006cdb56fa786da8025e54">hide</a> (void)</td></tr>
+<tr class="separator:a80ebf7a86b006cdb56fa786da8025e54 inherit pub_methods_classSoFlComponent"><td class="memSeparator" colspan="2">&#160;</td></tr>
+<tr class="memitem:a6adf1f8bef76d70433b69cce22e5d042 inherit pub_methods_classSoFlComponent" id="r_a6adf1f8bef76d70433b69cce22e5d042"><td class="memItemLeft" align="right" valign="top">SbBool&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="classSoFlComponent.html#a6adf1f8bef76d70433b69cce22e5d042">isFullScreen</a> (void) const</td></tr>
+<tr class="separator:a6adf1f8bef76d70433b69cce22e5d042 inherit pub_methods_classSoFlComponent"><td class="memSeparator" colspan="2">&#160;</td></tr>
+<tr class="memitem:adf4fd2624c9febb6ac7995fbefb1f6e2 inherit pub_methods_classSoFlComponent" id="r_adf4fd2624c9febb6ac7995fbefb1f6e2"><td class="memItemLeft" align="right" valign="top">SbBool&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="classSoFlComponent.html#adf4fd2624c9febb6ac7995fbefb1f6e2">isTopLevelShell</a> (void) const</td></tr>
+<tr class="separator:adf4fd2624c9febb6ac7995fbefb1f6e2 inherit pub_methods_classSoFlComponent"><td class="memSeparator" colspan="2">&#160;</td></tr>
+<tr class="memitem:a2295b7afc51e7112dcbbe1e280fbfb0f inherit pub_methods_classSoFlComponent" id="r_a2295b7afc51e7112dcbbe1e280fbfb0f"><td class="memItemLeft" align="right" valign="top">SbBool&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="classSoFlComponent.html#a2295b7afc51e7112dcbbe1e280fbfb0f">isVisible</a> (void)</td></tr>
+<tr class="separator:a2295b7afc51e7112dcbbe1e280fbfb0f inherit pub_methods_classSoFlComponent"><td class="memSeparator" colspan="2">&#160;</td></tr>
+<tr class="memitem:a778affce0366232a0f77cce3196c691b inherit pub_methods_classSoFlComponent" id="r_a778affce0366232a0f77cce3196c691b"><td class="memItemLeft" align="right" valign="top">SbBool&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="classSoFlComponent.html#a778affce0366232a0f77cce3196c691b">setFullScreen</a> (const SbBool onoff)</td></tr>
+<tr class="separator:a778affce0366232a0f77cce3196c691b inherit pub_methods_classSoFlComponent"><td class="memSeparator" colspan="2">&#160;</td></tr>
+<tr class="memitem:acfabb9938f99f83c8ff2aa60860c6150 inherit pub_methods_classSoFlComponent" id="r_acfabb9938f99f83c8ff2aa60860c6150"><td class="memItemLeft" align="right" valign="top">void&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="classSoFlComponent.html#acfabb9938f99f83c8ff2aa60860c6150">setIconTitle</a> (const char *const title)</td></tr>
+<tr class="separator:acfabb9938f99f83c8ff2aa60860c6150 inherit pub_methods_classSoFlComponent"><td class="memSeparator" colspan="2">&#160;</td></tr>
+<tr class="memitem:ae1955ad14502e3d4b404f8b6ebedffa0 inherit pub_methods_classSoFlComponent" id="r_ae1955ad14502e3d4b404f8b6ebedffa0"><td class="memItemLeft" align="right" valign="top">void&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="classSoFlComponent.html#ae1955ad14502e3d4b404f8b6ebedffa0">setSize</a> (const SbVec2s size)</td></tr>
+<tr class="separator:ae1955ad14502e3d4b404f8b6ebedffa0 inherit pub_methods_classSoFlComponent"><td class="memSeparator" colspan="2">&#160;</td></tr>
+<tr class="memitem:ae6817f06639c9624857ed93538908c7c inherit pub_methods_classSoFlComponent" id="r_ae6817f06639c9624857ed93538908c7c"><td class="memItemLeft" align="right" valign="top">void&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="classSoFlComponent.html#ae6817f06639c9624857ed93538908c7c">setTitle</a> (const char *const title)</td></tr>
+<tr class="separator:ae6817f06639c9624857ed93538908c7c inherit pub_methods_classSoFlComponent"><td class="memSeparator" colspan="2">&#160;</td></tr>
+<tr class="memitem:a050899b288c430cb93e9869e9ac13491 inherit pub_methods_classSoFlComponent" id="r_a050899b288c430cb93e9869e9ac13491"><td class="memItemLeft" align="right" valign="top">void&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="classSoFlComponent.html#a050899b288c430cb93e9869e9ac13491">setWindowCloseCallback</a> (SoFlComponentCB *const func, void *const user=NULL)</td></tr>
+<tr class="separator:a050899b288c430cb93e9869e9ac13491 inherit pub_methods_classSoFlComponent"><td class="memSeparator" colspan="2">&#160;</td></tr>
+<tr class="memitem:abb1742bd7b40063ed324194b8866bd04 inherit pub_methods_classSoFlComponent" id="r_abb1742bd7b40063ed324194b8866bd04"><td class="memItemLeft" align="right" valign="top">virtual void&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="classSoFlComponent.html#abb1742bd7b40063ed324194b8866bd04">show</a> (void)</td></tr>
+<tr class="separator:abb1742bd7b40063ed324194b8866bd04 inherit pub_methods_classSoFlComponent"><td class="memSeparator" colspan="2">&#160;</td></tr>
+<tr class="inherit_header pub_methods_classSoFlObject"><td colspan="2" onclick="javascript:dynsection.toggleInherit('pub_methods_classSoFlObject')"><img src="closed.png" alt="-"/>&#160;Public Member Functions inherited from <a class="el" href="classSoFlObject.html">SoFlObject</a></td></tr>
+<tr class="memitem:a64bd9d280f6ff375cc77a458d94ab7c3 inherit pub_methods_classSoFlObject" id="r_a64bd9d280f6ff375cc77a458d94ab7c3"><td class="memItemLeft" align="right" valign="top">virtual SoType&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="classSoFlObject.html#a64bd9d280f6ff375cc77a458d94ab7c3">getTypeId</a> (void) const =0</td></tr>
+<tr class="separator:a64bd9d280f6ff375cc77a458d94ab7c3 inherit pub_methods_classSoFlObject"><td class="memSeparator" colspan="2">&#160;</td></tr>
+<tr class="memitem:a76077f5613b28c709efd8a1f32e837a5 inherit pub_methods_classSoFlObject" id="r_a76077f5613b28c709efd8a1f32e837a5"><td class="memItemLeft" align="right" valign="top">SbBool&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="classSoFlObject.html#a76077f5613b28c709efd8a1f32e837a5">isOfType</a> (SoType type) const</td></tr>
+<tr class="separator:a76077f5613b28c709efd8a1f32e837a5 inherit pub_methods_classSoFlObject"><td class="memSeparator" colspan="2">&#160;</td></tr>
+</table><table class="memberdecls">
+<tr class="heading"><td colspan="2"><h2 class="groupheader"><a id="pro-methods" name="pro-methods"></a>
+Protected Member Functions</h2></td></tr>
+<tr class="memitem:a1160ff3a2b44fc8e2557e422e6883422" id="r_a1160ff3a2b44fc8e2557e422e6883422"><td class="memItemLeft" align="right" valign="top">&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a1160ff3a2b44fc8e2557e422e6883422">SoFlConstrainedViewer</a> (Fl_Window *parent, const char *const name, SbBool embed, <a class="el" href="classSoFlFullViewer.html#a78fb8557567728be927b138dd95c48ab">SoFlFullViewer::BuildFlag</a> flag, <a class="el" href="classSoFlViewer.html#a722566b44fd9892be4f5e1de60c9670d">SoFlViewer::Type</a> type, SbBool build)</td></tr>
+<tr class="separator:a1160ff3a2b44fc8e2557e422e6883422"><td class="memSeparator" colspan="2">&#160;</td></tr>
+<tr class="memitem:a8fe9453555885287299f53290235bdee" id="r_a8fe9453555885287299f53290235bdee"><td class="memItemLeft" align="right" valign="top">&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a8fe9453555885287299f53290235bdee">~SoFlConstrainedViewer</a> ()</td></tr>
+<tr class="separator:a8fe9453555885287299f53290235bdee"><td class="memSeparator" colspan="2">&#160;</td></tr>
+<tr class="memitem:a77709783cdca495050a7cd76d53e2071" id="r_a77709783cdca495050a7cd76d53e2071"><td class="memItemLeft" align="right" valign="top">virtual void&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a77709783cdca495050a7cd76d53e2071">bottomWheelMotion</a> (float value)</td></tr>
+<tr class="separator:a77709783cdca495050a7cd76d53e2071"><td class="memSeparator" colspan="2">&#160;</td></tr>
+<tr class="memitem:a5f811638cf4c22f4917fdc1c2c2f8c88" id="r_a5f811638cf4c22f4917fdc1c2c2f8c88"><td class="memItemLeft" align="right" valign="top">virtual void&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a5f811638cf4c22f4917fdc1c2c2f8c88">changeCameraValues</a> (SoCamera *camera)</td></tr>
+<tr class="separator:a5f811638cf4c22f4917fdc1c2c2f8c88"><td class="memSeparator" colspan="2">&#160;</td></tr>
+<tr class="memitem:a9389ba567b961f294d52a633fdd30563" id="r_a9389ba567b961f294d52a633fdd30563"><td class="memItemLeft" align="right" valign="top">void&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a9389ba567b961f294d52a633fdd30563">checkForCameraUpConstrain</a> (void)</td></tr>
+<tr class="separator:a9389ba567b961f294d52a633fdd30563"><td class="memSeparator" colspan="2">&#160;</td></tr>
+<tr class="memitem:ae4df0b3ecbccbd3e5c38542447ac6d99" id="r_ae4df0b3ecbccbd3e5c38542447ac6d99"><td class="memItemLeft" align="right" valign="top">void&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#ae4df0b3ecbccbd3e5c38542447ac6d99">findUpDirection</a> (SbVec2s mouselocation)</td></tr>
+<tr class="separator:ae4df0b3ecbccbd3e5c38542447ac6d99"><td class="memSeparator" colspan="2">&#160;</td></tr>
+<tr class="memitem:a9e72d847aebc065dc2ab8e78246d51dc" id="r_a9e72d847aebc065dc2ab8e78246d51dc"><td class="memItemLeft" align="right" valign="top">virtual void&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a9e72d847aebc065dc2ab8e78246d51dc">leftWheelMotion</a> (float value)</td></tr>
+<tr class="separator:a9e72d847aebc065dc2ab8e78246d51dc"><td class="memSeparator" colspan="2">&#160;</td></tr>
+<tr class="memitem:ad3af23bfbe24f63a50ab96ba315ac740" id="r_ad3af23bfbe24f63a50ab96ba315ac740"><td class="memItemLeft" align="right" valign="top">virtual void&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#ad3af23bfbe24f63a50ab96ba315ac740">tiltCamera</a> (float delta)</td></tr>
+<tr class="separator:ad3af23bfbe24f63a50ab96ba315ac740"><td class="memSeparator" colspan="2">&#160;</td></tr>
+<tr class="inherit_header pro_methods_classSoFlFullViewer"><td colspan="2" onclick="javascript:dynsection.toggleInherit('pro_methods_classSoFlFullViewer')"><img src="closed.png" alt="-"/>&#160;Protected Member Functions inherited from <a class="el" href="classSoFlFullViewer.html">SoFlFullViewer</a></td></tr>
+<tr class="memitem:a3219cd94c30013c18208d06de148318e inherit pro_methods_classSoFlFullViewer" id="r_a3219cd94c30013c18208d06de148318e"><td class="memItemLeft" align="right" valign="top">&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="classSoFlFullViewer.html#a3219cd94c30013c18208d06de148318e">SoFlFullViewer</a> (Fl_Window *parent, const char *name, SbBool embed, <a class="el" href="classSoFlFullViewer.html#a78fb8557567728be927b138dd95c48ab">BuildFlag</a> flag, <a class="el" href="classSoFlViewer.html#a722566b44fd9892be4f5e1de60c9670d">Type</a> type, SbBool build)</td></tr>
+<tr class="separator:a3219cd94c30013c18208d06de148318e inherit pro_methods_classSoFlFullViewer"><td class="memSeparator" colspan="2">&#160;</td></tr>
+<tr class="memitem:afe3efc25e453d2bb2458842d1447672a inherit pro_methods_classSoFlFullViewer" id="r_afe3efc25e453d2bb2458842d1447672a"><td class="memItemLeft" align="right" valign="top">&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="classSoFlFullViewer.html#afe3efc25e453d2bb2458842d1447672a">~SoFlFullViewer</a> ()</td></tr>
+<tr class="separator:afe3efc25e453d2bb2458842d1447672a inherit pro_methods_classSoFlFullViewer"><td class="memSeparator" colspan="2">&#160;</td></tr>
+<tr class="memitem:a413007e268d6dc3480602e5da2ea1374 inherit pro_methods_classSoFlFullViewer" id="r_a413007e268d6dc3480602e5da2ea1374"><td class="memItemLeft" align="right" valign="top">virtual void&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="classSoFlFullViewer.html#a413007e268d6dc3480602e5da2ea1374">bottomWheelFinish</a> (void)</td></tr>
+<tr class="separator:a413007e268d6dc3480602e5da2ea1374 inherit pro_methods_classSoFlFullViewer"><td class="memSeparator" colspan="2">&#160;</td></tr>
+<tr class="memitem:a17300ad7146436d99d7da9d05d50c6c1 inherit pro_methods_classSoFlFullViewer" id="r_a17300ad7146436d99d7da9d05d50c6c1"><td class="memItemLeft" align="right" valign="top">virtual void&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="classSoFlFullViewer.html#a17300ad7146436d99d7da9d05d50c6c1">bottomWheelStart</a> (void)</td></tr>
+<tr class="separator:a17300ad7146436d99d7da9d05d50c6c1 inherit pro_methods_classSoFlFullViewer"><td class="memSeparator" colspan="2">&#160;</td></tr>
+<tr class="memitem:ae51e14c95e1b38c6366d8bd0c328f36e inherit pro_methods_classSoFlFullViewer" id="r_ae51e14c95e1b38c6366d8bd0c328f36e"><td class="memItemLeft" align="right" valign="top">Fl_Window *&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="classSoFlFullViewer.html#ae51e14c95e1b38c6366d8bd0c328f36e">buildAppButtons</a> (Fl_Window *parent)</td></tr>
+<tr class="separator:ae51e14c95e1b38c6366d8bd0c328f36e inherit pro_methods_classSoFlFullViewer"><td class="memSeparator" colspan="2">&#160;</td></tr>
+<tr class="memitem:a23dfc6fab13881f3de103eaaadef6c8b inherit pro_methods_classSoFlFullViewer" id="r_a23dfc6fab13881f3de103eaaadef6c8b"><td class="memItemLeft" align="right" valign="top">virtual Fl_Window *&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="classSoFlFullViewer.html#a23dfc6fab13881f3de103eaaadef6c8b">buildBottomTrim</a> (Fl_Window *parent)</td></tr>
+<tr class="separator:a23dfc6fab13881f3de103eaaadef6c8b inherit pro_methods_classSoFlFullViewer"><td class="memSeparator" colspan="2">&#160;</td></tr>
+<tr class="memitem:ae4a73e96732d7f39e5ebe01070e28c18 inherit pro_methods_classSoFlFullViewer" id="r_ae4a73e96732d7f39e5ebe01070e28c18"><td class="memItemLeft" align="right" valign="top">virtual void&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="classSoFlFullViewer.html#ae4a73e96732d7f39e5ebe01070e28c18">buildDecoration</a> (Fl_Window *parent)</td></tr>
+<tr class="separator:ae4a73e96732d7f39e5ebe01070e28c18 inherit pro_methods_classSoFlFullViewer"><td class="memSeparator" colspan="2">&#160;</td></tr>
+<tr class="memitem:a87a05bddcb214f4d2183c60783cb448f inherit pro_methods_classSoFlFullViewer" id="r_a87a05bddcb214f4d2183c60783cb448f"><td class="memItemLeft" align="right" valign="top">virtual Fl_Window *&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="classSoFlFullViewer.html#a87a05bddcb214f4d2183c60783cb448f">buildLeftTrim</a> (Fl_Window *parent)</td></tr>
+<tr class="separator:a87a05bddcb214f4d2183c60783cb448f inherit pro_methods_classSoFlFullViewer"><td class="memSeparator" colspan="2">&#160;</td></tr>
+<tr class="memitem:a500a5a7f5471f3119c34ecff986d90a7 inherit pro_methods_classSoFlFullViewer" id="r_a500a5a7f5471f3119c34ecff986d90a7"><td class="memItemLeft" align="right" valign="top">virtual void&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="classSoFlFullViewer.html#a500a5a7f5471f3119c34ecff986d90a7">buildPopupMenu</a> (void)</td></tr>
+<tr class="separator:a500a5a7f5471f3119c34ecff986d90a7 inherit pro_methods_classSoFlFullViewer"><td class="memSeparator" colspan="2">&#160;</td></tr>
+<tr class="memitem:a6d874fed00daa6ede32bddf6ee2d90cd inherit pro_methods_classSoFlFullViewer" id="r_a6d874fed00daa6ede32bddf6ee2d90cd"><td class="memItemLeft" align="right" valign="top">virtual Fl_Window *&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="classSoFlFullViewer.html#a6d874fed00daa6ede32bddf6ee2d90cd">buildRightTrim</a> (Fl_Window *parent)</td></tr>
+<tr class="separator:a6d874fed00daa6ede32bddf6ee2d90cd inherit pro_methods_classSoFlFullViewer"><td class="memSeparator" colspan="2">&#160;</td></tr>
+<tr class="memitem:a0ab19f4461d2cd117da482d1d95856b7 inherit pro_methods_classSoFlFullViewer" id="r_a0ab19f4461d2cd117da482d1d95856b7"><td class="memItemLeft" align="right" valign="top">Fl_Window *&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="classSoFlFullViewer.html#a0ab19f4461d2cd117da482d1d95856b7">buildViewerButtons</a> (Fl_Window *parent)</td></tr>
+<tr class="separator:a0ab19f4461d2cd117da482d1d95856b7 inherit pro_methods_classSoFlFullViewer"><td class="memSeparator" colspan="2">&#160;</td></tr>
+<tr class="memitem:aba2c5b115eea3a62c0b1679673262e78 inherit pro_methods_classSoFlFullViewer" id="r_aba2c5b115eea3a62c0b1679673262e78"><td class="memItemLeft" align="right" valign="top">
+Fl_Window *&#160;</td><td class="memItemRight" valign="bottom"><b>buildWidget</b> (Fl_Window *parent)</td></tr>
+<tr class="separator:aba2c5b115eea3a62c0b1679673262e78 inherit pro_methods_classSoFlFullViewer"><td class="memSeparator" colspan="2">&#160;</td></tr>
+<tr class="memitem:a3d3eec94dbf5589830f3d045e5003b56 inherit pro_methods_classSoFlFullViewer" id="r_a3d3eec94dbf5589830f3d045e5003b56"><td class="memItemLeft" align="right" valign="top">virtual void&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="classSoFlFullViewer.html#a3d3eec94dbf5589830f3d045e5003b56">createViewerButtons</a> (Fl_Window *parent, SbPList *buttonlist)</td></tr>
+<tr class="separator:a3d3eec94dbf5589830f3d045e5003b56 inherit pro_methods_classSoFlFullViewer"><td class="memSeparator" colspan="2">&#160;</td></tr>
+<tr class="memitem:a21e4a15bf3f4b68ab8e78075d8901464 inherit pro_methods_classSoFlFullViewer" id="r_a21e4a15bf3f4b68ab8e78075d8901464"><td class="memItemLeft" align="right" valign="top">Fl_Window *&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="classSoFlFullViewer.html#a21e4a15bf3f4b68ab8e78075d8901464">getBottomWheelLabelWidget</a> (void) const</td></tr>
+<tr class="separator:a21e4a15bf3f4b68ab8e78075d8901464 inherit pro_methods_classSoFlFullViewer"><td class="memSeparator" colspan="2">&#160;</td></tr>
+<tr class="memitem:ac30dacfa10b42a650d5c571f25a04c30 inherit pro_methods_classSoFlFullViewer" id="r_ac30dacfa10b42a650d5c571f25a04c30"><td class="memItemLeft" align="right" valign="top">float&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="classSoFlFullViewer.html#ac30dacfa10b42a650d5c571f25a04c30">getBottomWheelValue</a> (void) const</td></tr>
+<tr class="separator:ac30dacfa10b42a650d5c571f25a04c30 inherit pro_methods_classSoFlFullViewer"><td class="memSeparator" colspan="2">&#160;</td></tr>
+<tr class="memitem:acab4e494c740aeb64615c2144945afc5 inherit pro_methods_classSoFlFullViewer" id="r_acab4e494c740aeb64615c2144945afc5"><td class="memItemLeft" align="right" valign="top">Fl_Window *&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="classSoFlFullViewer.html#acab4e494c740aeb64615c2144945afc5">getLeftWheelLabelWidget</a> (void) const</td></tr>
+<tr class="separator:acab4e494c740aeb64615c2144945afc5 inherit pro_methods_classSoFlFullViewer"><td class="memSeparator" colspan="2">&#160;</td></tr>
+<tr class="memitem:ae461cebf2151433641493ef38bb34eb0 inherit pro_methods_classSoFlFullViewer" id="r_ae461cebf2151433641493ef38bb34eb0"><td class="memItemLeft" align="right" valign="top">float&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="classSoFlFullViewer.html#ae461cebf2151433641493ef38bb34eb0">getLeftWheelValue</a> (void) const</td></tr>
+<tr class="separator:ae461cebf2151433641493ef38bb34eb0 inherit pro_methods_classSoFlFullViewer"><td class="memSeparator" colspan="2">&#160;</td></tr>
+<tr class="memitem:a0871ccc2c567055edb22701b7b4a09a1 inherit pro_methods_classSoFlFullViewer" id="r_a0871ccc2c567055edb22701b7b4a09a1"><td class="memItemLeft" align="right" valign="top">Fl_Window *&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="classSoFlFullViewer.html#a0871ccc2c567055edb22701b7b4a09a1">getRightWheelLabelWidget</a> (void) const</td></tr>
+<tr class="separator:a0871ccc2c567055edb22701b7b4a09a1 inherit pro_methods_classSoFlFullViewer"><td class="memSeparator" colspan="2">&#160;</td></tr>
+<tr class="memitem:ac4c30b1d0fdfc95ab44af168688847dd inherit pro_methods_classSoFlFullViewer" id="r_ac4c30b1d0fdfc95ab44af168688847dd"><td class="memItemLeft" align="right" valign="top">
+const char *&#160;</td><td class="memItemRight" valign="bottom"><b>getRightWheelString</b> () const</td></tr>
+<tr class="separator:ac4c30b1d0fdfc95ab44af168688847dd inherit pro_methods_classSoFlFullViewer"><td class="memSeparator" colspan="2">&#160;</td></tr>
+<tr class="memitem:a3abd1ec3b437379f30bb0dd16db83f26 inherit pro_methods_classSoFlFullViewer" id="r_a3abd1ec3b437379f30bb0dd16db83f26"><td class="memItemLeft" align="right" valign="top">float&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="classSoFlFullViewer.html#a3abd1ec3b437379f30bb0dd16db83f26">getRightWheelValue</a> (void) const</td></tr>
+<tr class="separator:a3abd1ec3b437379f30bb0dd16db83f26 inherit pro_methods_classSoFlFullViewer"><td class="memSeparator" colspan="2">&#160;</td></tr>
+<tr class="memitem:a8cf83a053eb039f1a620397818bc6af5 inherit pro_methods_classSoFlFullViewer" id="r_a8cf83a053eb039f1a620397818bc6af5"><td class="memItemLeft" align="right" valign="top">virtual void&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="classSoFlFullViewer.html#a8cf83a053eb039f1a620397818bc6af5">leftWheelFinish</a> (void)</td></tr>
+<tr class="separator:a8cf83a053eb039f1a620397818bc6af5 inherit pro_methods_classSoFlFullViewer"><td class="memSeparator" colspan="2">&#160;</td></tr>
+<tr class="memitem:aa8e7a69f2abffce72fa2f3ff46a23347 inherit pro_methods_classSoFlFullViewer" id="r_aa8e7a69f2abffce72fa2f3ff46a23347"><td class="memItemLeft" align="right" valign="top">virtual void&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="classSoFlFullViewer.html#aa8e7a69f2abffce72fa2f3ff46a23347">leftWheelStart</a> (void)</td></tr>
+<tr class="separator:aa8e7a69f2abffce72fa2f3ff46a23347 inherit pro_methods_classSoFlFullViewer"><td class="memSeparator" colspan="2">&#160;</td></tr>
+<tr class="memitem:a228cab6ede4345a68379ffb0698de239 inherit pro_methods_classSoFlFullViewer" id="r_a228cab6ede4345a68379ffb0698de239"><td class="memItemLeft" align="right" valign="top">virtual void&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="classSoFlFullViewer.html#a228cab6ede4345a68379ffb0698de239">openPopupMenu</a> (const SbVec2s position)</td></tr>
+<tr class="separator:a228cab6ede4345a68379ffb0698de239 inherit pro_methods_classSoFlFullViewer"><td class="memSeparator" colspan="2">&#160;</td></tr>
+<tr class="memitem:a0ade0814f87248567d3dc1e39dae5a69 inherit pro_methods_classSoFlFullViewer" id="r_a0ade0814f87248567d3dc1e39dae5a69"><td class="memItemLeft" align="right" valign="top">virtual SbBool&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="classSoFlFullViewer.html#a0ade0814f87248567d3dc1e39dae5a69">processSoEvent</a> (const SoEvent *const event)</td></tr>
+<tr class="separator:a0ade0814f87248567d3dc1e39dae5a69 inherit pro_methods_classSoFlFullViewer"><td class="memSeparator" colspan="2">&#160;</td></tr>
+<tr class="memitem:afef78a1b49651fa0beb826c7b82f2ab2 inherit pro_methods_classSoFlFullViewer" id="r_afef78a1b49651fa0beb826c7b82f2ab2"><td class="memItemLeft" align="right" valign="top">virtual void&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="classSoFlFullViewer.html#afef78a1b49651fa0beb826c7b82f2ab2">rightWheelFinish</a> (void)</td></tr>
+<tr class="separator:afef78a1b49651fa0beb826c7b82f2ab2 inherit pro_methods_classSoFlFullViewer"><td class="memSeparator" colspan="2">&#160;</td></tr>
+<tr class="memitem:ad80ecd54bfb51927523d2ea4556413a4 inherit pro_methods_classSoFlFullViewer" id="r_ad80ecd54bfb51927523d2ea4556413a4"><td class="memItemLeft" align="right" valign="top">virtual void&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="classSoFlFullViewer.html#ad80ecd54bfb51927523d2ea4556413a4">rightWheelMotion</a> (float)</td></tr>
+<tr class="separator:ad80ecd54bfb51927523d2ea4556413a4 inherit pro_methods_classSoFlFullViewer"><td class="memSeparator" colspan="2">&#160;</td></tr>
+<tr class="memitem:a6e8dd12449fdc2901dbd3af202fbb225 inherit pro_methods_classSoFlFullViewer" id="r_a6e8dd12449fdc2901dbd3af202fbb225"><td class="memItemLeft" align="right" valign="top">virtual void&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="classSoFlFullViewer.html#a6e8dd12449fdc2901dbd3af202fbb225">rightWheelStart</a> (void)</td></tr>
+<tr class="separator:a6e8dd12449fdc2901dbd3af202fbb225 inherit pro_methods_classSoFlFullViewer"><td class="memSeparator" colspan="2">&#160;</td></tr>
+<tr class="memitem:a0b0f52800e39782b2b3ebcb23d771adf inherit pro_methods_classSoFlFullViewer" id="r_a0b0f52800e39782b2b3ebcb23d771adf"><td class="memItemLeft" align="right" valign="top">void&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="classSoFlFullViewer.html#a0b0f52800e39782b2b3ebcb23d771adf">setBottomWheelString</a> (const char *const name)</td></tr>
+<tr class="separator:a0b0f52800e39782b2b3ebcb23d771adf inherit pro_methods_classSoFlFullViewer"><td class="memSeparator" colspan="2">&#160;</td></tr>
+<tr class="memitem:a2653fd179eae6e79c13d33517ad05026 inherit pro_methods_classSoFlFullViewer" id="r_a2653fd179eae6e79c13d33517ad05026"><td class="memItemLeft" align="right" valign="top">void&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="classSoFlFullViewer.html#a2653fd179eae6e79c13d33517ad05026">setBottomWheelValue</a> (const float value)</td></tr>
+<tr class="separator:a2653fd179eae6e79c13d33517ad05026 inherit pro_methods_classSoFlFullViewer"><td class="memSeparator" colspan="2">&#160;</td></tr>
+<tr class="memitem:a377f50cc4454d9304d2a1fe40195bcfe inherit pro_methods_classSoFlFullViewer" id="r_a377f50cc4454d9304d2a1fe40195bcfe"><td class="memItemLeft" align="right" valign="top">void&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="classSoFlFullViewer.html#a377f50cc4454d9304d2a1fe40195bcfe">setLeftWheelString</a> (const char *const name)</td></tr>
+<tr class="separator:a377f50cc4454d9304d2a1fe40195bcfe inherit pro_methods_classSoFlFullViewer"><td class="memSeparator" colspan="2">&#160;</td></tr>
+<tr class="memitem:a600f734e4c86ed23ff3a297fe86ae057 inherit pro_methods_classSoFlFullViewer" id="r_a600f734e4c86ed23ff3a297fe86ae057"><td class="memItemLeft" align="right" valign="top">void&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="classSoFlFullViewer.html#a600f734e4c86ed23ff3a297fe86ae057">setLeftWheelValue</a> (const float value)</td></tr>
+<tr class="separator:a600f734e4c86ed23ff3a297fe86ae057 inherit pro_methods_classSoFlFullViewer"><td class="memSeparator" colspan="2">&#160;</td></tr>
+<tr class="memitem:a80a207443882c7bda43e31b87f8181f6 inherit pro_methods_classSoFlFullViewer" id="r_a80a207443882c7bda43e31b87f8181f6"><td class="memItemLeft" align="right" valign="top">virtual void&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="classSoFlFullViewer.html#a80a207443882c7bda43e31b87f8181f6">setPopupMenuString</a> (const char *title)</td></tr>
+<tr class="separator:a80a207443882c7bda43e31b87f8181f6 inherit pro_methods_classSoFlFullViewer"><td class="memSeparator" colspan="2">&#160;</td></tr>
+<tr class="memitem:aaf9973e22bb38edb9d66384048539119 inherit pro_methods_classSoFlFullViewer" id="r_aaf9973e22bb38edb9d66384048539119"><td class="memItemLeft" align="right" valign="top">void&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="classSoFlFullViewer.html#aaf9973e22bb38edb9d66384048539119">setRightWheelString</a> (const char *const name)</td></tr>
+<tr class="separator:aaf9973e22bb38edb9d66384048539119 inherit pro_methods_classSoFlFullViewer"><td class="memSeparator" colspan="2">&#160;</td></tr>
+<tr class="memitem:a9c5e9b94b933153076f5b19e3a421cd6 inherit pro_methods_classSoFlFullViewer" id="r_a9c5e9b94b933153076f5b19e3a421cd6"><td class="memItemLeft" align="right" valign="top">void&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="classSoFlFullViewer.html#a9c5e9b94b933153076f5b19e3a421cd6">setRightWheelValue</a> (const float value)</td></tr>
+<tr class="separator:a9c5e9b94b933153076f5b19e3a421cd6 inherit pro_methods_classSoFlFullViewer"><td class="memSeparator" colspan="2">&#160;</td></tr>
+<tr class="memitem:a1d2d25434b51d13b05a599e6daa7d577 inherit pro_methods_classSoFlFullViewer" id="r_a1d2d25434b51d13b05a599e6daa7d577"><td class="memItemLeft" align="right" valign="top">virtual void&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="classSoFlFullViewer.html#a1d2d25434b51d13b05a599e6daa7d577">sizeChanged</a> (const SbVec2s &amp;size)</td></tr>
+<tr class="separator:a1d2d25434b51d13b05a599e6daa7d577 inherit pro_methods_classSoFlFullViewer"><td class="memSeparator" colspan="2">&#160;</td></tr>
+<tr class="inherit_header pro_methods_classSoFlViewer"><td colspan="2" onclick="javascript:dynsection.toggleInherit('pro_methods_classSoFlViewer')"><img src="closed.png" alt="-"/>&#160;Protected Member Functions inherited from <a class="el" href="classSoFlViewer.html">SoFlViewer</a></td></tr>
+<tr class="memitem:a0a47517975ca56889d1942fa31fbc834 inherit pro_methods_classSoFlViewer" id="r_a0a47517975ca56889d1942fa31fbc834"><td class="memItemLeft" align="right" valign="top">&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="classSoFlViewer.html#a0a47517975ca56889d1942fa31fbc834">SoFlViewer</a> (Fl_Window *parent, const char *name, SbBool embed, <a class="el" href="classSoFlViewer.html#a722566b44fd9892be4f5e1de60c9670d">Type</a> type, SbBool build)</td></tr>
+<tr class="separator:a0a47517975ca56889d1942fa31fbc834 inherit pro_methods_classSoFlViewer"><td class="memSeparator" colspan="2">&#160;</td></tr>
+<tr class="memitem:ac03bc6f463c26eb0562f452f1ef6bfb2 inherit pro_methods_classSoFlViewer" id="r_ac03bc6f463c26eb0562f452f1ef6bfb2"><td class="memItemLeft" align="right" valign="top">&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="classSoFlViewer.html#ac03bc6f463c26eb0562f452f1ef6bfb2">~SoFlViewer</a> ()</td></tr>
+<tr class="separator:ac03bc6f463c26eb0562f452f1ef6bfb2 inherit pro_methods_classSoFlViewer"><td class="memSeparator" colspan="2">&#160;</td></tr>
+<tr class="memitem:ae1e096750aaa689f216eb408995c1e51 inherit pro_methods_classSoFlViewer" id="r_ae1e096750aaa689f216eb408995c1e51"><td class="memItemLeft" align="right" valign="top">virtual void&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="classSoFlViewer.html#ae1e096750aaa689f216eb408995c1e51">actualRedraw</a> (void)</td></tr>
+<tr class="separator:ae1e096750aaa689f216eb408995c1e51 inherit pro_methods_classSoFlViewer"><td class="memSeparator" colspan="2">&#160;</td></tr>
+<tr class="memitem:af7f1bdb6a4d6089cb77b8e560aeff8f6 inherit pro_methods_classSoFlViewer" id="r_af7f1bdb6a4d6089cb77b8e560aeff8f6"><td class="memItemLeft" align="right" valign="top">void&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="classSoFlViewer.html#af7f1bdb6a4d6089cb77b8e560aeff8f6">addSuperimposition</a> (SoNode *scene)</td></tr>
+<tr class="separator:af7f1bdb6a4d6089cb77b8e560aeff8f6 inherit pro_methods_classSoFlViewer"><td class="memSeparator" colspan="2">&#160;</td></tr>
+<tr class="memitem:a6b27b853735943d19af56280d1f05c40 inherit pro_methods_classSoFlViewer" id="r_a6b27b853735943d19af56280d1f05c40"><td class="memItemLeft" align="right" valign="top">virtual void&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="classSoFlViewer.html#a6b27b853735943d19af56280d1f05c40">computeSeekFinalOrientation</a> (void)</td></tr>
+<tr class="separator:a6b27b853735943d19af56280d1f05c40 inherit pro_methods_classSoFlViewer"><td class="memSeparator" colspan="2">&#160;</td></tr>
+<tr class="memitem:a675115c37dec6bef8255bb79205328c7 inherit pro_methods_classSoFlViewer" id="r_a675115c37dec6bef8255bb79205328c7"><td class="memItemLeft" align="right" valign="top">int&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="classSoFlViewer.html#a675115c37dec6bef8255bb79205328c7">getInteractiveCount</a> (void) const</td></tr>
+<tr class="separator:a675115c37dec6bef8255bb79205328c7 inherit pro_methods_classSoFlViewer"><td class="memSeparator" colspan="2">&#160;</td></tr>
+<tr class="memitem:a531f5b3cbebebed3680f5184c3ab9566 inherit pro_methods_classSoFlViewer" id="r_a531f5b3cbebebed3680f5184c3ab9566"><td class="memItemLeft" align="right" valign="top">float&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="classSoFlViewer.html#a531f5b3cbebebed3680f5184c3ab9566">getSeekDistance</a> (void) const</td></tr>
+<tr class="separator:a531f5b3cbebebed3680f5184c3ab9566 inherit pro_methods_classSoFlViewer"><td class="memSeparator" colspan="2">&#160;</td></tr>
+<tr class="memitem:a5093c237ca8f499b32cba7f91082e7ca inherit pro_methods_classSoFlViewer" id="r_a5093c237ca8f499b32cba7f91082e7ca"><td class="memItemLeft" align="right" valign="top">SbBool&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="classSoFlViewer.html#a5093c237ca8f499b32cba7f91082e7ca">getSuperimpositionEnabled</a> (SoNode *scene) const</td></tr>
+<tr class="separator:a5093c237ca8f499b32cba7f91082e7ca inherit pro_methods_classSoFlViewer"><td class="memSeparator" colspan="2">&#160;</td></tr>
+<tr class="memitem:a85b8f28c8ff7ef8bd117ae95d4118ad9 inherit pro_methods_classSoFlViewer" id="r_a85b8f28c8ff7ef8bd117ae95d4118ad9"><td class="memItemLeft" align="right" valign="top">void&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="classSoFlViewer.html#a85b8f28c8ff7ef8bd117ae95d4118ad9">interactiveCountDec</a> (void)</td></tr>
+<tr class="separator:a85b8f28c8ff7ef8bd117ae95d4118ad9 inherit pro_methods_classSoFlViewer"><td class="memSeparator" colspan="2">&#160;</td></tr>
+<tr class="memitem:a8459e2d3b5b4152bdd426d8834b1069c inherit pro_methods_classSoFlViewer" id="r_a8459e2d3b5b4152bdd426d8834b1069c"><td class="memItemLeft" align="right" valign="top">void&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="classSoFlViewer.html#a8459e2d3b5b4152bdd426d8834b1069c">interactiveCountInc</a> (void)</td></tr>
+<tr class="separator:a8459e2d3b5b4152bdd426d8834b1069c inherit pro_methods_classSoFlViewer"><td class="memSeparator" colspan="2">&#160;</td></tr>
+<tr class="memitem:ac03d9e56de02d4f79501a0a23868e287 inherit pro_methods_classSoFlViewer" id="r_ac03d9e56de02d4f79501a0a23868e287"><td class="memItemLeft" align="right" valign="top">SbBool&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="classSoFlViewer.html#ac03d9e56de02d4f79501a0a23868e287">isSeekMode</a> (void) const</td></tr>
+<tr class="separator:ac03d9e56de02d4f79501a0a23868e287 inherit pro_methods_classSoFlViewer"><td class="memSeparator" colspan="2">&#160;</td></tr>
+<tr class="memitem:ad01ec9346ab64dcd54d31b2d4da9060a inherit pro_methods_classSoFlViewer" id="r_ad01ec9346ab64dcd54d31b2d4da9060a"><td class="memItemLeft" align="right" valign="top">SbBool&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="classSoFlViewer.html#ad01ec9346ab64dcd54d31b2d4da9060a">isSeekValuePercentage</a> (void) const</td></tr>
+<tr class="separator:ad01ec9346ab64dcd54d31b2d4da9060a inherit pro_methods_classSoFlViewer"><td class="memSeparator" colspan="2">&#160;</td></tr>
+<tr class="memitem:a3c9b7155e36d345179c8a628f5007c29 inherit pro_methods_classSoFlViewer" id="r_a3c9b7155e36d345179c8a628f5007c29"><td class="memItemLeft" align="right" valign="top">void&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="classSoFlViewer.html#a3c9b7155e36d345179c8a628f5007c29">removeSuperimposition</a> (SoNode *scene)</td></tr>
+<tr class="separator:a3c9b7155e36d345179c8a628f5007c29 inherit pro_methods_classSoFlViewer"><td class="memSeparator" colspan="2">&#160;</td></tr>
+<tr class="memitem:a968310a2f783f34e896a44adeeac227f inherit pro_methods_classSoFlViewer" id="r_a968310a2f783f34e896a44adeeac227f"><td class="memItemLeft" align="right" valign="top">SbBool&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="classSoFlViewer.html#a968310a2f783f34e896a44adeeac227f">seekToPoint</a> (const SbVec2s screenpos)</td></tr>
+<tr class="separator:a968310a2f783f34e896a44adeeac227f inherit pro_methods_classSoFlViewer"><td class="memSeparator" colspan="2">&#160;</td></tr>
+<tr class="memitem:aa54e0cb3684425fda05fa35ce4aa280a inherit pro_methods_classSoFlViewer" id="r_aa54e0cb3684425fda05fa35ce4aa280a"><td class="memItemLeft" align="right" valign="top">void&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="classSoFlViewer.html#aa54e0cb3684425fda05fa35ce4aa280a">seekToPoint</a> (const SbVec3f &amp;scenepos)</td></tr>
+<tr class="separator:aa54e0cb3684425fda05fa35ce4aa280a inherit pro_methods_classSoFlViewer"><td class="memSeparator" colspan="2">&#160;</td></tr>
+<tr class="memitem:a4d3e1682b8783ea18946cfa22358cf7f inherit pro_methods_classSoFlViewer" id="r_a4d3e1682b8783ea18946cfa22358cf7f"><td class="memItemLeft" align="right" valign="top">void&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="classSoFlViewer.html#a4d3e1682b8783ea18946cfa22358cf7f">setSeekDistance</a> (const float distance)</td></tr>
+<tr class="separator:a4d3e1682b8783ea18946cfa22358cf7f inherit pro_methods_classSoFlViewer"><td class="memSeparator" colspan="2">&#160;</td></tr>
+<tr class="memitem:abbc1935e8c2ad307f9d755e75c9d1fce inherit pro_methods_classSoFlViewer" id="r_abbc1935e8c2ad307f9d755e75c9d1fce"><td class="memItemLeft" align="right" valign="top">virtual void&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="classSoFlViewer.html#abbc1935e8c2ad307f9d755e75c9d1fce">setSeekMode</a> (SbBool enable)</td></tr>
+<tr class="separator:abbc1935e8c2ad307f9d755e75c9d1fce inherit pro_methods_classSoFlViewer"><td class="memSeparator" colspan="2">&#160;</td></tr>
+<tr class="memitem:a2f1396aaa62a5ecb26a2b8377d1f8732 inherit pro_methods_classSoFlViewer" id="r_a2f1396aaa62a5ecb26a2b8377d1f8732"><td class="memItemLeft" align="right" valign="top">void&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="classSoFlViewer.html#a2f1396aaa62a5ecb26a2b8377d1f8732">setSeekValueAsPercentage</a> (const SbBool on)</td></tr>
+<tr class="separator:a2f1396aaa62a5ecb26a2b8377d1f8732 inherit pro_methods_classSoFlViewer"><td class="memSeparator" colspan="2">&#160;</td></tr>
+<tr class="memitem:afd960d45d8514062558566798970b304 inherit pro_methods_classSoFlViewer" id="r_afd960d45d8514062558566798970b304"><td class="memItemLeft" align="right" valign="top">void&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="classSoFlViewer.html#afd960d45d8514062558566798970b304">setSuperimpositionEnabled</a> (SoNode *scene, const SbBool enable)</td></tr>
+<tr class="separator:afd960d45d8514062558566798970b304 inherit pro_methods_classSoFlViewer"><td class="memSeparator" colspan="2">&#160;</td></tr>
+<tr class="inherit_header pro_methods_classSoFlRenderArea"><td colspan="2" onclick="javascript:dynsection.toggleInherit('pro_methods_classSoFlRenderArea')"><img src="closed.png" alt="-"/>&#160;Protected Member Functions inherited from <a class="el" href="classSoFlRenderArea.html">SoFlRenderArea</a></td></tr>
+<tr class="memitem:aabe03480559730bec1cc7c40c07770ac inherit pro_methods_classSoFlRenderArea" id="r_aabe03480559730bec1cc7c40c07770ac"><td class="memItemLeft" align="right" valign="top">&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="classSoFlRenderArea.html#aabe03480559730bec1cc7c40c07770ac">SoFlRenderArea</a> (Fl_Window *parent, const char *name, SbBool embed, SbBool mouseInput, SbBool keyboardInput, SbBool build)</td></tr>
+<tr class="separator:aabe03480559730bec1cc7c40c07770ac inherit pro_methods_classSoFlRenderArea"><td class="memSeparator" colspan="2">&#160;</td></tr>
+<tr class="memitem:a90744fdd38ef9b5b43348c3a2f12dee7 inherit pro_methods_classSoFlRenderArea" id="r_a90744fdd38ef9b5b43348c3a2f12dee7"><td class="memItemLeft" align="right" valign="top">virtual void&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="classSoFlRenderArea.html#a90744fdd38ef9b5b43348c3a2f12dee7">actualOverlayRedraw</a> (void)</td></tr>
+<tr class="separator:a90744fdd38ef9b5b43348c3a2f12dee7 inherit pro_methods_classSoFlRenderArea"><td class="memSeparator" colspan="2">&#160;</td></tr>
+<tr class="memitem:a7bb6d4836b9af663ff8bb210a7fc7367 inherit pro_methods_classSoFlRenderArea" id="r_a7bb6d4836b9af663ff8bb210a7fc7367"><td class="memItemLeft" align="right" valign="top">virtual void&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="classSoFlRenderArea.html#a7bb6d4836b9af663ff8bb210a7fc7367">afterRealizeHook</a> (void)</td></tr>
+<tr class="separator:a7bb6d4836b9af663ff8bb210a7fc7367 inherit pro_methods_classSoFlRenderArea"><td class="memSeparator" colspan="2">&#160;</td></tr>
+<tr class="memitem:aa444990655ee2071a5508491e71b31c7 inherit pro_methods_classSoFlRenderArea" id="r_aa444990655ee2071a5508491e71b31c7"><td class="memItemLeft" align="right" valign="top">
+Fl_Window *&#160;</td><td class="memItemRight" valign="bottom"><b>buildWidget</b> (Fl_Window *parent)</td></tr>
+<tr class="separator:aa444990655ee2071a5508491e71b31c7 inherit pro_methods_classSoFlRenderArea"><td class="memSeparator" colspan="2">&#160;</td></tr>
+<tr class="memitem:a20df88089a6f0f0892acc90687517900 inherit pro_methods_classSoFlRenderArea" id="r_a20df88089a6f0f0892acc90687517900"><td class="memItemLeft" align="right" valign="top">virtual const char *&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="classSoFlRenderArea.html#a20df88089a6f0f0892acc90687517900">getDefaultIconTitle</a> (void) const</td></tr>
+<tr class="separator:a20df88089a6f0f0892acc90687517900 inherit pro_methods_classSoFlRenderArea"><td class="memSeparator" colspan="2">&#160;</td></tr>
+<tr class="memitem:a4e991cc6c2a3a7d5014fbed7c023f5ce inherit pro_methods_classSoFlRenderArea" id="r_a4e991cc6c2a3a7d5014fbed7c023f5ce"><td class="memItemLeft" align="right" valign="top">virtual const char *&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="classSoFlRenderArea.html#a4e991cc6c2a3a7d5014fbed7c023f5ce">getDefaultTitle</a> (void) const</td></tr>
+<tr class="separator:a4e991cc6c2a3a7d5014fbed7c023f5ce inherit pro_methods_classSoFlRenderArea"><td class="memSeparator" colspan="2">&#160;</td></tr>
+<tr class="memitem:ab5cf637f5aaa4a1e25b189a8923a244d inherit pro_methods_classSoFlRenderArea" id="r_ab5cf637f5aaa4a1e25b189a8923a244d"><td class="memItemLeft" align="right" valign="top">virtual const char *&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="classSoFlRenderArea.html#ab5cf637f5aaa4a1e25b189a8923a244d">getDefaultWidgetName</a> (void) const</td></tr>
+<tr class="separator:ab5cf637f5aaa4a1e25b189a8923a244d inherit pro_methods_classSoFlRenderArea"><td class="memSeparator" colspan="2">&#160;</td></tr>
+<tr class="memitem:a257d1d91c1162b2a92560c6b9c07437b inherit pro_methods_classSoFlRenderArea" id="r_a257d1d91c1162b2a92560c6b9c07437b"><td class="memItemLeft" align="right" valign="top">virtual SbBool&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="classSoFlRenderArea.html#a257d1d91c1162b2a92560c6b9c07437b">glScheduleRedraw</a> (void)</td></tr>
+<tr class="separator:a257d1d91c1162b2a92560c6b9c07437b inherit pro_methods_classSoFlRenderArea"><td class="memSeparator" colspan="2">&#160;</td></tr>
+<tr class="memitem:a0eb2842f55630690f36a6c6f6f5511a4 inherit pro_methods_classSoFlRenderArea" id="r_a0eb2842f55630690f36a6c6f6f5511a4"><td class="memItemLeft" align="right" valign="top">virtual void&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="classSoFlRenderArea.html#a0eb2842f55630690f36a6c6f6f5511a4">initGraphic</a> (void)</td></tr>
+<tr class="separator:a0eb2842f55630690f36a6c6f6f5511a4 inherit pro_methods_classSoFlRenderArea"><td class="memSeparator" colspan="2">&#160;</td></tr>
+<tr class="memitem:a05dd765f77a56894a4b00df577fe950f inherit pro_methods_classSoFlRenderArea" id="r_a05dd765f77a56894a4b00df577fe950f"><td class="memItemLeft" align="right" valign="top">virtual void&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="classSoFlRenderArea.html#a05dd765f77a56894a4b00df577fe950f">initOverlayGraphic</a> (void)</td></tr>
+<tr class="separator:a05dd765f77a56894a4b00df577fe950f inherit pro_methods_classSoFlRenderArea"><td class="memSeparator" colspan="2">&#160;</td></tr>
+<tr class="memitem:ab0f8a6644856a323de6f1a317776ba74 inherit pro_methods_classSoFlRenderArea" id="r_ab0f8a6644856a323de6f1a317776ba74"><td class="memItemLeft" align="right" valign="top">virtual void&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="classSoFlRenderArea.html#ab0f8a6644856a323de6f1a317776ba74">processEvent</a> (int event)</td></tr>
+<tr class="separator:ab0f8a6644856a323de6f1a317776ba74 inherit pro_methods_classSoFlRenderArea"><td class="memSeparator" colspan="2">&#160;</td></tr>
+<tr class="memitem:a4c4d4ecfea0711d3be5dda84132a8875 inherit pro_methods_classSoFlRenderArea" id="r_a4c4d4ecfea0711d3be5dda84132a8875"><td class="memItemLeft" align="right" valign="top">virtual void&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="classSoFlRenderArea.html#a4c4d4ecfea0711d3be5dda84132a8875">redraw</a> (void)</td></tr>
+<tr class="separator:a4c4d4ecfea0711d3be5dda84132a8875 inherit pro_methods_classSoFlRenderArea"><td class="memSeparator" colspan="2">&#160;</td></tr>
+<tr class="memitem:a9b9a81344fbb3d6fac63ac5aad035afc inherit pro_methods_classSoFlRenderArea" id="r_a9b9a81344fbb3d6fac63ac5aad035afc"><td class="memItemLeft" align="right" valign="top">virtual void&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="classSoFlRenderArea.html#a9b9a81344fbb3d6fac63ac5aad035afc">redrawOverlay</a> (void)</td></tr>
+<tr class="separator:a9b9a81344fbb3d6fac63ac5aad035afc inherit pro_methods_classSoFlRenderArea"><td class="memSeparator" colspan="2">&#160;</td></tr>
+<tr class="memitem:ae644dd9bd9f064e0b27f3429041c6900 inherit pro_methods_classSoFlRenderArea" id="r_ae644dd9bd9f064e0b27f3429041c6900"><td class="memItemLeft" align="right" valign="top">virtual void&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="classSoFlRenderArea.html#ae644dd9bd9f064e0b27f3429041c6900">widgetChanged</a> (Fl_Window *widget)</td></tr>
+<tr class="separator:ae644dd9bd9f064e0b27f3429041c6900 inherit pro_methods_classSoFlRenderArea"><td class="memSeparator" colspan="2">&#160;</td></tr>
+<tr class="inherit_header pro_methods_classSoFlGLWidget"><td colspan="2" onclick="javascript:dynsection.toggleInherit('pro_methods_classSoFlGLWidget')"><img src="closed.png" alt="-"/>&#160;Protected Member Functions inherited from <a class="el" href="classSoFlGLWidget.html">SoFlGLWidget</a></td></tr>
+<tr class="memitem:a506ccbff1ac147bb696637406afd325c inherit pro_methods_classSoFlGLWidget" id="r_a506ccbff1ac147bb696637406afd325c"><td class="memItemLeft" align="right" valign="top">&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="classSoFlGLWidget.html#a506ccbff1ac147bb696637406afd325c">SoFlGLWidget</a> (Fl_Window *const parent=NULL, const char *const name=NULL, const SbBool embed=TRUE, const int glmodes=SO_GL_RGB, const SbBool build=TRUE)</td></tr>
+<tr class="separator:a506ccbff1ac147bb696637406afd325c inherit pro_methods_classSoFlGLWidget"><td class="memSeparator" colspan="2">&#160;</td></tr>
+<tr class="memitem:a7c77dba18d8028c11811e5f2d9b1f076 inherit pro_methods_classSoFlGLWidget" id="r_a7c77dba18d8028c11811e5f2d9b1f076"><td class="memItemLeft" align="right" valign="top">&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="classSoFlGLWidget.html#a7c77dba18d8028c11811e5f2d9b1f076">~SoFlGLWidget</a> ()</td></tr>
+<tr class="separator:a7c77dba18d8028c11811e5f2d9b1f076 inherit pro_methods_classSoFlGLWidget"><td class="memSeparator" colspan="2">&#160;</td></tr>
+<tr class="memitem:ac31f1c4256957463d3666a46f287c17d inherit pro_methods_classSoFlGLWidget" id="r_ac31f1c4256957463d3666a46f287c17d"><td class="memItemLeft" align="right" valign="top">Fl_Window *&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="classSoFlGLWidget.html#ac31f1c4256957463d3666a46f287c17d">buildWidget</a> (Fl_Window *parent)</td></tr>
+<tr class="separator:ac31f1c4256957463d3666a46f287c17d inherit pro_methods_classSoFlGLWidget"><td class="memSeparator" colspan="2">&#160;</td></tr>
+<tr class="memitem:aaa8f08b903dfe903568a08858cf853b1 inherit pro_methods_classSoFlGLWidget" id="r_aaa8f08b903dfe903568a08858cf853b1"><td class="memItemLeft" align="right" valign="top">float&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="classSoFlGLWidget.html#aaa8f08b903dfe903568a08858cf853b1">getGLAspectRatio</a> (void) const</td></tr>
+<tr class="separator:aaa8f08b903dfe903568a08858cf853b1 inherit pro_methods_classSoFlGLWidget"><td class="memSeparator" colspan="2">&#160;</td></tr>
+<tr class="memitem:a1cb94c1e50d2e777009f2d2d88286885 inherit pro_methods_classSoFlGLWidget" id="r_a1cb94c1e50d2e777009f2d2d88286885"><td class="memItemLeft" align="right" valign="top">SbVec2s&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="classSoFlGLWidget.html#a1cb94c1e50d2e777009f2d2d88286885">getGLSize</a> (void) const</td></tr>
+<tr class="separator:a1cb94c1e50d2e777009f2d2d88286885 inherit pro_methods_classSoFlGLWidget"><td class="memSeparator" colspan="2">&#160;</td></tr>
+<tr class="memitem:a244cc014d3d007577dee0ae24781a312 inherit pro_methods_classSoFlGLWidget" id="r_a244cc014d3d007577dee0ae24781a312"><td class="memItemLeft" align="right" valign="top">float&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="classSoFlGLWidget.html#a244cc014d3d007577dee0ae24781a312">getGlxAspectRatio</a> (void) const</td></tr>
+<tr class="separator:a244cc014d3d007577dee0ae24781a312 inherit pro_methods_classSoFlGLWidget"><td class="memSeparator" colspan="2">&#160;</td></tr>
+<tr class="memitem:ae476c8d2947ba00430acb8a8b4582b31 inherit pro_methods_classSoFlGLWidget" id="r_ae476c8d2947ba00430acb8a8b4582b31"><td class="memItemLeft" align="right" valign="top">SbVec2s&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="classSoFlGLWidget.html#ae476c8d2947ba00430acb8a8b4582b31">getGlxSize</a> (void) const</td></tr>
+<tr class="separator:ae476c8d2947ba00430acb8a8b4582b31 inherit pro_methods_classSoFlGLWidget"><td class="memSeparator" colspan="2">&#160;</td></tr>
+<tr class="memitem:ab329dcf4ecbed818065b27acebae9271 inherit pro_methods_classSoFlGLWidget" id="r_ab329dcf4ecbed818065b27acebae9271"><td class="memItemLeft" align="right" valign="top">void&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="classSoFlGLWidget.html#ab329dcf4ecbed818065b27acebae9271">glFlushBuffer</a> (void)</td></tr>
+<tr class="separator:ab329dcf4ecbed818065b27acebae9271 inherit pro_methods_classSoFlGLWidget"><td class="memSeparator" colspan="2">&#160;</td></tr>
+<tr class="memitem:aab262f598c77ba6c162d8c438354ffb4 inherit pro_methods_classSoFlGLWidget" id="r_aab262f598c77ba6c162d8c438354ffb4"><td class="memItemLeft" align="right" valign="top">void&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="classSoFlGLWidget.html#aab262f598c77ba6c162d8c438354ffb4">glLockNormal</a> (void)</td></tr>
+<tr class="separator:aab262f598c77ba6c162d8c438354ffb4 inherit pro_methods_classSoFlGLWidget"><td class="memSeparator" colspan="2">&#160;</td></tr>
+<tr class="memitem:a398a9d547e58069a8f44c1f235181dc3 inherit pro_methods_classSoFlGLWidget" id="r_a398a9d547e58069a8f44c1f235181dc3"><td class="memItemLeft" align="right" valign="top">void&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="classSoFlGLWidget.html#a398a9d547e58069a8f44c1f235181dc3">glLockOverlay</a> (void)</td></tr>
+<tr class="separator:a398a9d547e58069a8f44c1f235181dc3 inherit pro_methods_classSoFlGLWidget"><td class="memSeparator" colspan="2">&#160;</td></tr>
+<tr class="memitem:a421f80f6188ca45d357cb0527e696fa6 inherit pro_methods_classSoFlGLWidget" id="r_a421f80f6188ca45d357cb0527e696fa6"><td class="memItemLeft" align="right" valign="top">void&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="classSoFlGLWidget.html#a421f80f6188ca45d357cb0527e696fa6">glSwapBuffers</a> (void)</td></tr>
+<tr class="separator:a421f80f6188ca45d357cb0527e696fa6 inherit pro_methods_classSoFlGLWidget"><td class="memSeparator" colspan="2">&#160;</td></tr>
+<tr class="memitem:ac15069ddd6f19a1d2d94e38f79c5c8ca inherit pro_methods_classSoFlGLWidget" id="r_ac15069ddd6f19a1d2d94e38f79c5c8ca"><td class="memItemLeft" align="right" valign="top">void&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="classSoFlGLWidget.html#ac15069ddd6f19a1d2d94e38f79c5c8ca">glUnlockNormal</a> (void)</td></tr>
+<tr class="separator:ac15069ddd6f19a1d2d94e38f79c5c8ca inherit pro_methods_classSoFlGLWidget"><td class="memSeparator" colspan="2">&#160;</td></tr>
+<tr class="memitem:ab13eb1d2dfbb3637144971db051e8e7f inherit pro_methods_classSoFlGLWidget" id="r_ab13eb1d2dfbb3637144971db051e8e7f"><td class="memItemLeft" align="right" valign="top">void&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="classSoFlGLWidget.html#ab13eb1d2dfbb3637144971db051e8e7f">glUnlockOverlay</a> (void)</td></tr>
+<tr class="separator:ab13eb1d2dfbb3637144971db051e8e7f inherit pro_methods_classSoFlGLWidget"><td class="memSeparator" colspan="2">&#160;</td></tr>
+<tr class="memitem:af762e39595294b248076dc2ce8edb8cd inherit pro_methods_classSoFlGLWidget" id="r_af762e39595294b248076dc2ce8edb8cd"><td class="memItemLeft" align="right" valign="top">SbBool&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="classSoFlGLWidget.html#af762e39595294b248076dc2ce8edb8cd">isRGBMode</a> (void)</td></tr>
+<tr class="separator:af762e39595294b248076dc2ce8edb8cd inherit pro_methods_classSoFlGLWidget"><td class="memSeparator" colspan="2">&#160;</td></tr>
+<tr class="memitem:afd668304500915a2348bb7045738ac50 inherit pro_methods_classSoFlGLWidget" id="r_afd668304500915a2348bb7045738ac50"><td class="memItemLeft" align="right" valign="top">SbBool&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="classSoFlGLWidget.html#afd668304500915a2348bb7045738ac50">isStereoBuffer</a> (void) const</td></tr>
+<tr class="separator:afd668304500915a2348bb7045738ac50 inherit pro_methods_classSoFlGLWidget"><td class="memSeparator" colspan="2">&#160;</td></tr>
+<tr class="memitem:aeefccaadba43ddae2d926e632dabb6ec inherit pro_methods_classSoFlGLWidget" id="r_aeefccaadba43ddae2d926e632dabb6ec"><td class="memItemLeft" align="right" valign="top">void&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="classSoFlGLWidget.html#aeefccaadba43ddae2d926e632dabb6ec">setGLSize</a> (const SbVec2s size)</td></tr>
+<tr class="separator:aeefccaadba43ddae2d926e632dabb6ec inherit pro_methods_classSoFlGLWidget"><td class="memSeparator" colspan="2">&#160;</td></tr>
+<tr class="memitem:ad78050b4c88731a4719405b267027371 inherit pro_methods_classSoFlGLWidget" id="r_ad78050b4c88731a4719405b267027371"><td class="memItemLeft" align="right" valign="top">void&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="classSoFlGLWidget.html#ad78050b4c88731a4719405b267027371">setGlxSize</a> (const SbVec2s size)</td></tr>
+<tr class="separator:ad78050b4c88731a4719405b267027371 inherit pro_methods_classSoFlGLWidget"><td class="memSeparator" colspan="2">&#160;</td></tr>
+<tr class="memitem:ab7b664433d3dd01501daf622bdded02d inherit pro_methods_classSoFlGLWidget" id="r_ab7b664433d3dd01501daf622bdded02d"><td class="memItemLeft" align="right" valign="top">void&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="classSoFlGLWidget.html#ab7b664433d3dd01501daf622bdded02d">setStereoBuffer</a> (SbBool flag)</td></tr>
+<tr class="separator:ab7b664433d3dd01501daf622bdded02d inherit pro_methods_classSoFlGLWidget"><td class="memSeparator" colspan="2">&#160;</td></tr>
+<tr class="inherit_header pro_methods_classSoFlComponent"><td colspan="2" onclick="javascript:dynsection.toggleInherit('pro_methods_classSoFlComponent')"><img src="closed.png" alt="-"/>&#160;Protected Member Functions inherited from <a class="el" href="classSoFlComponent.html">SoFlComponent</a></td></tr>
+<tr class="memitem:a1d6f4e8c5b376bc3d9db2e045c4a8eaa inherit pro_methods_classSoFlComponent" id="r_a1d6f4e8c5b376bc3d9db2e045c4a8eaa"><td class="memItemLeft" align="right" valign="top">&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="classSoFlComponent.html#a1d6f4e8c5b376bc3d9db2e045c4a8eaa">SoFlComponent</a> (Fl_Window *const parent=NULL, const char *const name=NULL, const SbBool embed=TRUE)</td></tr>
+<tr class="separator:a1d6f4e8c5b376bc3d9db2e045c4a8eaa inherit pro_methods_classSoFlComponent"><td class="memSeparator" colspan="2">&#160;</td></tr>
+<tr class="memitem:a2eaf4aaea7b5cda022bf8309829b68b9 inherit pro_methods_classSoFlComponent" id="r_a2eaf4aaea7b5cda022bf8309829b68b9"><td class="memItemLeft" align="right" valign="top">void&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="classSoFlComponent.html#a2eaf4aaea7b5cda022bf8309829b68b9">addVisibilityChangeCallback</a> (SoFlComponentVisibilityCB *const func, void *const user=NULL)</td></tr>
+<tr class="separator:a2eaf4aaea7b5cda022bf8309829b68b9 inherit pro_methods_classSoFlComponent"><td class="memSeparator" colspan="2">&#160;</td></tr>
+<tr class="memitem:a2109385cfe4664beef13bf43c3124887 inherit pro_methods_classSoFlComponent" id="r_a2109385cfe4664beef13bf43c3124887"><td class="memItemLeft" align="right" valign="top">void&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="classSoFlComponent.html#a2109385cfe4664beef13bf43c3124887">registerWidget</a> (Fl_Window *widget)</td></tr>
+<tr class="separator:a2109385cfe4664beef13bf43c3124887 inherit pro_methods_classSoFlComponent"><td class="memSeparator" colspan="2">&#160;</td></tr>
+<tr class="memitem:a69bea2158b62d9798ac5beac22b97a4d inherit pro_methods_classSoFlComponent" id="r_a69bea2158b62d9798ac5beac22b97a4d"><td class="memItemLeft" align="right" valign="top">void&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="classSoFlComponent.html#a69bea2158b62d9798ac5beac22b97a4d">removeVisibilityChangeCallback</a> (SoFlComponentVisibilityCB *const func, void *const user=NULL)</td></tr>
+<tr class="separator:a69bea2158b62d9798ac5beac22b97a4d inherit pro_methods_classSoFlComponent"><td class="memSeparator" colspan="2">&#160;</td></tr>
+<tr class="memitem:a10d17b7fc83f1ee18ca1e9a17d666684 inherit pro_methods_classSoFlComponent" id="r_a10d17b7fc83f1ee18ca1e9a17d666684"><td class="memItemLeft" align="right" valign="top">void&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="classSoFlComponent.html#a10d17b7fc83f1ee18ca1e9a17d666684">setBaseWidget</a> (Fl_Window *widget)</td></tr>
+<tr class="separator:a10d17b7fc83f1ee18ca1e9a17d666684 inherit pro_methods_classSoFlComponent"><td class="memSeparator" colspan="2">&#160;</td></tr>
+<tr class="memitem:a7075a991196e64632537b49af772d87b inherit pro_methods_classSoFlComponent" id="r_a7075a991196e64632537b49af772d87b"><td class="memItemLeft" align="right" valign="top">void&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="classSoFlComponent.html#a7075a991196e64632537b49af772d87b">setClassName</a> (const char *const name)</td></tr>
+<tr class="separator:a7075a991196e64632537b49af772d87b inherit pro_methods_classSoFlComponent"><td class="memSeparator" colspan="2">&#160;</td></tr>
+<tr class="memitem:a38243ecb985685d85bf0c53d5cc288c1 inherit pro_methods_classSoFlComponent" id="r_a38243ecb985685d85bf0c53d5cc288c1"><td class="memItemLeft" align="right" valign="top">void&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="classSoFlComponent.html#a38243ecb985685d85bf0c53d5cc288c1">unregisterWidget</a> (Fl_Window *widget)</td></tr>
+<tr class="separator:a38243ecb985685d85bf0c53d5cc288c1 inherit pro_methods_classSoFlComponent"><td class="memSeparator" colspan="2">&#160;</td></tr>
+</table><table class="memberdecls">
+<tr class="heading"><td colspan="2"><h2 class="groupheader"><a id="inherited" name="inherited"></a>
+Additional Inherited Members</h2></td></tr>
+<tr class="inherit_header pub_types_classSoFlFullViewer"><td colspan="2" onclick="javascript:dynsection.toggleInherit('pub_types_classSoFlFullViewer')"><img src="closed.png" alt="-"/>&#160;Public Types inherited from <a class="el" href="classSoFlFullViewer.html">SoFlFullViewer</a></td></tr>
+<tr class="memitem:a78fb8557567728be927b138dd95c48ab inherit pub_types_classSoFlFullViewer" id="r_a78fb8557567728be927b138dd95c48ab"><td class="memItemLeft" align="right" valign="top">enum &#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="classSoFlFullViewer.html#a78fb8557567728be927b138dd95c48ab">BuildFlag</a> { <a class="el" href="classSoFlFullViewer.html#a78fb8557567728be927b138dd95c48abadc41317f445ef7bf6078f463f4d92bea">BUILD_NONE</a> = 0x00
+, <a class="el" href="classSoFlFullViewer.html#a78fb8557567728be927b138dd95c48aba4230c26372b9329059327b1be6143db3">BUILD_DECORATION</a> = 0x01
+, <a class="el" href="classSoFlFullViewer.html#a78fb8557567728be927b138dd95c48aba41baede9dd9e20db34c9fb24ccbe033d">BUILD_POPUP</a> = 0x02
+, <a class="el" href="classSoFlFullViewer.html#a78fb8557567728be927b138dd95c48abaf0cf18680dcd32e326c124c2927e7b9c">BUILD_ALL</a> = (BUILD_DECORATION | BUILD_POPUP)
+ }</td></tr>
+<tr class="separator:a78fb8557567728be927b138dd95c48ab inherit pub_types_classSoFlFullViewer"><td class="memSeparator" colspan="2">&#160;</td></tr>
+<tr class="inherit_header pub_types_classSoFlViewer"><td colspan="2" onclick="javascript:dynsection.toggleInherit('pub_types_classSoFlViewer')"><img src="closed.png" alt="-"/>&#160;Public Types inherited from <a class="el" href="classSoFlViewer.html">SoFlViewer</a></td></tr>
+<tr class="memitem:ab476d1c0bb2924e65891abb9186ff171 inherit pub_types_classSoFlViewer" id="r_ab476d1c0bb2924e65891abb9186ff171"><td class="memItemLeft" align="right" valign="top">enum &#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="classSoFlViewer.html#ab476d1c0bb2924e65891abb9186ff171">AutoClippingStrategy</a> { <a class="el" href="classSoFlViewer.html#ab476d1c0bb2924e65891abb9186ff171a14d9ac1f00566ae4389d8c77fa16301e">VARIABLE_NEAR_PLANE</a>
+, <a class="el" href="classSoFlViewer.html#ab476d1c0bb2924e65891abb9186ff171ac3776fef0d3c76395b21ea924dd14d59">CONSTANT_NEAR_PLANE</a>
+ }</td></tr>
+<tr class="separator:ab476d1c0bb2924e65891abb9186ff171 inherit pub_types_classSoFlViewer"><td class="memSeparator" colspan="2">&#160;</td></tr>
+<tr class="memitem:a2f56e5c7ad2c315346f72bc99ae5425a inherit pub_types_classSoFlViewer" id="r_a2f56e5c7ad2c315346f72bc99ae5425a"><td class="memItemLeft" align="right" valign="top">enum &#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="classSoFlViewer.html#a2f56e5c7ad2c315346f72bc99ae5425a">BufferType</a> { <a class="el" href="classSoFlViewer.html#a2f56e5c7ad2c315346f72bc99ae5425aa3c78e2949bbfe81ce93ff31ddbe3c6cc">BUFFER_SINGLE</a>
+, <a class="el" href="classSoFlViewer.html#a2f56e5c7ad2c315346f72bc99ae5425aa8b38ef1cbacdbbe6d8e53a66b154e602">BUFFER_DOUBLE</a>
+, <a class="el" href="classSoFlViewer.html#a2f56e5c7ad2c315346f72bc99ae5425aaec27ffb56c1e8b3f4dacf36a99f81f3e">BUFFER_INTERACTIVE</a>
+ }</td></tr>
+<tr class="separator:a2f56e5c7ad2c315346f72bc99ae5425a inherit pub_types_classSoFlViewer"><td class="memSeparator" colspan="2">&#160;</td></tr>
+<tr class="memitem:acd915cb2e3f015e5a4436d249e4e0558 inherit pub_types_classSoFlViewer" id="r_acd915cb2e3f015e5a4436d249e4e0558"><td class="memItemLeft" align="right" valign="top">enum &#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="classSoFlViewer.html#acd915cb2e3f015e5a4436d249e4e0558">DrawStyle</a> { <br />
+&#160;&#160;<a class="el" href="classSoFlViewer.html#acd915cb2e3f015e5a4436d249e4e0558ab1c39f67c667fa460362d508f676aa00">VIEW_AS_IS</a>
+, <a class="el" href="classSoFlViewer.html#acd915cb2e3f015e5a4436d249e4e0558adb5137a598fbb255783305f172213654">VIEW_HIDDEN_LINE</a>
+, <a class="el" href="classSoFlViewer.html#acd915cb2e3f015e5a4436d249e4e0558a26e9a0db9cd4448362fc2379d31eec06">VIEW_NO_TEXTURE</a>
+, <a class="el" href="classSoFlViewer.html#acd915cb2e3f015e5a4436d249e4e0558a034ce3fe5a2e8f8b299d0491fddf004e">VIEW_LOW_COMPLEXITY</a>
+, <br />
+&#160;&#160;<a class="el" href="classSoFlViewer.html#acd915cb2e3f015e5a4436d249e4e0558a2ae91fba2d93e4b8c872bb6a6fc8165d">VIEW_LINE</a>
+, <a class="el" href="classSoFlViewer.html#acd915cb2e3f015e5a4436d249e4e0558aef3a74fea209a35d0875127994fe6dbc">VIEW_POINT</a>
+, <a class="el" href="classSoFlViewer.html#acd915cb2e3f015e5a4436d249e4e0558a82a544f1d871a114bf860b818566025f">VIEW_BBOX</a>
+, <a class="el" href="classSoFlViewer.html#acd915cb2e3f015e5a4436d249e4e0558a117a29997866bce893feed9c902836bc">VIEW_LOW_RES_LINE</a>
+, <br />
+&#160;&#160;<a class="el" href="classSoFlViewer.html#acd915cb2e3f015e5a4436d249e4e0558aec5a03c86f82b3a1514a41c1d088d71f">VIEW_LOW_RES_POINT</a>
+, <a class="el" href="classSoFlViewer.html#acd915cb2e3f015e5a4436d249e4e0558ab4b88a637f4f92cbb52c2ae9e99bf9fd">VIEW_SAME_AS_STILL</a>
+, <a class="el" href="classSoFlViewer.html#acd915cb2e3f015e5a4436d249e4e0558a22bc8abfd4ce232493908cef360e30bd">VIEW_WIREFRAME_OVERLAY</a>
+<br />
+ }</td></tr>
+<tr class="separator:acd915cb2e3f015e5a4436d249e4e0558 inherit pub_types_classSoFlViewer"><td class="memSeparator" colspan="2">&#160;</td></tr>
+<tr class="memitem:a59145a15b0423e032cd2b9dff0483400 inherit pub_types_classSoFlViewer" id="r_a59145a15b0423e032cd2b9dff0483400"><td class="memItemLeft" align="right" valign="top">enum &#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="classSoFlViewer.html#a59145a15b0423e032cd2b9dff0483400">DrawType</a> { <a class="el" href="classSoFlViewer.html#a59145a15b0423e032cd2b9dff0483400a7ba540c9111d4ca4da70b11932b3d813">STILL</a> = 0
+, <a class="el" href="classSoFlViewer.html#a59145a15b0423e032cd2b9dff0483400a18151bf229a81dc3ced503dfdc2be4d3">INTERACTIVE</a>
+ }</td></tr>
+<tr class="separator:a59145a15b0423e032cd2b9dff0483400 inherit pub_types_classSoFlViewer"><td class="memSeparator" colspan="2">&#160;</td></tr>
+<tr class="memitem:abdf08a9c537f191d78e7845fc1627b10 inherit pub_types_classSoFlViewer" id="r_abdf08a9c537f191d78e7845fc1627b10"><td class="memItemLeft" align="right" valign="top">enum &#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="classSoFlViewer.html#abdf08a9c537f191d78e7845fc1627b10">StereoType</a> { <br />
+&#160;&#160;<a class="el" href="classSoFlViewer.html#abdf08a9c537f191d78e7845fc1627b10a354924d0defe299b6b89ed568db040b0">STEREO_NONE</a>
+, <a class="el" href="classSoFlViewer.html#abdf08a9c537f191d78e7845fc1627b10a6b77fb1fa67730e9ddffc6105d50d630">STEREO_ANAGLYPH</a>
+, <a class="el" href="classSoFlViewer.html#abdf08a9c537f191d78e7845fc1627b10aca2ca64788bd13861869c48e5a033d98">STEREO_QUADBUFFER</a>
+, <a class="el" href="classSoFlViewer.html#abdf08a9c537f191d78e7845fc1627b10adc397fc8f62ae5f3e569bf2f8b298502">STEREO_INTERLEAVED_ROWS</a>
+, <br />
+&#160;&#160;<a class="el" href="classSoFlViewer.html#abdf08a9c537f191d78e7845fc1627b10acb24b86d289fa9ead7459fd7d895b84f">STEREO_INTERLEAVED_COLUMNS</a>
+<br />
+ }</td></tr>
+<tr class="separator:abdf08a9c537f191d78e7845fc1627b10 inherit pub_types_classSoFlViewer"><td class="memSeparator" colspan="2">&#160;</td></tr>
+<tr class="memitem:a722566b44fd9892be4f5e1de60c9670d inherit pub_types_classSoFlViewer" id="r_a722566b44fd9892be4f5e1de60c9670d"><td class="memItemLeft" align="right" valign="top">enum &#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="classSoFlViewer.html#a722566b44fd9892be4f5e1de60c9670d">Type</a> { <a class="el" href="classSoFlViewer.html#a722566b44fd9892be4f5e1de60c9670dad9c3a6f306d4456397e536cb24642735">BROWSER</a>
+, <a class="el" href="classSoFlViewer.html#a722566b44fd9892be4f5e1de60c9670da91423f2ab02564417c18d9f7edb91bd9">EDITOR</a>
+ }</td></tr>
+<tr class="separator:a722566b44fd9892be4f5e1de60c9670d inherit pub_types_classSoFlViewer"><td class="memSeparator" colspan="2">&#160;</td></tr>
+<tr class="inherit_header pub_static_methods_classSoFlRenderArea"><td colspan="2" onclick="javascript:dynsection.toggleInherit('pub_static_methods_classSoFlRenderArea')"><img src="closed.png" alt="-"/>&#160;Static Public Member Functions inherited from <a class="el" href="classSoFlRenderArea.html">SoFlRenderArea</a></td></tr>
+<tr class="memitem:a716bfc5a347f103334fab9368819f593 inherit pub_static_methods_classSoFlRenderArea" id="r_a716bfc5a347f103334fab9368819f593"><td class="memItemLeft" align="right" valign="top">static uint32_t&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="classSoFlRenderArea.html#a716bfc5a347f103334fab9368819f593">getDefaultRedrawPriority</a> (void)</td></tr>
+<tr class="separator:a716bfc5a347f103334fab9368819f593 inherit pub_static_methods_classSoFlRenderArea"><td class="memSeparator" colspan="2">&#160;</td></tr>
+<tr class="inherit_header pub_static_methods_classSoFlComponent"><td colspan="2" onclick="javascript:dynsection.toggleInherit('pub_static_methods_classSoFlComponent')"><img src="closed.png" alt="-"/>&#160;Static Public Member Functions inherited from <a class="el" href="classSoFlComponent.html">SoFlComponent</a></td></tr>
+<tr class="memitem:afa195fc876523e33ec1335dd0defc058 inherit pub_static_methods_classSoFlComponent" id="r_afa195fc876523e33ec1335dd0defc058"><td class="memItemLeft" align="right" valign="top">static <a class="el" href="classSoFlComponent.html">SoFlComponent</a> *&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="classSoFlComponent.html#afa195fc876523e33ec1335dd0defc058">getComponent</a> (Fl_Window *widget)</td></tr>
+<tr class="separator:afa195fc876523e33ec1335dd0defc058 inherit pub_static_methods_classSoFlComponent"><td class="memSeparator" colspan="2">&#160;</td></tr>
+<tr class="memitem:aab90fa16893fb2d99e111dc796f922cf inherit pub_static_methods_classSoFlComponent" id="r_aab90fa16893fb2d99e111dc796f922cf"><td class="memItemLeft" align="right" valign="top">static void&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="classSoFlComponent.html#aab90fa16893fb2d99e111dc796f922cf">initClasses</a> (void)</td></tr>
+<tr class="separator:aab90fa16893fb2d99e111dc796f922cf inherit pub_static_methods_classSoFlComponent"><td class="memSeparator" colspan="2">&#160;</td></tr>
+<tr class="memitem:a3de82b827dd077ea9cb94b7bfc58b0b3 inherit pub_static_methods_classSoFlComponent" id="r_a3de82b827dd077ea9cb94b7bfc58b0b3"><td class="memItemLeft" align="right" valign="top">static void&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="classSoFlComponent.html#a3de82b827dd077ea9cb94b7bfc58b0b3">setWidgetCursor</a> (Fl_Window *w, const <a class="el" href="classSoFlCursor.html">SoFlCursor</a> &amp;cursor)</td></tr>
+<tr class="separator:a3de82b827dd077ea9cb94b7bfc58b0b3 inherit pub_static_methods_classSoFlComponent"><td class="memSeparator" colspan="2">&#160;</td></tr>
+<tr class="inherit_header pub_static_methods_classSoFlObject"><td colspan="2" onclick="javascript:dynsection.toggleInherit('pub_static_methods_classSoFlObject')"><img src="closed.png" alt="-"/>&#160;Static Public Member Functions inherited from <a class="el" href="classSoFlObject.html">SoFlObject</a></td></tr>
+<tr class="memitem:a5c129300b0e56d1ba6f2f4495c51534a inherit pub_static_methods_classSoFlObject" id="r_a5c129300b0e56d1ba6f2f4495c51534a"><td class="memItemLeft" align="right" valign="top">static SoType&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="classSoFlObject.html#a5c129300b0e56d1ba6f2f4495c51534a">getClassTypeId</a> (void)</td></tr>
+<tr class="separator:a5c129300b0e56d1ba6f2f4495c51534a inherit pub_static_methods_classSoFlObject"><td class="memSeparator" colspan="2">&#160;</td></tr>
+<tr class="memitem:a2f481414c308248a12f53bc8380fb045 inherit pub_static_methods_classSoFlObject" id="r_a2f481414c308248a12f53bc8380fb045"><td class="memItemLeft" align="right" valign="top">static void&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="classSoFlObject.html#a2f481414c308248a12f53bc8380fb045">init</a> (void)</td></tr>
+<tr class="separator:a2f481414c308248a12f53bc8380fb045 inherit pub_static_methods_classSoFlObject"><td class="memSeparator" colspan="2">&#160;</td></tr>
+<tr class="memitem:aa2e9186ecbe7166de9220bbf35eb6f7c inherit pub_static_methods_classSoFlObject" id="r_aa2e9186ecbe7166de9220bbf35eb6f7c"><td class="memItemLeft" align="right" valign="top">static void&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="classSoFlObject.html#aa2e9186ecbe7166de9220bbf35eb6f7c">initClass</a> (void)</td></tr>
+<tr class="separator:aa2e9186ecbe7166de9220bbf35eb6f7c inherit pub_static_methods_classSoFlObject"><td class="memSeparator" colspan="2">&#160;</td></tr>
+<tr class="inherit_header pro_attribs_classSoFlFullViewer"><td colspan="2" onclick="javascript:dynsection.toggleInherit('pro_attribs_classSoFlFullViewer')"><img src="closed.png" alt="-"/>&#160;Protected Attributes inherited from <a class="el" href="classSoFlFullViewer.html">SoFlFullViewer</a></td></tr>
+<tr class="memitem:a30f5117d6eac35205160159abcf304a9 inherit pro_attribs_classSoFlFullViewer" id="r_a30f5117d6eac35205160159abcf304a9"><td class="memItemLeft" align="right" valign="top">Fl_Window *&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="classSoFlFullViewer.html#a30f5117d6eac35205160159abcf304a9">bottomDecoration</a></td></tr>
+<tr class="separator:a30f5117d6eac35205160159abcf304a9 inherit pro_attribs_classSoFlFullViewer"><td class="memSeparator" colspan="2">&#160;</td></tr>
+<tr class="memitem:ac7c941f97ce0e4a449e2148495adae38 inherit pro_attribs_classSoFlFullViewer" id="r_ac7c941f97ce0e4a449e2148495adae38"><td class="memItemLeft" align="right" valign="top">Fl_Window *&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="classSoFlFullViewer.html#ac7c941f97ce0e4a449e2148495adae38">bottomWheel</a></td></tr>
+<tr class="separator:ac7c941f97ce0e4a449e2148495adae38 inherit pro_attribs_classSoFlFullViewer"><td class="memSeparator" colspan="2">&#160;</td></tr>
+<tr class="memitem:a97fce442deb2e027cd01fcc28cc7fc98 inherit pro_attribs_classSoFlFullViewer" id="r_a97fce442deb2e027cd01fcc28cc7fc98"><td class="memItemLeft" align="right" valign="top">Fl_Window *&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="classSoFlFullViewer.html#a97fce442deb2e027cd01fcc28cc7fc98">bottomWheelLabel</a></td></tr>
+<tr class="separator:a97fce442deb2e027cd01fcc28cc7fc98 inherit pro_attribs_classSoFlFullViewer"><td class="memSeparator" colspan="2">&#160;</td></tr>
+<tr class="memitem:acb0ca354e87c76547557e4b4790e4ae5 inherit pro_attribs_classSoFlFullViewer" id="r_acb0ca354e87c76547557e4b4790e4ae5"><td class="memItemLeft" align="right" valign="top">char *&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="classSoFlFullViewer.html#acb0ca354e87c76547557e4b4790e4ae5">bottomWheelStr</a></td></tr>
+<tr class="separator:acb0ca354e87c76547557e4b4790e4ae5 inherit pro_attribs_classSoFlFullViewer"><td class="memSeparator" colspan="2">&#160;</td></tr>
+<tr class="memitem:af431c39d7e179309c8259de07711900e inherit pro_attribs_classSoFlFullViewer" id="r_af431c39d7e179309c8259de07711900e"><td class="memItemLeft" align="right" valign="top">float&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="classSoFlFullViewer.html#af431c39d7e179309c8259de07711900e">bottomWheelVal</a></td></tr>
+<tr class="separator:af431c39d7e179309c8259de07711900e inherit pro_attribs_classSoFlFullViewer"><td class="memSeparator" colspan="2">&#160;</td></tr>
+<tr class="memitem:a9ab9c996a3d27d6b2bb77a6311ec7a2d inherit pro_attribs_classSoFlFullViewer" id="r_a9ab9c996a3d27d6b2bb77a6311ec7a2d"><td class="memItemLeft" align="right" valign="top">Fl_Window *&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="classSoFlFullViewer.html#a9ab9c996a3d27d6b2bb77a6311ec7a2d">leftDecoration</a></td></tr>
+<tr class="separator:a9ab9c996a3d27d6b2bb77a6311ec7a2d inherit pro_attribs_classSoFlFullViewer"><td class="memSeparator" colspan="2">&#160;</td></tr>
+<tr class="memitem:a2d90758a8a37214549090794145723ae inherit pro_attribs_classSoFlFullViewer" id="r_a2d90758a8a37214549090794145723ae"><td class="memItemLeft" align="right" valign="top">Fl_Window *&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="classSoFlFullViewer.html#a2d90758a8a37214549090794145723ae">leftWheel</a></td></tr>
+<tr class="separator:a2d90758a8a37214549090794145723ae inherit pro_attribs_classSoFlFullViewer"><td class="memSeparator" colspan="2">&#160;</td></tr>
+<tr class="memitem:a7051a7812ed558863ad4261ce215200e inherit pro_attribs_classSoFlFullViewer" id="r_a7051a7812ed558863ad4261ce215200e"><td class="memItemLeft" align="right" valign="top">Fl_Window *&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="classSoFlFullViewer.html#a7051a7812ed558863ad4261ce215200e">leftWheelLabel</a></td></tr>
+<tr class="separator:a7051a7812ed558863ad4261ce215200e inherit pro_attribs_classSoFlFullViewer"><td class="memSeparator" colspan="2">&#160;</td></tr>
+<tr class="memitem:a263faeafd15f090c21a80ec5542ceefb inherit pro_attribs_classSoFlFullViewer" id="r_a263faeafd15f090c21a80ec5542ceefb"><td class="memItemLeft" align="right" valign="top">char *&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="classSoFlFullViewer.html#a263faeafd15f090c21a80ec5542ceefb">leftWheelStr</a></td></tr>
+<tr class="separator:a263faeafd15f090c21a80ec5542ceefb inherit pro_attribs_classSoFlFullViewer"><td class="memSeparator" colspan="2">&#160;</td></tr>
+<tr class="memitem:a6cf150f4c286fa47c7f313cf366bfe9e inherit pro_attribs_classSoFlFullViewer" id="r_a6cf150f4c286fa47c7f313cf366bfe9e"><td class="memItemLeft" align="right" valign="top">float&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="classSoFlFullViewer.html#a6cf150f4c286fa47c7f313cf366bfe9e">leftWheelVal</a></td></tr>
+<tr class="separator:a6cf150f4c286fa47c7f313cf366bfe9e inherit pro_attribs_classSoFlFullViewer"><td class="memSeparator" colspan="2">&#160;</td></tr>
+<tr class="memitem:af939b9db5f630b39ac1ae928f1a68006 inherit pro_attribs_classSoFlFullViewer" id="r_af939b9db5f630b39ac1ae928f1a68006"><td class="memItemLeft" align="right" valign="top">SoFlPopupMenu *&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="classSoFlFullViewer.html#af939b9db5f630b39ac1ae928f1a68006">prefmenu</a></td></tr>
+<tr class="separator:af939b9db5f630b39ac1ae928f1a68006 inherit pro_attribs_classSoFlFullViewer"><td class="memSeparator" colspan="2">&#160;</td></tr>
+<tr class="memitem:ab70e1ccbb8d3e8303344ec8f00448ea8 inherit pro_attribs_classSoFlFullViewer" id="r_ab70e1ccbb8d3e8303344ec8f00448ea8"><td class="memItemLeft" align="right" valign="top">Fl_Window *&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="classSoFlFullViewer.html#ab70e1ccbb8d3e8303344ec8f00448ea8">rightDecoration</a></td></tr>
+<tr class="separator:ab70e1ccbb8d3e8303344ec8f00448ea8 inherit pro_attribs_classSoFlFullViewer"><td class="memSeparator" colspan="2">&#160;</td></tr>
+<tr class="memitem:a64da38fc941acb75f2f30b888f53414d inherit pro_attribs_classSoFlFullViewer" id="r_a64da38fc941acb75f2f30b888f53414d"><td class="memItemLeft" align="right" valign="top">Fl_Window *&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="classSoFlFullViewer.html#a64da38fc941acb75f2f30b888f53414d">rightWheel</a></td></tr>
+<tr class="separator:a64da38fc941acb75f2f30b888f53414d inherit pro_attribs_classSoFlFullViewer"><td class="memSeparator" colspan="2">&#160;</td></tr>
+<tr class="memitem:a21dfd76b227064df7bfebc07580a0cae inherit pro_attribs_classSoFlFullViewer" id="r_a21dfd76b227064df7bfebc07580a0cae"><td class="memItemLeft" align="right" valign="top">Fl_Window *&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="classSoFlFullViewer.html#a21dfd76b227064df7bfebc07580a0cae">rightWheelLabel</a></td></tr>
+<tr class="separator:a21dfd76b227064df7bfebc07580a0cae inherit pro_attribs_classSoFlFullViewer"><td class="memSeparator" colspan="2">&#160;</td></tr>
+<tr class="memitem:ae57d0b1d4f027a59bb5a867302289826 inherit pro_attribs_classSoFlFullViewer" id="r_ae57d0b1d4f027a59bb5a867302289826"><td class="memItemLeft" align="right" valign="top">char *&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="classSoFlFullViewer.html#ae57d0b1d4f027a59bb5a867302289826">rightWheelStr</a></td></tr>
+<tr class="separator:ae57d0b1d4f027a59bb5a867302289826 inherit pro_attribs_classSoFlFullViewer"><td class="memSeparator" colspan="2">&#160;</td></tr>
+<tr class="memitem:a24205fd495c11b663a4d4140f653dc7b inherit pro_attribs_classSoFlFullViewer" id="r_a24205fd495c11b663a4d4140f653dc7b"><td class="memItemLeft" align="right" valign="top">float&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="classSoFlFullViewer.html#a24205fd495c11b663a4d4140f653dc7b">rightWheelVal</a></td></tr>
+<tr class="separator:a24205fd495c11b663a4d4140f653dc7b inherit pro_attribs_classSoFlFullViewer"><td class="memSeparator" colspan="2">&#160;</td></tr>
+<tr class="inherit_header pro_attribs_classSoFlGLWidget"><td colspan="2" onclick="javascript:dynsection.toggleInherit('pro_attribs_classSoFlGLWidget')"><img src="closed.png" alt="-"/>&#160;Protected Attributes inherited from <a class="el" href="classSoFlGLWidget.html">SoFlGLWidget</a></td></tr>
+<tr class="memitem:af55ef31d1e30b7a1ae74c243b34bc9ac inherit pro_attribs_classSoFlGLWidget" id="r_af55ef31d1e30b7a1ae74c243b34bc9ac"><td class="memItemLeft" align="right" valign="top">SbBool&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="classSoFlGLWidget.html#af55ef31d1e30b7a1ae74c243b34bc9ac">drawToFrontBuffer</a></td></tr>
+<tr class="separator:af55ef31d1e30b7a1ae74c243b34bc9ac inherit pro_attribs_classSoFlGLWidget"><td class="memSeparator" colspan="2">&#160;</td></tr>
+<tr class="memitem:a144c65e64c90a0481f0a6298fd5c3524 inherit pro_attribs_classSoFlGLWidget" id="r_a144c65e64c90a0481f0a6298fd5c3524"><td class="memItemLeft" align="right" valign="top">SbBool&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="classSoFlGLWidget.html#a144c65e64c90a0481f0a6298fd5c3524">waitForExpose</a></td></tr>
+<tr class="separator:a144c65e64c90a0481f0a6298fd5c3524 inherit pro_attribs_classSoFlGLWidget"><td class="memSeparator" colspan="2">&#160;</td></tr>
+<tr class="inherit_header pro_attribs_classSoFlComponent"><td colspan="2" onclick="javascript:dynsection.toggleInherit('pro_attribs_classSoFlComponent')"><img src="closed.png" alt="-"/>&#160;Protected Attributes inherited from <a class="el" href="classSoFlComponent.html">SoFlComponent</a></td></tr>
+<tr class="memitem:a32f96646fcb42b40edc8389eb6238705 inherit pro_attribs_classSoFlComponent" id="r_a32f96646fcb42b40edc8389eb6238705"><td class="memItemLeft" align="right" valign="top">
+SbBool&#160;</td><td class="memItemRight" valign="bottom"><b>firstRealize</b></td></tr>
+<tr class="separator:a32f96646fcb42b40edc8389eb6238705 inherit pro_attribs_classSoFlComponent"><td class="memSeparator" colspan="2">&#160;</td></tr>
+</table>
+<a name="details" id="details"></a><h2 class="groupheader">Detailed Description</h2>
+<div class="textblock"><p>The <a class="el" href="classSoFlConstrainedViewer.html" title="The SoFlConstrainedViewer class is the superclass for viewers with constrains on the viewpoint.">SoFlConstrainedViewer</a> class is the superclass for viewers with constrains on the viewpoint. </p>
+<p>This abstract viewer class adds new methods to keep the camera in an upright position according to some arbitrary up-direction. The up-direction can be decided by either the application programmer (by using <a class="el" href="#a138717f49c679f4bb24c1d3b30922168">SoFlConstrainedViewer::setUpDirection()</a>) or the end-user, through interaction mechanisms defined by the subclasses. </p>
+</div><h2 class="groupheader">Constructor &amp; Destructor Documentation</h2>
+<a id="a1160ff3a2b44fc8e2557e422e6883422" name="a1160ff3a2b44fc8e2557e422e6883422"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a1160ff3a2b44fc8e2557e422e6883422">&#9670;&#160;</a></span>SoFlConstrainedViewer()</h2>
+
+<div class="memitem">
+<div class="memproto">
+<table class="mlabels">
+  <tr>
+  <td class="mlabels-left">
+      <table class="memname">
+        <tr>
+          <td class="memname">SoFlConstrainedViewer::SoFlConstrainedViewer </td>
+          <td>(</td>
+          <td class="paramtype">Fl_Window *</td>          <td class="paramname"><span class="paramname"><em>parent</em>, </span></td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
+          <td></td>
+          <td class="paramtype">const char *const</td>          <td class="paramname"><span class="paramname"><em>name</em>, </span></td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
+          <td></td>
+          <td class="paramtype">SbBool</td>          <td class="paramname"><span class="paramname"><em>embed</em>, </span></td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
+          <td></td>
+          <td class="paramtype"><a class="el" href="classSoFlFullViewer.html#a78fb8557567728be927b138dd95c48ab">SoFlFullViewer::BuildFlag</a></td>          <td class="paramname"><span class="paramname"><em>flag</em>, </span></td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
+          <td></td>
+          <td class="paramtype"><a class="el" href="classSoFlViewer.html#a722566b44fd9892be4f5e1de60c9670d">SoFlViewer::Type</a></td>          <td class="paramname"><span class="paramname"><em>type</em>, </span></td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
+          <td></td>
+          <td class="paramtype">SbBool</td>          <td class="paramname"><span class="paramname"><em>build</em></span>&#160;)</td>
+        </tr>
+      </table>
+  </td>
+  <td class="mlabels-right">
+<span class="mlabels"><span class="mlabel">protected</span></span>  </td>
+  </tr>
+</table>
+</div><div class="memdoc">
+<p>Constructor. </p>
+
+</div>
+</div>
+<a id="a8fe9453555885287299f53290235bdee" name="a8fe9453555885287299f53290235bdee"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a8fe9453555885287299f53290235bdee">&#9670;&#160;</a></span>~SoFlConstrainedViewer()</h2>
+
+<div class="memitem">
+<div class="memproto">
+<table class="mlabels">
+  <tr>
+  <td class="mlabels-left">
+      <table class="memname">
+        <tr>
+          <td class="memname">SoFlConstrainedViewer::~SoFlConstrainedViewer </td>
+          <td>(</td>
+          <td class="paramname"><span class="paramname"></span></td><td>)</td>
+          <td></td>
+        </tr>
+      </table>
+  </td>
+  <td class="mlabels-right">
+<span class="mlabels"><span class="mlabel">protected</span></span>  </td>
+  </tr>
+</table>
+</div><div class="memdoc">
+<p>Virtual destructor. </p>
+
+</div>
+</div>
+<h2 class="groupheader">Member Function Documentation</h2>
+<a id="a77709783cdca495050a7cd76d53e2071" name="a77709783cdca495050a7cd76d53e2071"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a77709783cdca495050a7cd76d53e2071">&#9670;&#160;</a></span>bottomWheelMotion()</h2>
+
+<div class="memitem">
+<div class="memproto">
+<table class="mlabels">
+  <tr>
+  <td class="mlabels-left">
+      <table class="memname">
+        <tr>
+          <td class="memname">void SoFlConstrainedViewer::bottomWheelMotion </td>
+          <td>(</td>
+          <td class="paramtype">float</td>          <td class="paramname"><span class="paramname"><em>value</em></span></td><td>)</td>
+          <td></td>
+        </tr>
+      </table>
+  </td>
+  <td class="mlabels-right">
+<span class="mlabels"><span class="mlabel">protected</span><span class="mlabel">virtual</span></span>  </td>
+  </tr>
+</table>
+</div><div class="memdoc">
+<p>Called repeatedly as the user drags the thumbwheel in the bottom frame. Override this method in subclassed viewers to provide your own functionality on the thumbwheel.</p>
+<dl class="section see"><dt>See also</dt><dd><a class="el" href="classSoFlFullViewer.html#a17300ad7146436d99d7da9d05d50c6c1">bottomWheelStart()</a>, <a class="el" href="classSoFlFullViewer.html#a413007e268d6dc3480602e5da2ea1374">bottomWheelFinish()</a> </dd>
+<dd>
+<a class="el" href="classSoFlFullViewer.html#aa8e7a69f2abffce72fa2f3ff46a23347">leftWheelStart()</a>, <a class="el" href="classSoFlFullViewer.html#a6e8dd12449fdc2901dbd3af202fbb225">rightWheelStart()</a> </dd></dl>
+
+<p>Reimplemented from <a class="el" href="classSoFlFullViewer.html#a75fc51c1e987e0dbc060b462dbf611de">SoFlFullViewer</a>.</p>
+
+</div>
+</div>
+<a id="a5f811638cf4c22f4917fdc1c2c2f8c88" name="a5f811638cf4c22f4917fdc1c2c2f8c88"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a5f811638cf4c22f4917fdc1c2c2f8c88">&#9670;&#160;</a></span>changeCameraValues()</h2>
+
+<div class="memitem">
+<div class="memproto">
+<table class="mlabels">
+  <tr>
+  <td class="mlabels-left">
+      <table class="memname">
+        <tr>
+          <td class="memname">void SoFlConstrainedViewer::changeCameraValues </td>
+          <td>(</td>
+          <td class="paramtype">SoCamera *</td>          <td class="paramname"><span class="paramname"><em>camera</em></span></td><td>)</td>
+          <td></td>
+        </tr>
+      </table>
+  </td>
+  <td class="mlabels-right">
+<span class="mlabels"><span class="mlabel">protected</span><span class="mlabel">virtual</span></span>  </td>
+  </tr>
+</table>
+</div><div class="memdoc">
+<p>Copies the settings of <em>camera</em> into our current camera. Cameras must be of the same class type. </p>
+
+<p>Reimplemented from <a class="el" href="classSoFlViewer.html#a92274838f3c6f1ce8940f2bfb70fce6c">SoFlViewer</a>.</p>
+
+</div>
+</div>
+<a id="a9389ba567b961f294d52a633fdd30563" name="a9389ba567b961f294d52a633fdd30563"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a9389ba567b961f294d52a633fdd30563">&#9670;&#160;</a></span>checkForCameraUpConstrain()</h2>
+
+<div class="memitem">
+<div class="memproto">
+<table class="mlabels">
+  <tr>
+  <td class="mlabels-left">
+      <table class="memname">
+        <tr>
+          <td class="memname">void SoFlConstrainedViewer::checkForCameraUpConstrain </td>
+          <td>(</td>
+          <td class="paramtype">void</td>          <td class="paramname"><span class="paramname"></span></td><td>)</td>
+          <td></td>
+        </tr>
+      </table>
+  </td>
+  <td class="mlabels-right">
+<span class="mlabels"><span class="mlabel">protected</span></span>  </td>
+  </tr>
+</table>
+</div><div class="memdoc">
+<p>If necessary, "tilts" the camera sideways so the up-direction is heeded. </p>
+
+</div>
+</div>
+<a id="ae4df0b3ecbccbd3e5c38542447ac6d99" name="ae4df0b3ecbccbd3e5c38542447ac6d99"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#ae4df0b3ecbccbd3e5c38542447ac6d99">&#9670;&#160;</a></span>findUpDirection()</h2>
+
+<div class="memitem">
+<div class="memproto">
+<table class="mlabels">
+  <tr>
+  <td class="mlabels-left">
+      <table class="memname">
+        <tr>
+          <td class="memname">void SoFlConstrainedViewer::findUpDirection </td>
+          <td>(</td>
+          <td class="paramtype">SbVec2s</td>          <td class="paramname"><span class="paramname"><em>mouselocation</em></span></td><td>)</td>
+          <td></td>
+        </tr>
+      </table>
+  </td>
+  <td class="mlabels-right">
+<span class="mlabels"><span class="mlabel">protected</span></span>  </td>
+  </tr>
+</table>
+</div><div class="memdoc">
+<p>Executes a ray pick at the given mouse pointer location and sets the viewer's camera up-vector direction to the normal vector of the picked geometry. </p>
+
+</div>
+</div>
+<a id="acff6af7c1e587ec62c227eb1a4a35a06" name="acff6af7c1e587ec62c227eb1a4a35a06"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#acff6af7c1e587ec62c227eb1a4a35a06">&#9670;&#160;</a></span>getUpDirection()</h2>
+
+<div class="memitem">
+<div class="memproto">
+      <table class="memname">
+        <tr>
+          <td class="memname">const SbVec3f &amp; SoFlConstrainedViewer::getUpDirection </td>
+          <td>(</td>
+          <td class="paramtype">void</td>          <td class="paramname"><span class="paramname"></span></td><td>)</td>
+          <td> const</td>
+        </tr>
+      </table>
+</div><div class="memdoc">
+<p>Return up-direction vector for the camera viewpoint. </p>
+
+</div>
+</div>
+<a id="a9e72d847aebc065dc2ab8e78246d51dc" name="a9e72d847aebc065dc2ab8e78246d51dc"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a9e72d847aebc065dc2ab8e78246d51dc">&#9670;&#160;</a></span>leftWheelMotion()</h2>
+
+<div class="memitem">
+<div class="memproto">
+<table class="mlabels">
+  <tr>
+  <td class="mlabels-left">
+      <table class="memname">
+        <tr>
+          <td class="memname">void SoFlConstrainedViewer::leftWheelMotion </td>
+          <td>(</td>
+          <td class="paramtype">float</td>          <td class="paramname"><span class="paramname"><em>value</em></span></td><td>)</td>
+          <td></td>
+        </tr>
+      </table>
+  </td>
+  <td class="mlabels-right">
+<span class="mlabels"><span class="mlabel">protected</span><span class="mlabel">virtual</span></span>  </td>
+  </tr>
+</table>
+</div><div class="memdoc">
+<p>Called repeatedly as the user drags the thumbwheel in the left frame. Override this method in subclassed viewers to provide your own functionality on the thumbwheel.</p>
+<dl class="section see"><dt>See also</dt><dd><a class="el" href="classSoFlFullViewer.html#aa8e7a69f2abffce72fa2f3ff46a23347">leftWheelStart()</a>, <a class="el" href="classSoFlFullViewer.html#a8cf83a053eb039f1a620397818bc6af5">leftWheelFinish()</a> </dd>
+<dd>
+<a class="el" href="classSoFlFullViewer.html#a17300ad7146436d99d7da9d05d50c6c1">bottomWheelStart()</a>, <a class="el" href="classSoFlFullViewer.html#a6e8dd12449fdc2901dbd3af202fbb225">rightWheelStart()</a> </dd></dl>
+
+<p>Reimplemented from <a class="el" href="classSoFlFullViewer.html#a95bc2ce6c44f62f7af9fba1e22f546e4">SoFlFullViewer</a>.</p>
+
+</div>
+</div>
+<a id="a7a60b17199eb43455f1181198efebe7a" name="a7a60b17199eb43455f1181198efebe7a"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a7a60b17199eb43455f1181198efebe7a">&#9670;&#160;</a></span>resetToHomePosition()</h2>
+
+<div class="memitem">
+<div class="memproto">
+<table class="mlabels">
+  <tr>
+  <td class="mlabels-left">
+      <table class="memname">
+        <tr>
+          <td class="memname">void SoFlConstrainedViewer::resetToHomePosition </td>
+          <td>(</td>
+          <td class="paramtype">void</td>          <td class="paramname"><span class="paramname"></span></td><td>)</td>
+          <td></td>
+        </tr>
+      </table>
+  </td>
+  <td class="mlabels-right">
+<span class="mlabels"><span class="mlabel">virtual</span></span>  </td>
+  </tr>
+</table>
+</div><div class="memdoc">
+<p>Restore the saved camera settings.</p>
+<dl class="section see"><dt>See also</dt><dd><a class="el" href="#a267882da3306e470a10b507babc6ca1e">saveHomePosition()</a> </dd></dl>
+
+<p>Reimplemented from <a class="el" href="classSoFlViewer.html#aecdf3a95d50c0407e37bc24ed744c92c">SoFlViewer</a>.</p>
+
+<p>Reimplemented in <a class="el" href="classSoFlFlyViewer.html#a40ef1838aaca9c01f2688f4a759d81c7">SoFlFlyViewer</a>.</p>
+
+</div>
+</div>
+<a id="a267882da3306e470a10b507babc6ca1e" name="a267882da3306e470a10b507babc6ca1e"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a267882da3306e470a10b507babc6ca1e">&#9670;&#160;</a></span>saveHomePosition()</h2>
+
+<div class="memitem">
+<div class="memproto">
+<table class="mlabels">
+  <tr>
+  <td class="mlabels-left">
+      <table class="memname">
+        <tr>
+          <td class="memname">void SoFlConstrainedViewer::saveHomePosition </td>
+          <td>(</td>
+          <td class="paramtype">void</td>          <td class="paramname"><span class="paramname"></span></td><td>)</td>
+          <td></td>
+        </tr>
+      </table>
+  </td>
+  <td class="mlabels-right">
+<span class="mlabels"><span class="mlabel">virtual</span></span>  </td>
+  </tr>
+</table>
+</div><div class="memdoc">
+<p>Store the current camera settings for later retrieval with <a class="el" href="#a7a60b17199eb43455f1181198efebe7a">resetToHomePosition()</a>.</p>
+<dl class="section see"><dt>See also</dt><dd><a class="el" href="#a7a60b17199eb43455f1181198efebe7a">resetToHomePosition()</a> </dd></dl>
+
+<p>Reimplemented from <a class="el" href="classSoFlViewer.html#a2c679d154b2891183b71023ce451877a">SoFlViewer</a>.</p>
+
+</div>
+</div>
+<a id="a9f84f2cda664074c9e6ec5fadb8a27b2" name="a9f84f2cda664074c9e6ec5fadb8a27b2"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a9f84f2cda664074c9e6ec5fadb8a27b2">&#9670;&#160;</a></span>setCamera()</h2>
+
+<div class="memitem">
+<div class="memproto">
+<table class="mlabels">
+  <tr>
+  <td class="mlabels-left">
+      <table class="memname">
+        <tr>
+          <td class="memname">void SoFlConstrainedViewer::setCamera </td>
+          <td>(</td>
+          <td class="paramtype">SoCamera *</td>          <td class="paramname"><span class="paramname"><em>cam</em></span></td><td>)</td>
+          <td></td>
+        </tr>
+      </table>
+  </td>
+  <td class="mlabels-right">
+<span class="mlabels"><span class="mlabel">virtual</span></span>  </td>
+  </tr>
+</table>
+</div><div class="memdoc">
+<p>Set the camera we want the viewer to manipulate when interacting with the viewer controls.</p>
+<p>The camera passed in as an argument to this method <em>must</em> already be part of the viewer's scene graph. You do <em>not</em> inject viewpoint cameras to the viewer with this method.</p>
+<p>You should rather insert a camera into the scene graph first (if necessary, often one will be present already), then register it as the camera used by the viewer controls with this method.</p>
+<p>If the application code doesn't explicitly set up a camera through this method, the viewer will automatically scan through the scene graph to find a camera to use. If no camera is available in the scene graph at all, it will set up its own camera.</p>
+<dl class="section see"><dt>See also</dt><dd><a class="el" href="classSoFlViewer.html#a606221ddc8673b6a73782ff430eb72ed">getCamera()</a> </dd></dl>
+
+<p>Reimplemented from <a class="el" href="classSoFlViewer.html#a51e97dca124ea88b3be6c8a84416541f">SoFlViewer</a>.</p>
+
+<p>Reimplemented in <a class="el" href="classSoFlFlyViewer.html#a30f256f0c4a5ef21ae48dc64a2d7cd6a">SoFlFlyViewer</a>.</p>
+
+</div>
+</div>
+<a id="a138717f49c679f4bb24c1d3b30922168" name="a138717f49c679f4bb24c1d3b30922168"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a138717f49c679f4bb24c1d3b30922168">&#9670;&#160;</a></span>setUpDirection()</h2>
+
+<div class="memitem">
+<div class="memproto">
+      <table class="memname">
+        <tr>
+          <td class="memname">void SoFlConstrainedViewer::setUpDirection </td>
+          <td>(</td>
+          <td class="paramtype">const SbVec3f &amp;</td>          <td class="paramname"><span class="paramname"><em>dir</em></span></td><td>)</td>
+          <td></td>
+        </tr>
+      </table>
+</div><div class="memdoc">
+<p>Set up-direction vector for the camera viewpoint. </p>
+
+</div>
+</div>
+<a id="ad3af23bfbe24f63a50ab96ba315ac740" name="ad3af23bfbe24f63a50ab96ba315ac740"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#ad3af23bfbe24f63a50ab96ba315ac740">&#9670;&#160;</a></span>tiltCamera()</h2>
+
+<div class="memitem">
+<div class="memproto">
+<table class="mlabels">
+  <tr>
+  <td class="mlabels-left">
+      <table class="memname">
+        <tr>
+          <td class="memname">void SoFlConstrainedViewer::tiltCamera </td>
+          <td>(</td>
+          <td class="paramtype">float</td>          <td class="paramname"><span class="paramname"><em>delta</em></span></td><td>)</td>
+          <td></td>
+        </tr>
+      </table>
+  </td>
+  <td class="mlabels-right">
+<span class="mlabels"><span class="mlabel">protected</span><span class="mlabel">virtual</span></span>  </td>
+  </tr>
+</table>
+</div><div class="memdoc">
+<p>This method tilts the camera <em>delta</em> degrees closer to the up direction. </p>
+
+</div>
+</div>
+<hr/>The documentation for this class was generated from the following files:<ul>
+<li><a class="el" href="SoFlConstrainedViewer_8h_source.html">SoFlConstrainedViewer.h</a></li>
+<li><b>SoFlConstrainedViewer.cpp</b></li>
+</ul>
+</div><!-- contents -->
+</div><!-- doc-content -->
+<!-- start footer part -->
+<div id="nav-path" class="navpath"><!-- id is needed for treeview function! -->
+  <ul>
+    <li class="navelem"><a class="el" href="classSoFlConstrainedViewer.html">SoFlConstrainedViewer</a></li>
+    <li class="footer">Generated on Sun Dec 6 2026 15:58:09 for SoFl by <a href="https://www.doxygen.org/index.html"><img class="footer" src="doxygen.svg" width="104" height="31" alt="doxygen"/></a> 1.10.0 </li>
+  </ul>
+</div>
+</body>
+</html>
