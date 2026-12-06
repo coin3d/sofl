@@ -1,0 +1,55 @@
+name: Awesome Documentation Build
+
+on:
+  workflow_dispatch:  # Allow manual triggers
+  push:
+    branches: [ main ]
+
+permissions:
+  contents: write  # needed to push to the gh-pages branch
+
+concurrency:
+  group: ${{ github.workflow }}
+  cancel-in-progress: true
+
+env:
+  COIN_RELEASE_URL: https://github.com/coin3d/coin/releases/download/CI-builds
+  DOWNLOAD_FILE_COIN: coin-latest-Ubuntu2404-gcc14-x64.tar.gz
+  DOXYGEN_VERSION: 1.10.0
+
+jobs:
+  ubuntu-build:
+    name: Ubuntu Build
+    runs-on: ubuntu-24.04
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v7
+        with:
+          submodules: recursive
+      - name: Install dependencies
+        run: |
+          sudo apt-get -y update
+          sudo apt-get -y install graphviz freeglut3-dev \
+            libx11-dev libxext-dev libxft-dev libxinerama-dev libxcursor-dev \
+            libxfixes-dev libxrender-dev libfontconfig-dev
+          mkdir -p cmake_download_dir
+          curl -fsSL -o "$DOWNLOAD_FILE_COIN" "$COIN_RELEASE_URL/$DOWNLOAD_FILE_COIN"
+          tar xzf "$DOWNLOAD_FILE_COIN" -C cmake_download_dir
+          curl -fsSL -o doxygen.tar.gz "https://github.com/doxygen/doxygen/releases/download/Release_${DOXYGEN_VERSION//./_}/doxygen-${DOXYGEN_VERSION}.linux.bin.tar.gz"
+          tar xzf doxygen.tar.gz
+          echo "${{ github.workspace }}/doxygen-${DOXYGEN_VERSION}/bin" >> "$GITHUB_PATH"
+      - name: Set up FLTK
+        id: fltk
+        uses: ./.github/actions/setup-fltk
+      - name: Run CMake
+        run: |
+          doxygen --version
+          cmake -S . -B cmake_build_dir -G "Unix Makefiles" -DCMAKE_BUILD_TYPE=Release -DSOFL_BUILD_TESTS=OFF -DSOFL_BUILD_AWESOME_DOCUMENTATION=ON -DCMAKE_PREFIX_PATH="${{ github.workspace }}/cmake_download_dir/Coin3D;${{ steps.fltk.outputs.prefix }}"
+      - name: Build documentation
+        run: cmake --build cmake_build_dir --target documentation_awesome --config Release --parallel 4
+      - name: Deploy Awesome Documentation to Github Pages
+        if: github.ref == 'refs/heads/main'
+        uses: peaceiris/actions-gh-pages@v4
+        with:
+          github_token: ${{ secrets.GITHUB_TOKEN }}
+          publish_dir: cmake_build_dir/html_awesome
