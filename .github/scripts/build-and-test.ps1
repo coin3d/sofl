@@ -1,0 +1,69 @@
+# Configure, build, install and optionally test SoFl on Windows (MSVC).
+# Used by the CI and runnable locally to reproduce a CI failure.
+#
+# Usage: build-and-test.ps1 -SharedLibs <ON|OFF> [-Tests <ON|OFF>]
+#
+# Environment variables:
+#   SOFL_CI_COIN_DIR     Coin install prefix (required)
+#   SOFL_CI_FLTK_DIR     FLTK install prefix (required)
+#   SOFL_CI_BUILD_DIR    build directory   (default: cmake_build_dir)
+#   SOFL_CI_INSTALL_DIR  install directory (default: cmake_install_dir)
+#
+# The tests need the Boost.Test library, which the Windows runners do not
+# provide: they are off by default.
+
+param(
+    [Parameter(Mandatory = $true)]
+    [ValidateSet("ON", "OFF")]
+    [string]$SharedLibs,
+    [ValidateSet("ON", "OFF")]
+    [string]$Tests = "OFF"
+)
+
+$ErrorActionPreference = "Stop"
+
+function Invoke-Checked {
+    param([string]$Command, [string[]]$Arguments)
+    & $Command @Arguments
+    if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+}
+
+function Get-RequiredEnv([string]$Name) {
+    $value = [Environment]::GetEnvironmentVariable($Name)
+    if (-not $value) { throw "Environment variable $Name is required." }
+    return [System.IO.Path]::GetFullPath($value)
+}
+
+$repositoryDir = [System.IO.Path]::GetFullPath((Join-Path $PSScriptRoot "../.."))
+$buildDir   = if ($env:SOFL_CI_BUILD_DIR)   { $env:SOFL_CI_BUILD_DIR }   else { Join-Path $repositoryDir "cmake_build_dir" }
+$installDir = if ($env:SOFL_CI_INSTALL_DIR) { $env:SOFL_CI_INSTALL_DIR } else { Join-Path $repositoryDir "cmake_install_dir" }
+
+$coinDir = Get-RequiredEnv "SOFL_CI_COIN_DIR"
+$fltkDir = Get-RequiredEnv "SOFL_CI_FLTK_DIR"
+
+Write-Host "::group::Configure"
+Invoke-Checked cmake @(
+    "-S", $repositoryDir,
+    "-B", $buildDir,
+    "-A", "x64",
+    "-DCMAKE_INSTALL_PREFIX=$installDir",
+    "-DCMAKE_PREFIX_PATH=$coinDir;$fltkDir",
+    "-DSOFL_BUILD_SHARED_LIBS=$SharedLibs",
+    "-DSOFL_BUILD_TESTS=$Tests"
+)
+Write-Host "::endgroup::"
+
+Write-Host "::group::Build and install"
+Invoke-Checked cmake @("--build", $buildDir, "--target", "INSTALL", "--config", "Release", "--parallel")
+Write-Host "::endgroup::"
+
+if ($Tests -eq "ON") {
+    Write-Host "::group::Tests"
+    # The test executables need the Coin and FLTK DLLs.
+    $env:PATH = "$(Join-Path $coinDir 'bin');$(Join-Path $fltkDir 'bin');$env:PATH"
+    # --no-tests=error: fail if no test was built instead of passing silently.
+    # --timeout: a test waiting on a window must fail, not block the job.
+    if (-not $env:BOOST_TEST_LOG_LEVEL) { $env:BOOST_TEST_LOG_LEVEL = "test_suite" }
+    Invoke-Checked ctest @("--test-dir", $buildDir, "-C", "Release", "--output-on-failure", "--no-tests=error", "--timeout", "300")
+    Write-Host "::endgroup::"
+}

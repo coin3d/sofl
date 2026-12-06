@@ -1,8 +1,10 @@
 name: Set up FLTK
 description: >-
   Build FLTK from source as shared libraries and install it in a prefix,
-  cached between runs. The FLTK packaged by Ubuntu 24.04 is 1.3, SoFl needs 1.4.
-  Only the X11 backend is built: the CI runs the tests on Xvfb.
+  cached between runs. SoFl needs FLTK 1.4 with its CMake package files:
+  Ubuntu 24.04 only ships FLTK 1.3, and the Homebrew FLTK has no CMake
+  package files. On Linux only the X11 backend is built: the CI runs the
+  tests on Xvfb. Works on Linux, macOS and Windows (MSVC).
 
 inputs:
   version:
@@ -20,7 +22,13 @@ runs:
     - name: Compute FLTK prefix
       id: prefix
       shell: bash
-      run: echo "prefix=${HOME}/fltk_install_dir" >> "$GITHUB_OUTPUT"
+      run: |
+        prefix="${HOME}/fltk_install_dir"
+        # The native Windows CMake needs a Windows-style path.
+        if [[ "${RUNNER_OS}" == "Windows" ]]; then
+          prefix="$(cygpath -m "${prefix}")"
+        fi
+        echo "prefix=${prefix}" >> "$GITHUB_OUTPUT"
     - name: Restore FLTK from cache
       id: cache
       uses: actions/cache@v4
@@ -34,7 +42,7 @@ runs:
         FLTK_VERSION: ${{ inputs.version }}
         FLTK_PREFIX: ${{ steps.prefix.outputs.prefix }}
       run: |
-        src_dir="${RUNNER_TEMP}/fltk_source_dir"
+        src_dir="${RUNNER_TEMP//\\//}/fltk_source_dir"
         git clone --depth 1 --branch "release-${FLTK_VERSION}" https://github.com/fltk/fltk "${src_dir}"
         cmake -S "${src_dir}" -B "${src_dir}/build" \
           -DCMAKE_BUILD_TYPE=Release \

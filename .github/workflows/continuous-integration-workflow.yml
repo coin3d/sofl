@@ -61,6 +61,100 @@ jobs:
           path: cmake_install_dir/
         if: always()
 
+  windows-build:
+    name: Windows · ${{ matrix.label }} (experimental)
+    runs-on: windows-latest
+    # Windows support is still in progress: the job runs to show the current
+    # state, but its failure does not fail the workflow.
+    continue-on-error: true
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - label: shared
+            shared: 'ON'
+          - label: static
+            shared: 'OFF'
+    env:
+      DOWNLOAD_FILE_COIN: coin-latest-msvc17-x64.zip
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v7
+        with:
+          submodules: recursive
+      - name: Set up FLTK
+        id: fltk
+        uses: ./.github/actions/setup-fltk
+      - name: Download Coin
+        shell: bash
+        run: |
+          mkdir -p ../cmake_download_dir
+          curl -fsSL -o "$DOWNLOAD_FILE_COIN" "$COIN_RELEASE_URL/$DOWNLOAD_FILE_COIN"
+          7z x "$DOWNLOAD_FILE_COIN" -o../cmake_download_dir
+      - name: Build
+        shell: pwsh
+        env:
+          SOFL_CI_COIN_DIR: ${{ github.workspace }}/../cmake_download_dir/Coin3D
+          SOFL_CI_FLTK_DIR: ${{ steps.fltk.outputs.prefix }}
+        run: .github/scripts/build-and-test.ps1 -SharedLibs "${{ matrix.shared }}"
+      - name: Create Artifacts
+        uses: actions/upload-artifact@v7
+        with:
+          name: Windows-Artifacts-shared-${{ matrix.shared }}
+          path: cmake_install_dir/
+        if: always()
+
+  # MSYS2 UCRT64 provides FLTK, Coin and Boost as packages, so on Windows
+  # this is the job that runs the tests.
+  msys2-build:
+    name: MSYS2 UCRT64 · ${{ matrix.label }} (experimental)
+    runs-on: windows-latest
+    continue-on-error: true
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - label: shared
+            shared: 'ON'
+            tests: 'OFF'  # the tests use internal classes the DLL does not export
+          - label: static + tests
+            shared: 'OFF'
+            tests: 'ON'
+    defaults:
+      run:
+        shell: msys2 {0}
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v7
+        with:
+          submodules: recursive
+      - name: Set up MSYS2
+        uses: msys2/setup-msys2@v2
+        with:
+          msystem: UCRT64
+          update: true
+          pacboy: >-
+            toolchain:p
+            cmake:p
+            ninja:p
+            fltk:p
+            coin:p
+            boost:p
+      - name: Build and test
+        env:
+          SOFL_CI_TESTS: ${{ matrix.tests }}
+        run: |
+          # The native (MinGW) CMake needs Windows-style paths.
+          export SOFL_CI_BUILD_DIR="$(cygpath -m "$(pwd)/cmake_build_dir")"
+          export SOFL_CI_INSTALL_DIR="$(cygpath -m "$(pwd)/cmake_install_dir")"
+          .github/scripts/build-and-test.sh "${{ matrix.shared }}"
+      - name: Create Artifacts
+        uses: actions/upload-artifact@v7
+        with:
+          name: MSYS2-UCRT64-Artifacts-shared-${{ matrix.shared }}
+          path: cmake_install_dir/
+        if: always()
+
   # macOS support is still in progress: the job runs to show the current
   # state, but its failure does not fail the workflow.
   macos-build:
@@ -74,13 +168,18 @@ jobs:
         uses: actions/checkout@v7
         with:
           submodules: recursive
-      - name: Install dependencies and download Coin
+      - name: Install dependencies
+        run: brew install boost ninja
+      # The Homebrew FLTK has no CMake package files: build it from source.
+      - name: Set up FLTK
+        id: fltk
+        uses: ./.github/actions/setup-fltk
+      - name: Download Coin
         run: |
-          brew install fltk boost ninja
           mkdir -p cmake_download_dir
           curl -fsSL -o "$DOWNLOAD_FILE_COIN" "$COIN_RELEASE_URL/$DOWNLOAD_FILE_COIN"
           tar xzf "$DOWNLOAD_FILE_COIN" -C cmake_download_dir
-          echo "SOFL_CI_PREFIX_PATH=${{ github.workspace }}/cmake_download_dir/Coin3D;$(brew --prefix)" >> "$GITHUB_ENV"
+          echo "SOFL_CI_PREFIX_PATH=${{ github.workspace }}/cmake_download_dir/Coin3D;${{ steps.fltk.outputs.prefix }};$(brew --prefix)" >> "$GITHUB_ENV"
       - name: Build and test
         run: .github/scripts/build-and-test.sh ON
       - name: Create Artifacts
