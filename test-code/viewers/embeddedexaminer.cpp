@@ -62,7 +62,8 @@ int main(int argc, char **argv) {
     
     SoFlExaminerViewer* viewer = new SoFlExaminerViewer(window);
     viewer->setSize(SbVec2s(600,600));
-    viewer->getGLWidget()->position(200,0);
+    // Move the whole viewer (canvas and decorations), not only the canvas.
+    viewer->getBaseWidget()->position(200,0);
     auto cameraAndCone = buildCameraAndCone();
     cameraAndCone.first->viewAll(cameraAndCone.second,viewer->getViewportRegion());
 

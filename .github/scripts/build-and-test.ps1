@@ -9,8 +9,10 @@
 #   SOFL_CI_BUILD_DIR    build directory   (default: cmake_build_dir)
 #   SOFL_CI_INSTALL_DIR  install directory (default: cmake_install_dir)
 #
-# The tests need the Boost.Test library, which the Windows runners do not
-# provide: they are off by default.
+# With -Tests ON the unit tests are built only if Boost.Test is found (the
+# Windows runners do not provide it); the interactive viewer tests need no
+# Boost and run on the runner desktop. They need OpenGL: install Mesa
+# llvmpipe first (the runners only have the OpenGL 1.1 of Windows).
 
 param(
     [Parameter(Mandatory = $true)]
@@ -49,7 +51,9 @@ Invoke-Checked cmake @(
     "-DCMAKE_INSTALL_PREFIX=$installDir",
     "-DCMAKE_PREFIX_PATH=$coinDir;$fltkDir",
     "-DSOFL_BUILD_SHARED_LIBS=$SharedLibs",
-    "-DSOFL_BUILD_TESTS=$Tests"
+    # The test-code programs are not built with MSVC yet: only the testsuite.
+    "-DSOFL_BUILD_TESTS=OFF",
+    "-DSOFL_BUILD_UNIT_TESTS=$Tests"
 )
 Write-Host "::endgroup::"
 

@@ -91,12 +91,20 @@ jobs:
           mkdir -p ../cmake_download_dir
           curl -fsSL -o "$DOWNLOAD_FILE_COIN" "$COIN_RELEASE_URL/$DOWNLOAD_FILE_COIN"
           7z x "$DOWNLOAD_FILE_COIN" -o../cmake_download_dir
-      - name: Build
+      # The runners only have the OpenGL 1.1 of Windows: install Mesa
+      # (llvmpipe, software rendering) system wide for the interactive tests.
+      - name: Set up Mesa (OpenGL)
+        uses: ssciwr/setup-mesa-dist-win@v3
+        with:
+          deployment-choice: '1'
+      # Boost is not available here: only the interactive tests are built.
+      - name: Build and test
         shell: pwsh
         env:
           SOFL_CI_COIN_DIR: ${{ github.workspace }}/../cmake_download_dir/Coin3D
           SOFL_CI_FLTK_DIR: ${{ steps.fltk.outputs.prefix }}
-        run: .github/scripts/build-and-test.ps1 -SharedLibs "${{ matrix.shared }}"
+          GALLIUM_DRIVER: llvmpipe
+        run: .github/scripts/build-and-test.ps1 -SharedLibs "${{ matrix.shared }}" -Tests ON
       - name: Create Artifacts
         uses: actions/upload-artifact@v7
         with:
@@ -116,7 +124,7 @@ jobs:
         include:
           - label: shared
             shared: 'ON'
-            tests: 'OFF'  # the tests use internal classes the DLL does not export
+            tests: 'OFF'  # the unit tests use internal classes the DLL does not export
           - label: static + tests
             shared: 'OFF'
             tests: 'ON'
@@ -140,9 +148,16 @@ jobs:
             fltk:p
             coin:p
             boost:p
+      # The runners only have the OpenGL 1.1 of Windows: install Mesa
+      # (llvmpipe, software rendering) system wide for the interactive tests.
+      - name: Set up Mesa (OpenGL)
+        uses: ssciwr/setup-mesa-dist-win@v3
+        with:
+          deployment-choice: '1'
       - name: Build and test
         env:
           SOFL_CI_TESTS: ${{ matrix.tests }}
+          GALLIUM_DRIVER: llvmpipe
         run: |
           # The native (MinGW) CMake needs Windows-style paths.
           export SOFL_CI_BUILD_DIR="$(cygpath -m "$(pwd)/cmake_build_dir")"

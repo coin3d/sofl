@@ -1,6 +1,10 @@
-// STEP 09: interactive checklist driven by synthetic FLTK events.
-// Usage: interactive examiner|plane
+// Interactive checklist of the examiner and plane viewers, driven by
+// synthetic FLTK events: each check prints OK or FAIL, the exit code is the
+// number of failures. Needs a display (Xvfb in the CI on Linux).
+//
+// Usage: test_sofl_interactive examiner|plane
 #include <Inventor/Fl/SoFl.h>
+#include <Inventor/SbTime.h>
 #include <Inventor/Fl/viewers/SoFlExaminerViewer.h>
 #include <Inventor/Fl/viewers/SoFlPlaneViewer.h>
 #include <Inventor/nodes/SoSeparator.h>
@@ -12,6 +16,7 @@
 #include <FL/Fl_Button.H>
 #include <FL/Fl_Gl_Window.H>
 #include <cstdio>
+#include <cstdlib>
 #include <cstring>
 #include <cmath>
 #include <string>
@@ -229,7 +234,7 @@ static void run(void*) {
             check(isSeek(), "Seek attiva la modalità seek");
             SbVec3f p0 = cam->position.getValue();
             mouse(gl, FL_PUSH, cx, cy); mouse(gl, FL_RELEASE, cx, cy);
-            pump(0.6);
+            for (int i = 0; i < 100 && isSeek(); ++i) pump(0.05);
             check(!isSeek(), "click in seek: modalità terminata");
             check(!samePos(p0, viewer->getCamera()->position.getValue()), "seek sposta la camera");
         }
@@ -275,7 +280,12 @@ static void run(void*) {
 
     // Resize.
     {
+        const int gw = gl->w(), gh = gl->h();
         top->size(top->w() + 120, top->h() + 80); pump(0.3);
+        check(gl->w() == gw + 120 && gl->h() == gh + 80,
+              "la GL area segue il resize della finestra",
+              std::to_string(gw) + "x" + std::to_string(gh) + " -> " +
+              std::to_string(gl->w()) + "x" + std::to_string(gl->h()));
         SbVec2s vp = viewer->getViewportRegion().getWindowSize();
         float s = Fl::screen_scale(top->screen_num());
         check(std::abs(vp[0] - std::lround(gl->w() * s)) <= 1 &&
@@ -316,6 +326,12 @@ int main(int argc, char** argv) {
     viewer->show();
     SoFl::show(top);
     Fl::add_timeout(1.0, run);
+    // Watchdog: a check waiting forever must fail, not hang the CI.
+    Fl::add_timeout(90.0, [](void*) {
+        printf("FAIL  watchdog: checks not completed in 90 s\n");
+        fflush(stdout);
+        std::exit(2);
+    });
     SoFl::mainLoop();
     // Close: mainLoop returned, now destroy everything.
     if (ex) delete ex; else delete pl;

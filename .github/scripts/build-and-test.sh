@@ -10,7 +10,10 @@
 #   SOFL_CI_PREFIX_PATH  extra CMAKE_PREFIX_PATH entries (Coin and FLTK prefixes)
 #   SOFL_CI_BUILD_DIR    build directory   (default: cmake_build_dir)
 #   SOFL_CI_INSTALL_DIR  install directory (default: cmake_install_dir)
-#   SOFL_CI_TESTS        build and run the tests (default: ON)
+#   SOFL_CI_TESTS        build and run the tests (default: ON): the test-code
+#                        programs and the unit and interactive tests
+#                        (testsuite). The interactive tests need a display:
+#                        on Linux without DISPLAY they run on Xvfb.
 
 set -euo pipefail
 
@@ -41,7 +44,8 @@ cmake -S "${repository_dir}" -B "${build_dir}" ${generator[@]+"${generator[@]}"}
   -DCMAKE_INSTALL_PREFIX="${install_dir}" \
   -DCMAKE_PREFIX_PATH="${prefix_path}" \
   -DSOFL_BUILD_SHARED_LIBS="${shared_libs}" \
-  -DSOFL_BUILD_TESTS="${tests}"
+  -DSOFL_BUILD_TESTS="${tests}" \
+  -DSOFL_BUILD_UNIT_TESTS="${tests}"
 echo "::endgroup::"
 
 echo "::group::Build and install"

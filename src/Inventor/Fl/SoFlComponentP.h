@@ -58,8 +58,10 @@ public:
     static void windowCloseCB(Fl_Widget * w, void * closure);
 
     // TRUE when the base widget is the only child of a top-level window
-    // given by the application (e.g. the one SoFl::init() returns): the
-    // widget then fills the window, as with a layout in SoQt/SoWx.
+    // given by the application (e.g. the one SoFl::init() returns), as
+    // embedded widget or with the window as shell (embed == FALSE): the
+    // widget then fills the window and follows its resize, as with a
+    // layout in SoQt/SoWx.
     bool fillsTopLevelParent() const;
 
     void widgetClosed();

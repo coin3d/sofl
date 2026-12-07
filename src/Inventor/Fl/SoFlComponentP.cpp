@@ -120,7 +120,7 @@ SoFlComponentP::invokeVisibilityCallbacks(SbBool visible)
 bool
 SoFlComponentP::fillsTopLevelParent() const
 {
-    return this->embedded && this->parent && this->widget &&
+    return this->parent && this->widget &&
            this->parent != this->widget &&
            this->parent->parent() == nullptr &&
            this->parent->children() == 1 &&

@@ -26,8 +26,9 @@
 
 include(CMakeFindDependencyMacro)
 
-find_dependency(Coin REQUIRED)
-find_package(FLTK REQUIRED CONFIG)
+find_dependency(Coin)
+find_dependency(OpenGL)
+find_dependency(FLTK 1.4 CONFIG)
 
 include("${CMAKE_CURRENT_LIST_DIR}/@PROJECT_NAME_LOWER@-export.cmake")
 

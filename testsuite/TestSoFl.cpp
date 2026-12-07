@@ -51,9 +51,10 @@ buildVersion(int major,
 BOOST_AUTO_TEST_CASE(shouldVerifyVersion) {
     int major,minor,release;
     SoFl::getVersionInfo(&major,&minor,&release);
-    BOOST_CHECK_EQUAL(major, 0);
-    BOOST_CHECK_EQUAL(minor, 0);
-    BOOST_CHECK_EQUAL(release, 4);
+    // The version comes from CMakeLists.txt through SoFlBasic.h.
+    BOOST_CHECK_EQUAL(major, SOFL_MAJOR_VERSION);
+    BOOST_CHECK_EQUAL(minor, SOFL_MINOR_VERSION);
+    BOOST_CHECK_EQUAL(release, SOFL_MICRO_VERSION);
 
     std::string oracle = buildVersion(major,minor,release);
     std::string s1 = SoFl::getVersionString();

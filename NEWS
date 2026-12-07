@@ -1,3 +1,30 @@
+SoFl 0.9.0 (2026-12-07):
+* new:
+  - Complete mouse (wheel, motion without buttons) and keyboard input
+  - HiDPI support (FLTK 1.4 scale factor): viewport and events in pixels
+  - Full viewer: own container with layout, wheel labels, radio
+    interact/view buttons, app push buttons; plane viewer X/Y/Z and
+    camera buttons
+  - GL modes: stencil, alpha, accumulation, multisample, stereo
+  - Component API: cursors (also custom), fullscreen, close and
+    visibility callbacks, icon title
+  - Interactive viewer test (synthetic events), run in the CI on a
+    virtual framebuffer (Xvfb on Linux, Mesa llvmpipe on Windows)
+* bugfixes:
+  - Empty/black GL windows (render outside draw(), double buffer swap)
+  - Render area not filling the window given by SoFl::init()
+  - Accumulating FLTK timeouts, delay queue not processed when idle
+  - Undefined behaviour: key table without terminator, delete on new[],
+    cursor dictionary storing a local address, uninitialized members
+  - Popup menu items disabled, wrong separators and radio groups
+  - Thumbwheel colours (now as SoWx) and drag start position
+  - SoFl::exitMainLoop() and SoFl::getTopLevelWidget()
+  - Crash on Wayland with an invalid size
+  - Installed CMake package: find_dependency for OpenGL and FLTK
+* removed:
+  - Empty placeholder classes (slider sets, clipboard, graph editor,
+    material list, joystick, spacenav) until they are implemented
+
 SoFl 0.0.1 (2025-12-27):
 * new:
   - Start support for fltk

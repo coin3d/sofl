@@ -165,7 +165,7 @@ int
 SoFlFullViewerP::rightTrimWidth() const
 {
     return this->decorations
-        ? std::max(WHEEL_THICKNESS, XPM_BUTTON_SIZE) + 2 * XPM_BUTTON_PADDING
+        ? (std::max)(WHEEL_THICKNESS, XPM_BUTTON_SIZE) + 2 * XPM_BUTTON_PADDING
         : 0;
 }
 
@@ -189,8 +189,8 @@ SoFlFullViewerP::layout()
 
     if (this->canvas) {
         this->canvas->resize(lw, 0,
-                             std::max(1, W - lw - rw),
-                             std::max(1, H - bh));
+                             (std::max)(1, W - lw - rw),
+                             (std::max)(1, H - bh));
     }
 
     // Application buttons: top of the left trim.
@@ -215,7 +215,7 @@ SoFlFullViewerP::layout()
     }
 
     if (this->decorations) {
-        const int wheellength = std::max(1, std::min(WHEEL_LENGTH, H - bh - y));
+        const int wheellength = (std::max)(1, (std::min)(WHEEL_LENGTH, H - bh - y));
         if (Fl_Window* left = PUBLIC(this)->leftWheel) {
             left->resize(0, H - bh - wheellength, WHEEL_THICKNESS, wheellength);
         }
@@ -231,8 +231,8 @@ SoFlFullViewerP::layout()
             const char* bstr = PUBLIC(this)->bottomWheelStr;
             const int lsw = lstr ? static_cast<int>(fl_width(lstr)) : 0;
             const int bsw = bstr ? static_cast<int>(fl_width(bstr)) : 0;
-            const int bx = std::max(lw, lsw + bsw + 16);
-            const int length = std::max(1, std::min(WHEEL_LENGTH, W - bx - rw));
+            const int bx = (std::max)(lw, lsw + bsw + 16);
+            const int length = (std::max)(1, (std::min)(WHEEL_LENGTH, W - bx - rw));
             bottom->resize(bx, H - bh, length, WHEEL_THICKNESS);
         }
     }
@@ -261,7 +261,7 @@ SoFlFullViewerP::drawWheelLabels()
     if (const char* s = PUBLIC(this)->bottomWheelStr) {
         Fl_Window* bottom = PUBLIC(this)->bottomWheel;
         const int bx = bottom ? bottom->x() - static_cast<int>(fl_width(s)) - 4 : x;
-        fl_draw(s, std::max(x, bx), baseline);
+        fl_draw(s, (std::max)(x, bx), baseline);
     }
     if (const char* s = PUBLIC(this)->rightWheelStr) {
         fl_draw(s, W - static_cast<int>(fl_width(s)) - 2, baseline);
