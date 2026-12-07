@@ -3727,6 +3727,18 @@
     <name>anonymous_namespace{FullViewer.cpp}</name>
     <filename>namespaceanonymous__namespace_02FullViewer_8cpp_03.html</filename>
   </compound>
+  <compound kind="namespace">
+    <name>anonymous_namespace{PlaneViewer.cpp}</name>
+    <filename>namespaceanonymous__namespace_02PlaneViewer_8cpp_03.html</filename>
+  </compound>
+  <compound kind="namespace">
+    <name>anonymous_namespace{SoFlComponent.cpp}</name>
+    <filename>namespaceanonymous__namespace_02SoFlComponent_8cpp_03.html</filename>
+  </compound>
+  <compound kind="namespace">
+    <name>anonymous_namespace{SoFlMouse.cpp}</name>
+    <filename>namespaceanonymous__namespace_02SoFlMouse_8cpp_03.html</filename>
+  </compound>
   <compound kind="group">
     <name>misc</name>
     <title>Miscellaneous Classes</title>
