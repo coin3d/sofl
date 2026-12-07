@@ -1,4 +1,4 @@
-cmake_minimum_required(VERSION 3.15)
+cmake_minimum_required(VERSION 3.10)
 
 set(gui fl)
 set(Gui Fl)
@@ -6,6 +6,7 @@ set(GUI FL)
 set(WIDGET Fl_Window*)
 set(EVENT int)
 
+set (CMAKE_CXX_STANDARD_REQUIRED ON)
 set (CMAKE_CXX_STANDARD 11)
 
 function(dump_variable)
@@ -36,7 +37,7 @@ endfunction(report_prepare)
 
 set(SO${GUI}_MAJOR_VERSION 0)
 set(SO${GUI}_MINOR_VERSION 0)
-set(SO${GUI}_MICRO_VERSION 4)
+set(SO${GUI}_MICRO_VERSION 5)
 set(SO${GUI}_BETA_VERSION)
 set(SO${GUI}_VERSION ${SO${GUI}_MAJOR_VERSION}.${SO${GUI}_MINOR_VERSION}.${SO${GUI}_MICRO_VERSION}${SO${GUI}_BETA_VERSION})
 
@@ -95,8 +96,9 @@ option(HAVE_SPACENAV_SUPPORT "Enable Space Navigator support" ON)
 option(SO${GUI}_USE_CPACK "If enabled the cpack subrepo is mandatory" OFF)
 option(SO${GUI}_BUILD_DOCUMENTATION "Build and install API documentation (requires Doxygen)." OFF)
 option(SO${GUI}_BUILD_AWESOME_DOCUMENTATION "Build and install API documentation in new modern style (requires Doxygen)." OFF)
-option(SO${GUI}_BUILD_TESTS "Build small test programs." ON)
-option(SO${GUI}_SANITIZE_ADDRES "Add sanitize address options." OFF)
+option(SO${GUI}_BUILD_TESTS "Build small test programs." OFF)
+option(SO${GUI}_BUILD_UNIT_TESTS "Build unit test." OFF)
+option(SO${GUI}_SANITIZE_ADDRESS "Add sanitize address options." OFF)
 
 cmake_dependent_option(SO${GUI}_BUILD_INTERNAL_DOCUMENTATION "Document internal code not part of the API." OFF "SO${GUI}_BUILD_DOCUMENTATION" OFF)
 cmake_dependent_option(SO${GUI}_BUILD_DOC_MAN "Build So${Gui} man pages." OFF "SO${GUI}_BUILD_DOCUMENTATION" OFF)
@@ -422,7 +424,7 @@ endif()
 set(USE_EXCEPTIONS ON)
 set(HAVE_JOYSTICK_LINUX OFF)
 
-# TODO:
+# TODO: add joystick
 #if (CMAKE_HOST_SYSTEM_NAME STREQUAL "Linux")
 #  set(HAVE_JOYSTICK_LINUX 1)
 #endif()
@@ -433,7 +435,7 @@ unset(CMAKE_REQUIRED_INCLUDES)
 
 set(PACKAGE ${PROJECT_NAME})
 set(PACKAGE_DESCRIPTION "A fltk Gui-toolkit binding for Coin")
-# TODO: set(PACKAGE_BUGREPORT "coin-support@coin3d.org")
+set(PACKAGE_BUGREPORT "https://github.com/coin3d/${PROJECT_NAME_LOWER}/issues")
 set(PACKAGE_NAME ${PROJECT_NAME})
 set(PACKAGE_STRING "${PROJECT_NAME} ${PROJECT_VERSION}")
 set(PACKAGE_TARNAME ${PROJECT_NAME_LOWER})
@@ -450,10 +452,19 @@ set(PACKAGE_REQUIREMENTS "${SOFL_PKG_DEPS}")
 add_subdirectory(data)
 add_subdirectory(src)
 
+# enable_testing() before test-code: some of its programs are also
+# registered as tests.
+if (SO${GUI}_BUILD_UNIT_TESTS)
+  enable_testing()
+endif()
+
 ##### small test programs (to be run interactively)
 if (SO${GUI}_BUILD_TESTS)
-  enable_testing()
   add_subdirectory(test-code)
+endif()
+
+##### unit test (to be run automatically)
+if (SO${GUI}_BUILD_UNIT_TESTS)
   add_subdirectory(testsuite)
 endif()
 
@@ -462,6 +473,5 @@ endif()
 if (SO${GUI}_USE_CPACK)
   add_subdirectory(cpack.d)
 endif()
-
 
 
