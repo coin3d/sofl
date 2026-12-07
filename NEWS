@@ -2,14 +2,17 @@ SoFl 0.10.0 (2026-12-07):
 * new:
   - FLTK widgets placed inside a GL area are drawn over the scene
   - Window titles show the program name only, not its full path
-  - Test programs: tripleview (Fl_Grid) and scrollview (render area
-    in a clipping window with scrollbars) ported to FLTK; trims and decoration replace the duplicated
+  - Test programs: tripleview (Fl_Grid) and scrollview (scrollbars
+    moving the Coin viewport over a larger canvas) ported to FLTK; trims and decoration replace the duplicated
     lefttrim/righttrim/bottomtrim, sizer and withoutdecor programs
 * bugfixes:
   - Wayland: the old canvas stayed on screen after a resize made by code
   - A base widget that is the only child of its shell, or of a window
     inside a layout (e.g. an Fl_Grid cell), fills it and follows its
     resize; the default size of the render area no longer overrides it
+  - Wayland: a render area in a subwindow of another subwindow (e.g. in
+    an Fl_Grid cell) was never shown when show() was called before its
+    top-level window was shown
   - Mentor 16.1.Overlay never showed its window
   - CMake error message when Coin is not found
   - SOFL_SANITIZE_ADDRESS had no effect (misspelled variable); it now

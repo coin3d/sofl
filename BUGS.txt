@@ -19,10 +19,11 @@ Known issues
   flicker. The new EGL surface size only applies after the next buffer
   swap, so SoFl redraws once more 30 ms after the resize.
 
-* A render area inside an Fl_Scroll covers the scrollbars: FLTK does not
-  clip native subwindows (each GL area is one) to the scroll area. Put
-  the render area in a window that clips it and keep the scrollbars
-  outside that window, as test-code/components/scrollview.cpp does.
+* A render area must not be moved to scroll it (e.g. inside an
+  Fl_Scroll): a GL area is a native subwindow, and native subwindows are
+  not clipped to their parent on Wayland, nor to the scroll area by FLTK
+  on X11. Keep the render area still and move the Coin viewport over a
+  larger canvas instead, as test-code/components/scrollview.cpp does.
 
 * Overlay planes are not supported: the overlay methods of the viewers
   are no-ops.
