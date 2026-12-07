@@ -127,7 +127,11 @@ report_prepare(
 # Fail early if one of the required packages cannot be found
 
 find_package(OpenGL REQUIRED)
-find_package(FLTK REQUIRED CONFIG)
+# Use the CMake package files of FLTK 1.4: those installed by FLTK itself
+# (as in the CI) and those of the Ubuntu/Debian package libfltk1.4-dev.
+# SoFl does not use fluid: do not require the Debian "fluid" package.
+set(FLTK_SKIP_FLUID ON)
+find_package(FLTK 1.4 REQUIRED CONFIG)
 
 # SoFl and the programs that use it must all link the same FLTK libraries:
 # mixing the static and the shared FLTK duplicates its symbols. Use the
@@ -433,7 +437,7 @@ set(PACKAGE_DESCRIPTION "A fltk Gui-toolkit binding for Coin")
 set(PACKAGE_NAME ${PROJECT_NAME})
 set(PACKAGE_STRING "${PROJECT_NAME} ${PROJECT_VERSION}")
 set(PACKAGE_TARNAME ${PROJECT_NAME_LOWER})
-set(PACKAGE_URL "https://github.com/famorcia/${PROJECT_NAME_LOWER}")
+set(PACKAGE_URL "https://github.com/coin3d/${PROJECT_NAME_LOWER}")
 set(PACKAGE_VERSION ${PROJECT_VERSION})
 set(PACKAGE_HOST ${CMAKE_HOST_SYSTEM_PROCESSOR}-${CMAKE_HOST_SYSTEM_NAME})
 set(PACKAGE_COMPILER ${CMAKE_CXX_COMPILER})
