@@ -35,6 +35,7 @@
 
 #include <Inventor/Fl/widgets/SoFlPopupMenu.h>
 
+#include <memory>
 #include <vector>
 #include <FL/Fl_Menu_Item.H>
 
@@ -58,7 +59,6 @@ public:
     virtual const char * getMenuItemTitle(int itemid) override;
     virtual void setMenuItemEnabled(int itemid, SbBool enabled) override;
     virtual SbBool getMenuItemEnabled(int itemid) override;
-    void setMenuItemMarked(int itemid, SbBool marked);
     virtual SbBool getMenuItemMarked(int itemid) override;
 
     virtual void addMenu(int menuid, int submenuid, int pos = -1) override;
@@ -75,17 +75,14 @@ protected:
 
     MenuRecord * getMenuRecord(int menuid);
     ItemRecord * getItemRecord(int itemid);
-    ItemRecord * getItemRecordFromId(int itemid);
     MenuRecord * createMenuRecord(const char * name);
     ItemRecord * createItemRecord(const char * name);
-
-    void itemActivation(int);
 
     void build_fltk_menu(int menuid, std::vector<Fl_Menu_Item> & items);
 
 private:
-    SbPList * menus;
-    SbPList * items;
+    std::vector<std::unique_ptr<MenuRecord> > menus;
+    std::vector<std::unique_ptr<ItemRecord> > items;
 };
 
 

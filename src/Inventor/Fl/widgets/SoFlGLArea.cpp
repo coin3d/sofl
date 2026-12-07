@@ -29,106 +29,117 @@
  * OR TORT (INCLUDING NEGLIGENCE OR OTHERWISE) ARISING IN ANY WAY OUT OF THE USE
  * OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 \**************************************************************************/
-
 #include "Inventor/Fl/widgets/SoFlGLArea.h"
 #include "Inventor/Fl/SoFlGLWidgetP.h"
+#include "Inventor/Fl/SoFlInternal.h"
 #include <Inventor/errors/SoDebugError.h>
 
-#include "sofldefs.h"
+#include <cassert>
 
+#include "sofldefs.h"
 
 SoFlGLArea::SoFlGLArea(Fl_Window *parent,
                        SoFlGLWidgetP *parentW,
                        Fl_Mode attributes)
-    : Fl_Gl_Window(parent->x(),
-                   parent->y(),
-                   parent->w(),
-                   parent->h())
-, widget_p(parentW)
-, gl_format(attributes){
-    mode(gl_format);
-    this->copy_label("SoFlGLArea");
-    gl_real_context = nullptr;
-    is_gl_initialized = false;
+    : Fl_Gl_Window(0,
+                   0,
+                   parent ? parent->w() : 100,
+                   parent ? parent->h() : 100)
+    , widget_p(parentW)
+    , is_gl_initialized(false)
+{
+    // Fl_Group's constructor makes the new window the current group:
+    // nothing else must be added to the GL window.
+    this->end();
+    mode(attributes);
+    if (parent)
+        SoFlInternal::addToParent(parent, this);
 }
 
-SoFlGLArea::~SoFlGLArea() {
-    SOFL_STUB();
+SoFlGLArea::~SoFlGLArea() = default;
+
+bool
+SoFlGLArea::isGLFeatureAvailable(const Fl_Mode & format, Fl_Mode feature)
+{
+    return (format & feature) != 0;
 }
 
-void SoFlGLArea::draw() {
-    SOFL_STUB();
-#if SOFL_DEBUG
-    SoDebugError::postInfo("SoFlGLArea::draw",
-                           "size:%d %d",
-                           w(),
-                           h());
-#endif
+bool
+SoFlGLArea::areEqual(const Fl_Mode & format1, const Fl_Mode & format2)
+{
+    return format1 == format2;
+}
 
-    if (!valid()) {
-        InitGL();
-        // ...other initialization...
-#if SOFL_DEBUG
-        SoDebugError::postInfo("SoFlGLArea::draw",
-                               "%s",
-                               "!valid()");
-#endif
+void
+SoFlGLArea::draw()
+{
+    if (!valid() || !context_valid()) {
+        this->initGL();
     }
-
-    if (!context_valid()) {
-        // ...load textures, etc. ...
-#if SOFL_DEBUG
-        SoDebugError::postInfo("SoFlGLArea::draw",
-                               "%s",
-                               "!context_valid()");
-#endif
-    }
-#if SOFL_DEBUG
-    SoDebugError::postInfo("SoFlGLArea::draw",
-                           "%s",
-                           "DRAW!!!!");
-#endif
 
     widget_p->concreteRedraw();
-
-    Fl_Gl_Window::draw(); // Draw FLTK child widgets.
 }
 
-int SoFlGLArea::handle(int event) {
-#if SOFL_DEBUG && 0
-    SoDebugError::postInfo("SoFlGLArea::handle",
-                           "event: %d",
-                           event);
-#endif
+void
+SoFlGLArea::resize(int x, int y, int w, int h)
+{
+    Fl_Gl_Window::resize(x, y, w, h);
+    widget_p->reshape();
+}
+
+int
+SoFlGLArea::handle(int event)
+{
+    SoFlInternal::setEventWindow(this);
+    int ret = 0;
     switch (event) {
-        case FL_KEYBOARD:
-            widget_p->onKey(event);
-            return 1;
-        case FL_PUSH:
-        case FL_RELEASE:
-        case FL_DRAG:
-        case FL_MOVE:
-            widget_p->onMouse(event);
-            return 1;
-        case FL_ENTER:
-        case FL_LEAVE:
-            return 1;
-        default:
-            break;
+    case FL_FOCUS:
+    case FL_UNFOCUS:
+        // Accept the focus to receive the keyboard events.
+        ret = 1;
+        break;
+    case FL_KEYDOWN:
+    case FL_KEYUP:
+        widget_p->onKey(event);
+        ret = 1;
+        break;
+    case FL_PUSH:
+        if (Fl::focus() != this)
+            this->take_focus();
+        widget_p->onMouse(event);
+        ret = 1;
+        break;
+    case FL_RELEASE:
+    case FL_DRAG:
+    case FL_MOVE:
+    case FL_MOUSEWHEEL:
+        widget_p->onMouse(event);
+        ret = 1;
+        break;
+    case FL_ENTER:
+    case FL_LEAVE:
+        ret = 1;
+        break;
+    default:
+        ret = Fl_Gl_Window::handle(event);
+        break;
     }
-    return Fl_Gl_Window::handle(event); // pass other events to base class
+    SoFlInternal::setEventWindow(nullptr);
+    return ret;
 }
 
-void SoFlGLArea::InitGL() {
-    if (!is_gl_initialized) {
+void
+SoFlGLArea::initGL()
+{
+    this->make_current();
+    if (!is_gl_initialized || !context_valid()) {
         is_gl_initialized = true;
-        this->make_current();
-        gl_real_context = this->context();
-        assert(gl_real_context != nullptr);
         widget_p->initGL();
     }
 }
 
-void SoFlGLArea::makeCurrent() {
+void
+SoFlGLArea::makeCurrent()
+{
     this->make_current();
 }

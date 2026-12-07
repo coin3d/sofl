@@ -29,7 +29,6 @@
  * OR TORT (INCLUDING NEGLIGENCE OR OTHERWISE) ARISING IN ANY WAY OUT OF THE USE
  * OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 \**************************************************************************/
-
 #include <Inventor/Fl/viewers/SoFlFullViewer.h>
 #include "Inventor/Fl/viewers/SoFlFullViewerP.h"
 #include "Inventor/Fl/widgets/SoFlThumbWheel.h"
@@ -39,12 +38,16 @@
 #include "Inventor/Fl/SoFlP.h"
 #include "ButtonIndexValues.h"
 
-// Button icons.
+#include <Inventor/errors/SoDebugError.h>
+
+#include <FL/Fl.H>
 #include <FL/Fl_Window.H>
+#include <FL/Fl_Gl_Window.H>
 #include <FL/Fl_Pixmap.H>
 #include <FL/Fl_Button.H>
-#include <FL/Fl_Flex.H>
 #include <FL/Fl_Toggle_Button.H>
+
+// Button icons.
 #include <Inventor/Fl/common/pixmaps/pick.xpm>
 #include <Inventor/Fl/common/pixmaps/view.xpm>
 #include <Inventor/Fl/common/pixmaps/home.xpm>
@@ -52,6 +55,8 @@
 #include <Inventor/Fl/common/pixmaps/view_all.xpm>
 #include <Inventor/Fl/common/pixmaps/seek.xpm>
 
+#include <cstring>
+#include <initializer_list>
 
 #define PUBLIC(o) (o->pub)
 #define PRIVATE(o) (o->pimpl)
@@ -60,52 +65,86 @@ SOFL_OBJECT_ABSTRACT_SOURCE(SoFlFullViewer);
 
 namespace {
 
+// The base widget of the full viewer: holds the GL canvas, the
+// decorations and the buttons, and lays them out when resized.
+class SoFlFullViewerContainer : public Fl_Window {
+public:
+    SoFlFullViewerContainer(int x, int y, int w, int h, SoFlFullViewerP* viewer)
+        : Fl_Window(x, y, w, h), viewer(viewer)
+    {
+        this->end();
+        // The layout is done by SoFlFullViewerP::layout().
+        this->resizable(nullptr);
+    }
+
+    void resize(int x, int y, int w, int h) override
+    {
+        Fl_Window::resize(x, y, w, h);
+        if (viewer) viewer->layout();
+    }
+
+    void draw() override
+    {
+        Fl_Window::draw();
+        if (viewer) viewer->drawWheelLabels();
+    }
+
+    SoFlFullViewerP* viewer;
+};
+
 void onInteractClicked(Fl_Widget *, void *data) {
-#if SOFL_DEBUG && 0
-    SoDebugError::postInfo("onInteractClicked", "[invoked]");
-#endif
     auto *pimpl = static_cast<SoFlFullViewerP *>(data);
-    if (pimpl) pimpl->interactbuttonClicked(0);
+    if (pimpl) pimpl->interactbuttonClicked();
 }
 
 void onViewClicked(Fl_Widget *, void *data) {
-#if SOFL_DEBUG && 0
-    SoDebugError::postInfo("onViewClicked", "[invoked]");
-#endif
     auto *pimpl = static_cast<SoFlFullViewerP *>(data);
-    if (pimpl) pimpl->viewbuttonClicked(0);
+    if (pimpl) pimpl->viewbuttonClicked();
 }
 
 void onHomeClicked(Fl_Widget *, void *data) {
-#if SOFL_DEBUG && 0
-    SoDebugError::postInfo("onViewClicked", "[invoked]");
-#endif
     auto *pimpl = static_cast<SoFlFullViewerP *>(data);
-    if (pimpl) pimpl->homebuttonClicked(0);
+    if (pimpl) pimpl->homebuttonClicked();
 }
 
 void onSetHomeClicked(Fl_Widget *, void *data) {
-#if SOFL_DEBUG && 0
-    SoDebugError::postInfo("onSetHomeClicked", "[invoked]");
-#endif
     auto *pimpl = static_cast<SoFlFullViewerP *>(data);
-    if (pimpl) pimpl->sethomebuttonClicked(0);
+    if (pimpl) pimpl->sethomebuttonClicked();
 }
 
 void onViewAllClicked(Fl_Widget *, void *data) {
-#if SOFL_DEBUG && 0
-    SoDebugError::postInfo("onViewAllClicked", "[invoked]");
-#endif
     auto *pimpl = static_cast<SoFlFullViewerP *>(data);
-    if (pimpl) pimpl->viewallbuttonClicked(0);
+    if (pimpl) pimpl->viewallbuttonClicked();
 }
 
 void onSeekClicked(Fl_Widget *, void *data) {
-#if SOFL_DEBUG && 0
-    SoDebugError::postInfo("onSeekClicked", "[invoked]");
-#endif
     auto *pimpl = static_cast<SoFlFullViewerP *>(data);
-    if (pimpl) pimpl->seekbuttonClicked(0);
+    if (pimpl) pimpl->seekbuttonClicked();
+}
+
+void
+initString(char* & destination, const char* data)
+{
+    delete [] destination;
+    destination = nullptr;
+    if (data)
+    {
+        const auto length = strlen(data) + 1;
+        destination = new char[length];
+        memcpy(destination, data, length);
+    }
+}
+
+Fl_Button*
+makeButton(Fl_Button* button, Fl_Image* image, Fl_Callback* cb,
+           void* data, const char* tooltip)
+{
+    button->image(image);
+    button->label(nullptr);
+    button->callback(cb, data);
+    button->tooltip(tooltip);
+    button->clear_visible_focus();
+    return button;
 }
 
 } // namespace
@@ -123,12 +162,6 @@ SoFlFullViewer::SoFlFullViewer(Fl_Window* parent,
                 FALSE)
 {
     PRIVATE(this) = new SoFlFullViewerP(this);
-
-    PRIVATE(this)->viewerwidget = nullptr;
-    PRIVATE(this)->canvas = nullptr;
-
-    PRIVATE(this)->viewbutton = nullptr;
-    PRIVATE(this)->interactbutton = nullptr;
 
     this->leftDecoration = nullptr;
     this->bottomDecoration = nullptr;
@@ -153,18 +186,11 @@ SoFlFullViewer::SoFlFullViewer(Fl_Window* parent,
     this->setBottomWheelString("Motion Y");
     this->setRightWheelString("Dolly");
 
-    PRIVATE(this)->mainlayout = nullptr;
-    PRIVATE(this)->appbuttonlayout = nullptr;
-
-    PRIVATE(this)->menuenabled = buildFlag & SoFlFullViewer::BUILD_POPUP;
+    PRIVATE(this)->menuenabled = (buildFlag & SoFlFullViewer::BUILD_POPUP) ? TRUE : FALSE;
     PRIVATE(this)->decorations = (buildFlag & SoFlFullViewer::BUILD_DECORATION) ? TRUE : FALSE;
 
     this->prefmenu = nullptr;
     PRIVATE(this)->menutitle = "Viewer Menu";
-
-    PRIVATE(this)->viewerbuttons = new SbPList;
-    PRIVATE(this)->appbuttonlist = new SbPList;
-    PRIVATE(this)->appbuttonform = nullptr;
 
     if (!build) return;
 
@@ -175,8 +201,13 @@ SoFlFullViewer::SoFlFullViewer(Fl_Window* parent,
 
 SoFlFullViewer::~SoFlFullViewer()
 {
-    delete PRIVATE(this)->viewerbuttons;
-    delete PRIVATE(this)->appbuttonlist;
+    // The container may outlive the viewer (it belongs to the parent
+    // window): detach it from the private data deleted below.
+    if (auto* container = dynamic_cast<SoFlFullViewerContainer*>(PRIVATE(this)->viewerwidget))
+        container->viewer = nullptr;
+    for (Fl_Window* wheel : {this->leftWheel, this->bottomWheel, this->rightWheel})
+        if (wheel) wheel->user_data(nullptr);
+
     delete [] this->rightWheelStr;
     delete [] this->leftWheelStr;
     delete [] this->bottomWheelStr;
@@ -189,67 +220,47 @@ SoFlFullViewer::buildWidget(Fl_Window* parent)
 {
     // This will build the main view widgets, along with the decorations
     // widgets and popup menu if they are enabled.
-#if SOFL_DEBUG
-    SoDebugError::postInfo("SoFlFullViewer::buildWidget", "[invoked]");
-    parent->copy_label("MainWindow");
-    SoDebugError::postInfo("SoFlFullViewer::buildWidget", "Step-1");
-#ifdef SOFL_DEBUG
-    SoDebugError::postInfo("SoFlFullViewer::buildWidget",
-                           "%s",
-                           dumpWindowData(parent).c_str());
-#endif
+    assert(parent != nullptr && "parent can not be null");
 
-#endif
+    Fl_Group* current = Fl_Group::current();
+    Fl_Group::current(nullptr);
+    auto* container = new SoFlFullViewerContainer(0, 0, parent->w(), parent->h(),
+                                                  PRIVATE(this));
+    Fl_Group::current(current);
+    SoFlInternal::addToParent(parent, container);
+    // Built outside of any group, the window was created as a hidden
+    // top-level window: as a subwindow it must be visible to be shown
+    // together with its parent.
+    container->set_visible();
+    PRIVATE(this)->viewerwidget = container;
 
-    PRIVATE(this)->viewerwidget = parent;
-    PRIVATE(this)->viewerwidget->copy_label("viewer_widget");
+    this->registerWidget(container);
 
-    this->registerWidget(PRIVATE(this)->viewerwidget);
+    PRIVATE(this)->canvas = inherited::buildWidget(container);
 
-#if SOFL_DEBUG && 0
-    PRIVATE(this)->viewerwidget->color(FL_LIGHT3);
-#endif
-
-    PRIVATE(this)->canvas = inherited::buildWidget(PRIVATE(this)->viewerwidget);
-    PRIVATE(this)->canvas->size(100, 100);
-
-#if SOFL_DEBUG && 0
-    PRIVATE(this)->canvas->color(FL_YELLOW);
-#endif
-
-    this->buildDecoration(PRIVATE(this)->viewerwidget);
+    this->buildDecoration(container);
     PRIVATE(this)->showDecorationWidgets(PRIVATE(this)->decorations);
 
     if (PRIVATE(this)->menuenabled)
         this->buildPopupMenu();
 
-#if SOFL_DEBUG
-    SoDebugError::postInfo("SoFlFullViewer::buildWidget", "Step-2");
-#ifdef SOFL_DEBUG
-    SoDebugError::postInfo("SoFlFullViewer::buildWidget",
-                           "%s",
-                           dumpWindowData(parent).c_str());
-#endif
-
-#endif
-    PRIVATE(this)->viewerwidget->resizable();
-    return PRIVATE(this)->viewerwidget;
+    Fl_Group::current(current);
+    return container;
 }
-
 
 void
 SoFlFullViewer::setDecoration(const SbBool enable)
 {
-#if SOFL_DEBUG
     if ((enable && this->isDecoration()) ||
         (!enable && !this->isDecoration()))
     {
+#if SOFL_DEBUG
         SoDebugError::postWarning("SoFlFullViewer::setDecoration",
                                   "decorations already turned %s",
                                   enable ? "on" : "off");
+#endif
         return;
     }
-#endif
 
     PRIVATE(this)->decorations = enable;
     if (PRIVATE(this)->viewerwidget)
@@ -264,16 +275,16 @@ SoFlFullViewer::isDecoration() const
 
 void SoFlFullViewer::setPopupMenuEnabled(const SbBool enable)
 {
-#if SOFL_DEBUG
     if ((enable && this->isPopupMenuEnabled()) ||
         (!enable && !this->isPopupMenuEnabled()))
     {
+#if SOFL_DEBUG
         SoDebugError::postWarning("SoFlFullViewer::setPopupMenuEnabled",
                                   "popup menu already turned %s",
                                   enable ? "on" : "off");
+#endif
         return;
     }
-#endif
     PRIVATE(this)->menuenabled = enable;
 }
 
@@ -286,40 +297,58 @@ SoFlFullViewer::isPopupMenuEnabled() const
 Fl_Window*
 SoFlFullViewer::getAppPushButtonParent() const
 {
-    SOFL_STUB();
-    return (0);
+    return (PRIVATE(this)->viewerwidget);
 }
 
 void
 SoFlFullViewer::addAppPushButton(Fl_Window* newButton)
 {
-    SOFL_STUB();
+    this->insertAppPushButton(newButton, this->lengthAppPushButton());
 }
 
 void
 SoFlFullViewer::insertAppPushButton(Fl_Window* newButton, int index)
 {
-    SOFL_STUB();
+    if (!newButton) return;
+    auto & buttons = PRIVATE(this)->appbuttons;
+    if (index < 0 || index > static_cast<int>(buttons.size()))
+        index = static_cast<int>(buttons.size());
+    buttons.insert(buttons.begin() + index, newButton);
+    if (PRIVATE(this)->viewerwidget) {
+        PRIVATE(this)->viewerwidget->add(newButton);
+        PRIVATE(this)->layout();
+    }
 }
 
 void
 SoFlFullViewer::removeAppPushButton(Fl_Window* oldButton)
 {
-    SOFL_STUB();
+    auto & buttons = PRIVATE(this)->appbuttons;
+    for (auto it = buttons.begin(); it != buttons.end(); ++it) {
+        if (*it == oldButton) {
+            buttons.erase(it);
+            if (PRIVATE(this)->viewerwidget) {
+                PRIVATE(this)->viewerwidget->remove(oldButton);
+                PRIVATE(this)->layout();
+            }
+            return;
+        }
+    }
 }
 
 int
 SoFlFullViewer::findAppPushButton(Fl_Window* oldButton) const
 {
-    SOFL_STUB();
-    return (0);
+    const auto & buttons = PRIVATE(this)->appbuttons;
+    for (size_t i = 0; i < buttons.size(); ++i)
+        if (buttons[i] == oldButton) return static_cast<int>(i);
+    return (-1);
 }
 
 int
 SoFlFullViewer::lengthAppPushButton() const
 {
-    SOFL_STUB();
-    return (0);
+    return static_cast<int>(PRIVATE(this)->appbuttons.size());
 }
 
 Fl_Window*
@@ -342,65 +371,26 @@ SoFlFullViewer::setViewing(SbBool enable)
     }
 
     inherited::setViewing(enable);
-    /* TODO
-        // Must check that buttons have been built, in case this viewer
-        // component was made without decorations.
-        if (PRIVATE(this)->viewerbuttons->getLength() > 0) {
-            ((wxToggleButton*)(PRIVATE(this))->getViewerbutton(EXAMINE_BUTTON))->SetValue(enable);
-            ((wxToggleButton*)(PRIVATE(this))->getViewerbutton(INTERACT_BUTTON))->SetValue(enable ? FALSE : TRUE);
-            ((Fl_Button*)PRIVATE(this)->getViewerbutton(SEEK_BUTTON))->Enable(enable);
-        }
-        */
+    PRIVATE(this)->updateViewerButtons();
 }
 
 void
 SoFlFullViewer::buildDecoration(Fl_Window* parent) {
 
     this->leftDecoration = this->buildLeftTrim(parent);
-#if SOFL_DEBUG && 0
-    this->leftDecoration->color(FL_GREEN);
-#endif
     this->bottomDecoration = this->buildBottomTrim(parent);
-#if SOFL_DEBUG && 0
-    this->bottomDecoration->color(FL_BLUE);
-#endif
     this->rightDecoration = this->buildRightTrim(parent);
-
-#if SOFL_DEBUG && 0
-    this->rightDecoration->color( FL_RED );
-#endif
-
-#if SOFL_DEBUG
-    SoDebugError::postInfo("SoFlFullViewer::buildDecoration",
-                           "parent: %s",
-                           dumpWindowData(parent).c_str());
-    SoDebugError::postInfo("SoFlFullViewer::buildDecoration",
-                           "leftDecoration: %s",
-                           dumpWidgetData(this->leftDecoration).c_str());
-    SoDebugError::postInfo("SoFlFullViewer::buildDecoration",
-                           "rightDecoration: %s",
-                           dumpWidgetData(this->rightDecoration).c_str());
-    SoDebugError::postInfo("SoFlFullViewer::buildDecoration",
-                           "bottomDecoration: %s",
-                           dumpWidgetData(this->bottomDecoration).c_str());
-#endif
 
     this->buildViewerButtons(parent);
     PRIVATE(this)->initThumbWheelEvent();
 }
 
-/*
-    // Centratura logica
-    int x = parent->x() + (parent->w() - t->w()) / 2;
-    int y = parent->y() + (parent->h() - t->h()) / 2;
-*/
-
 Fl_Window*
 SoFlFullViewer::buildLeftTrim(Fl_Window* parent)
 {
     auto t = new SoFlThumbWheel(SoFlThumbWheel::Vertical, SbVec2s(0,0));
-    t->copy_label("left thumb wheel");
     t->setRangeBoundaryHandling(SoFlThumbWheel::ACCUMULATE);
+    if (parent) SoFlInternal::addToParent(parent, t);
     this->leftWheelVal = t->value();
     this->leftWheel = t;
     return t;
@@ -410,8 +400,8 @@ Fl_Window*
 SoFlFullViewer::buildBottomTrim(Fl_Window* parent)
 {
     auto t = new SoFlThumbWheel(SoFlThumbWheel::Horizontal, SbVec2s(0,0));
-    t->copy_label("bottom thumb wheel");
     t->setRangeBoundaryHandling(SoFlThumbWheel::ACCUMULATE);
+    if (parent) SoFlInternal::addToParent(parent, t);
     this->bottomWheelVal = t->value();
     this->bottomWheel = t;
     return t;
@@ -421,8 +411,8 @@ Fl_Window*
 SoFlFullViewer::buildRightTrim(Fl_Window* parent)
 {
     auto t = new SoFlThumbWheel(SoFlThumbWheel::Vertical, SbVec2s(0,0));
-    t->copy_label("right thumb wheel");
     t->setRangeBoundaryHandling(SoFlThumbWheel::ACCUMULATE);
+    if (parent) SoFlInternal::addToParent(parent, t);
     this->rightWheelVal = t->value();
     this->rightWheel = t;
     return t;
@@ -431,8 +421,9 @@ SoFlFullViewer::buildRightTrim(Fl_Window* parent)
 Fl_Window*
 SoFlFullViewer::buildAppButtons(Fl_Window* parent)
 {
-    SOFL_STUB();
-    return (0);
+    // The application buttons are laid out in the left trim of the
+    // viewer container (see SoFlFullViewerP::layout()).
+    return (parent);
 }
 
 Fl_Window*
@@ -440,11 +431,14 @@ SoFlFullViewer::buildViewerButtons(Fl_Window* parent)
 {
     if (!parent) return nullptr;
 
+    Fl_Group* current = Fl_Group::current();
     parent->begin();
-    this->createViewerButtons(parent, PRIVATE(this)->viewerbuttons);
+    this->createViewerButtons(parent, &PRIVATE(this)->viewerbuttons);
     parent->end();
+    Fl_Group::current(current);
 
-    PRIVATE(this)->layoutViewerButtons(this, SbVec2s(parent->w(), parent->h()));
+    PRIVATE(this)->updateViewerButtons();
+    PRIVATE(this)->layout();
     return parent;
 }
 
@@ -461,45 +455,37 @@ SoFlFullViewer::createViewerButtons(Fl_Window* parent,
     static Fl_Pixmap view_all_pixmap(const_cast<char**>(view_all_xpm));
     static Fl_Pixmap seek_pixmap(const_cast<char**>(seek_xpm));
 
-    auto *interact = new Fl_Toggle_Button(0, 0, XPM_BUTTON_SIZE, XPM_BUTTON_SIZE);
-    interact->image(&pick_pixmap);
-    interact->value(this->isViewing() ? 0 : 1);
-    interact->label(nullptr);
-    interact->callback(&onInteractClicked, PRIVATE(this));
+    // interact and view are mutually exclusive.
+    auto *interact = makeButton(new Fl_Button(0, 0, XPM_BUTTON_SIZE, XPM_BUTTON_SIZE),
+                                &pick_pixmap, &onInteractClicked, PRIVATE(this),
+                                "Interact");
+    interact->type(FL_RADIO_BUTTON);
     PRIVATE(this)->interactbutton = interact;
     button_list->append(interact);
 
-    auto *view = new Fl_Toggle_Button(0, 0, XPM_BUTTON_SIZE, XPM_BUTTON_SIZE);
-    view->image(&view_pixmap);
-    view->value(this->isViewing() ? 1 : 0);
-    view->label(nullptr);
-    view->callback(&onViewClicked, PRIVATE(this));
+    auto *view = makeButton(new Fl_Button(0, 0, XPM_BUTTON_SIZE, XPM_BUTTON_SIZE),
+                            &view_pixmap, &onViewClicked, PRIVATE(this),
+                            "View");
+    view->type(FL_RADIO_BUTTON);
     PRIVATE(this)->viewbutton = view;
     button_list->append(view);
 
-    auto *home = new Fl_Button(0, 0, XPM_BUTTON_SIZE, XPM_BUTTON_SIZE);
-    home->image(&home_pixmap);
-    home->label(nullptr);
-    home->callback(&onHomeClicked, PRIVATE(this));
-    button_list->append(home);
-
-    auto *set_home = new Fl_Button(0, 0, XPM_BUTTON_SIZE, XPM_BUTTON_SIZE);
-    set_home->image(&set_home_pixmap);
-    set_home->label(nullptr);
-    set_home->callback(&onSetHomeClicked, PRIVATE(this));
-    button_list->append(set_home);
-
-    auto *view_all = new Fl_Button(0, 0, XPM_BUTTON_SIZE, XPM_BUTTON_SIZE);
-    view_all->image(&view_all_pixmap);
-    view_all->label(nullptr);
-    view_all->callback(&onViewAllClicked, PRIVATE(this));
-    button_list->append(view_all);
-
-    auto *seek = new Fl_Button(0, 0, XPM_BUTTON_SIZE, XPM_BUTTON_SIZE);
-    seek->image(&seek_pixmap);
-    seek->label(nullptr);
-    seek->callback(&onSeekClicked, PRIVATE(this));
+    button_list->append(makeButton(new Fl_Button(0, 0, XPM_BUTTON_SIZE, XPM_BUTTON_SIZE),
+                                   &home_pixmap, &onHomeClicked, PRIVATE(this),
+                                   "Home"));
+    button_list->append(makeButton(new Fl_Button(0, 0, XPM_BUTTON_SIZE, XPM_BUTTON_SIZE),
+                                   &set_home_pixmap, &onSetHomeClicked, PRIVATE(this),
+                                   "Set home"));
+    button_list->append(makeButton(new Fl_Button(0, 0, XPM_BUTTON_SIZE, XPM_BUTTON_SIZE),
+                                   &view_all_pixmap, &onViewAllClicked, PRIVATE(this),
+                                   "View all"));
+    auto *seek = makeButton(new Fl_Button(0, 0, XPM_BUTTON_SIZE, XPM_BUTTON_SIZE),
+                            &seek_pixmap, &onSeekClicked, PRIVATE(this),
+                            "Seek");
+    PRIVATE(this)->seekbutton = seek;
     button_list->append(seek);
+
+    PRIVATE(this)->updateViewerButtons();
 }
 
 void
@@ -514,103 +500,61 @@ SoFlFullViewer::openPopupMenu(const SbVec2s position)
     if (!this->isPopupMenuEnabled()) return;
     if (this->prefmenu == nullptr)
         this->buildPopupMenu();
-    int x = 2 + position[0];
-    int y = 2 + this->getGLSize()[1] - position[1] - 1;
+
+    // position is in pixels with origin in the lower left corner of
+    // the GL canvas; FLTK wants units relative to the window.
+    Fl_Window* gl = this->getGLWidget();
+    const float scale = SoFlInternal::pixelsPerUnit(gl);
+    const int height = gl ? gl->h() : static_cast<int>(this->getGLSize()[1] / scale);
+    const int x = static_cast<int>(position[0] / scale);
+    const int y = height - static_cast<int>(position[1] / scale) - 1;
 
     PRIVATE(this)->prepareMenu(this->prefmenu);
-    this->prefmenu->popUp(this->getGLWidget(), x, y);
-}
-
-void
-initString(char* & destination,
-           const char* data)
-{
-    delete [] destination;
-    destination = nullptr;
-    if (data)
-    {
-        const auto length = strlen(data) + 1;
-        destination = strncpy(new char[length], data, length);
-    }
+    this->prefmenu->popUp(gl, x, y);
 }
 
 void
 SoFlFullViewer::setLeftWheelString(const char* const name)
 {
     initString(this->leftWheelStr, name);
-    if (this->leftWheelLabel)
-        this->leftWheelLabel->copy_label(name ? name : "");
+    if (PRIVATE(this) && PRIVATE(this)->viewerwidget)
+        PRIVATE(this)->layout();
 }
 
 void
 SoFlFullViewer::setBottomWheelString(const char* const name)
 {
     initString(this->bottomWheelStr, name);
-    if (this->bottomWheelLabel)
-        this->bottomWheelLabel->copy_label(name ? name : "");
+    if (PRIVATE(this) && PRIVATE(this)->viewerwidget)
+        PRIVATE(this)->layout();
 }
 
 void
 SoFlFullViewer::setRightWheelString(const char* const name)
 {
     initString(this->rightWheelStr, name);
-    if (this->rightWheelLabel)
-    {
-        this->rightWheelLabel->copy_label(name ? name : "");
-    }
+    if (PRIVATE(this) && PRIVATE(this)->viewerwidget)
+        PRIVATE(this)->layout();
 }
 
 void
 SoFlFullViewer::sizeChanged(const SbVec2s& size)
 {
-    if (size[0] <= 0 || size[1] <= 0) return;
-
-#if SOFL_DEBUG
-    SoDebugError::postInfo("SoFlFullViewer::sizeChanged", "(%d, %d)",
-                           size[0], size[1]);
-#endif
-
-    if (PRIVATE(this)->viewerwidget) {
-        int left_trim_w = 0;
-        int right_trim_w = 0;
-        int bottom_trim_h = 0;
-
-        if (PRIVATE(this)->decorations) {
-            // leftDecoration -> basso a sinistra
-            if (this->leftWheel) {
-                left_trim_w = leftWheel->w();
-                int y = size[1] - this->leftWheel->h();
-                this->leftWheel->position(0, y);
-            }
-            // rightDecoration -> basso a destra (sotto i bottoni)
-            if (this->rightWheel) {
-                right_trim_w = rightWheel->w();
-                int x = size[0] - this->rightWheel->w();
-                int y = size[1] - this->rightWheel->h();
-                this->rightWheel->position(x, y);
-            }
-            // bottomDecoration -> al centro, in basso
-            if (this->bottomWheel) {
-                bottom_trim_h = bottomWheel->h();
-                int x = left_trim_w + (size[0] - left_trim_w - right_trim_w - this->bottomWheel->w()) / 2;
-                int y = size[1] - this->bottomWheel->h();
-                this->bottomWheel->position(x, y);
-            }
-        }
-
-        // layoutViewerButtons posiziona i bottoni in alto a destra
-        PRIVATE(this)->layoutViewerButtons(this, size);
-
-        // canvas -> centro, sopra bottomDecoration
-        if (PRIVATE(this)->canvas) {
-            // Occupa tutto lo spazio tranne i trim laterali (se vogliamo che copra i trim laterali in altezza)
-            // L'utente dice: "canvas e bottomDecoration devono essere al centro con canvas sopra e bottomDecoration sotto"
-            // Quindi il canvas deve finire dove inizia bottomDecoration.
-            PRIVATE(this)->canvas->resize(left_trim_w, 0, size[0] - left_trim_w - right_trim_w, size[1] - bottom_trim_h);
-        }
+    // The layout of the decorations is done by the container when it is
+    // resized: here only the size of the GL canvas (in pixels) matters.
+    SbVec2s glsize(size);
+    if (PRIVATE(this)->canvas) {
+        Fl_Window* canvas = PRIVATE(this)->canvas;
+        glsize = SbVec2s(static_cast<short>(SoFlInternal::pixelWidth(canvas)),
+                         static_cast<short>(SoFlInternal::pixelHeight(canvas)));
     }
+    if (glsize[0] <= 0 || glsize[1] <= 0) return;
 
-    inherited::sizeChanged(size);
+#if SOFL_DEBUG && 0
+    SoDebugError::postInfo("SoFlFullViewer::sizeChanged", "(%d, %d)",
+                           glsize[0], glsize[1]);
+#endif
+    inherited::sizeChanged(glsize);
 }
 
 const char*

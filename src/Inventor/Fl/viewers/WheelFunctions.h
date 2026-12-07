@@ -29,7 +29,6 @@
  * OR TORT (INCLUDING NEGLIGENCE OR OTHERWISE) ARISING IN ANY WAY OUT OF THE USE
  * OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 \**************************************************************************/
-
 #ifndef SOFL_WHEELFUNCTIONS_H
 #define SOFL_WHEELFUNCTIONS_H
 
@@ -42,24 +41,21 @@
 typedef void(SoFlFullViewer:: *VoidFuncNoPar)() ;
 typedef void(SoFlFullViewer:: *VoidFuncOnePar)(float) ;
 
+// Callbacks of a thumbwheel, stored as the thumbwheel user data.
 struct WheelFunctions {
-    VoidFuncNoPar onPress;
-    VoidFuncNoPar onRelease;
-    VoidFuncOnePar onMove;
-    SoFlFullViewer* fullViewer;
+    VoidFuncNoPar onPress{nullptr};
+    VoidFuncNoPar onRelease{nullptr};
+    VoidFuncOnePar onMove{nullptr};
+    SoFlFullViewer* fullViewer{nullptr};
 
-    WheelFunctions() : onPress(nullptr), onRelease(nullptr), onMove(nullptr), fullViewer(nullptr)
-    {
-    }
+    WheelFunctions() = default;
 
     WheelFunctions(SoFlFullViewer* widget, VoidFuncNoPar o_p, VoidFuncNoPar o_r, VoidFuncOnePar o_m)
-    :fullViewer(widget)
-    ,onPress(o_p)
-    ,onRelease(o_r)
-    ,onMove(o_m) {
-
+    : onPress(o_p)
+    , onRelease(o_r)
+    , onMove(o_m)
+    , fullViewer(widget) {
     }
-
 };
 
 #endif //SOFL_WHEELFUNCTIONS_H

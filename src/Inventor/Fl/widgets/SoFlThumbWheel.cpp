@@ -66,7 +66,7 @@ SoFlThumbWheel::SoFlThumbWheel(const SbVec2s& pos,
     : Fl_Window(pos[0], pos[1],
                 HORIZONTAL_SIZE[0], HORIZONTAL_SIZE[1], name)
 {
-    this->constructor(Vertical);
+    this->constructor(Horizontal);
 #if SOFL_DEBUG && 0
     SoDebugError::postInfo("SoFlThumbWheel::SoFlThumbWheel",
                            "<w: %d, h: %d>",
@@ -106,7 +106,11 @@ SoFlThumbWheel::~SoFlThumbWheel()
 void
 SoFlThumbWheel::setOrientation(Orientation orientation)
 {
+    if (this->orient == orientation)
+        return;
     this->orient = orientation;
+    // The pixmaps depend on the orientation: force their rebuild.
+    this->cleanPixmaps();
     this->redraw();
 }
 
@@ -121,7 +125,11 @@ SoFlThumbWheel::constructor(Orientation orientation)
     this->wheelValue = this->tempWheelValue = 0.0f;
     this->wheel = new SoAnyThumbWheel;
     this->wheel->setMovement(SoAnyThumbWheel::UNIFORM);
-    this->wheel->setGraphicsByteOrder(SoAnyThumbWheel::RGBA);
+    // Fl_RGB_Image with depth 4 expects the bytes R, G, B, A in memory:
+    // on a little endian machine that is the ABGR order of a 32 bit word.
+    // The alpha channel is not written by SoAnyThumbWheel and is set to
+    // opaque in initWheel().
+    this->wheel->setGraphicsByteOrder(SoAnyThumbWheel::ABGR);
     this->pixmaps = nullptr;
     this->fl_images = nullptr;
     this->numPixmaps = 0;
@@ -132,9 +140,9 @@ SoFlThumbWheel::constructor(Orientation orientation)
   \internal
 */
 void
-SoFlThumbWheel::mousePressEvent(int event)
+SoFlThumbWheel::mousePressEvent(int /*event*/)
 {
-#if SOFL_DEBUG
+#if SOFL_DEBUG && 0
     SoDebugError::postInfo("SoFlThumbWheel::mousePressEvent",
                            "event: %d",
                            event);
@@ -146,20 +154,20 @@ SoFlThumbWheel::mousePressEvent(int event)
     this->state = Dragging;
 
     if (this->orient == Vertical)
-        this->mouseDownPos = Fl::y() - SHADEBORDERWIDTH - 6;
+        this->mouseDownPos = Fl::event_y() - SHADEBORDERWIDTH - 6;
     else
-        this->mouseDownPos = Fl::x() - SHADEBORDERWIDTH - 6;
+        this->mouseDownPos = Fl::event_x() - SHADEBORDERWIDTH - 6;
 
     this->mouseLastPos = this->mouseDownPos;
 
-#if SOFL_DEBUG
+#if SOFL_DEBUG && 0
     SoDebugError::postInfo("SoFlThumbWheel::mousePressEvent",
                            "state: %d mouseDownPos: %d mouseLastPos: %d",
                            state, mouseDownPos, mouseLastPos);
 #endif
-    assert(this->user_data());
     auto wheelFunctions = static_cast<WheelFunctions*>(this->user_data());
-    (wheelFunctions->fullViewer ->* wheelFunctions->WheelFunctions::onPress) ();
+    if (wheelFunctions && wheelFunctions->fullViewer && wheelFunctions->onPress)
+        (wheelFunctions->fullViewer ->* wheelFunctions->onPress) ();
 
     redraw();
 }
@@ -168,15 +176,12 @@ SoFlThumbWheel::mousePressEvent(int event)
   \internal
 */
 void
-SoFlThumbWheel::mouseMoveEvent(int event)
+SoFlThumbWheel::mouseMoveEvent(int /*event*/)
 {
-#if SOFL_DEBUG
-    if (event != 11)
-    {
-        SoDebugError::postInfo("SoFlThumbWheel::mouseMoveEvent",
-                               "event: %d",
-                               event);
-    }
+#if SOFL_DEBUG && 0
+    SoDebugError::postInfo("SoFlThumbWheel::mouseMoveEvent",
+                           "event: %d",
+                           event);
 #endif
 
     if (this->state != Dragging)
@@ -193,17 +198,17 @@ SoFlThumbWheel::mouseMoveEvent(int event)
                                                        this->mouseDownPos,
                                                        delta);
 
-#if SOFL_DEBUG
+#if SOFL_DEBUG && 0
     SoDebugError::postInfo("SoFlThumbWheel::mouseMoveEvent",
-                           "delta: %d <x,y>: %d,%d tempWheelValue: %d mouseDownPos: %d",
+                           "delta: %d <x,y>: %d,%d tempWheelValue: %f mouseDownPos: %d",
                            delta,
                            Fl::event_x(), Fl::event_y(),
                            this->tempWheelValue,
                            this->mouseDownPos);
 #endif
-    assert(this->user_data());
     auto wheelFunctions = static_cast<WheelFunctions*>(this->user_data());
-    (wheelFunctions->fullViewer ->* wheelFunctions->WheelFunctions::onMove) (this->tempWheelValue);
+    if (wheelFunctions && wheelFunctions->fullViewer && wheelFunctions->onMove)
+        (wheelFunctions->fullViewer ->* wheelFunctions->onMove) (this->tempWheelValue);
     redraw();
 }
 
@@ -211,9 +216,9 @@ SoFlThumbWheel::mouseMoveEvent(int event)
   \internal
 */
 void
-SoFlThumbWheel::mouseReleaseEvent(int event)
+SoFlThumbWheel::mouseReleaseEvent(int /*event*/)
 {
-#if SOFL_DEBUG
+#if SOFL_DEBUG && 0
     SoDebugError::postInfo("SoFlThumbWheel::mouseReleaseEvent",
                            "event: %d",
                            event);
@@ -225,9 +230,9 @@ SoFlThumbWheel::mouseReleaseEvent(int event)
     this->wheelValue = this->tempWheelValue;
     this->mouseLastPos = this->mouseDownPos;
     this->state = Idle;
-    assert(this->user_data());
     auto wheelFunctions = static_cast<WheelFunctions*>(this->user_data());
-    (wheelFunctions->fullViewer ->* wheelFunctions->WheelFunctions::onRelease) ();
+    if (wheelFunctions && wheelFunctions->fullViewer && wheelFunctions->onRelease)
+        (wheelFunctions->fullViewer ->* wheelFunctions->onRelease) ();
 
     redraw();
 }
@@ -306,11 +311,10 @@ SoFlThumbWheel::handle(int event)
         this->mouseReleaseEvent(event);
         return 1;
     case FL_DRAG:
-    case FL_MOVE:
         this->mouseMoveEvent(event);
         return 1;
+    case FL_MOVE:
     case FL_ENTER:
-    case FL_KEYBOARD:
     case FL_LEAVE:
         return 1;
     default:
@@ -337,7 +341,7 @@ SoFlThumbWheel::initWheel(int diameter, int width)
     if (diameter <= 0 || width <= 0) return;
     int dval, w;
     this->wheel->getSize(dval, w);
-    if (dval == diameter && w == width) return;
+    if (dval == diameter && w == width && this->pixmaps) return;
 
     this->wheel->setSize(diameter, width);
 
@@ -357,11 +361,14 @@ SoFlThumbWheel::initWheel(int diameter, int width)
 
     for (int i = 0; i < this->numPixmaps; i++)
     {
-        auto buffer = new uint8_t [pwidth * pheight *4];
+        const int npixels = pwidth * pheight;
+        auto buffer = new uint8_t [npixels * 4];
         this->wheel->drawBitmap(i,
                                 buffer,
                                 (this->orient == Vertical) ?
                                 SoAnyThumbWheel::VERTICAL : SoAnyThumbWheel::HORIZONTAL);
+        for (int p = 0; p < npixels; p++)
+            buffer[p * 4 + 3] = 255; // opaque
         this->pixmaps[i] = buffer;
         this->fl_images[i] = new Fl_RGB_Image(buffer, pwidth, pheight, 4);
     }
@@ -373,7 +380,7 @@ SoFlThumbWheel::cleanPixmaps()
     for (int i = 0; i < this->numPixmaps; i++)
     {
         delete this->fl_images[i];
-        delete this->pixmaps[i];
+        delete [] this->pixmaps[i];
     }
     delete [] this->fl_images;
     delete [] this->pixmaps;
@@ -437,7 +444,9 @@ SoFlThumbWheel::getRangeBoundaryHandling() const
         return ACCUMULATE;
     default:
         assert(0 && "impossible");
+        break;
     }
+    return CLAMP;
 }
 
 /*!

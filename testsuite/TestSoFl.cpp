@@ -34,6 +34,8 @@
 #include <boost/test/unit_test.hpp>
 #include "Inventor/Fl/SoFl.h"
 #include <FL/Enumerations.H>
+#include <FL/Fl.H>
+#include <FL/Fl_Window.H>
 
 BOOST_AUTO_TEST_SUITE(TestSoFl);
 
@@ -62,5 +64,34 @@ BOOST_AUTO_TEST_CASE(shouldVerifyVersion) {
     BOOST_CHECK_EQUAL(s1, oracle);
 }
 
+
+BOOST_AUTO_TEST_CASE(shouldReturnTopLevelWidget) {
+    // SoFl::init() in TestSuiteMain builds the main window.
+    Fl_Window* top = SoFl::getTopLevelWidget();
+    BOOST_CHECK(top != nullptr);
+    BOOST_CHECK(SoFl::getShellWidget(top) == top);
+}
+
+BOOST_AUTO_TEST_CASE(shouldIgnoreInvalidSizes) {
+    Fl_Window window(100, 80);
+    SoFl::setWidgetSize(&window, SbVec2s(-1, -1));
+    BOOST_CHECK_EQUAL(window.w(), 100);
+    BOOST_CHECK_EQUAL(window.h(), 80);
+    SoFl::setWidgetSize(&window, SbVec2s(50, 40));
+    BOOST_CHECK(SoFl::getWidgetSize(&window) == SbVec2s(50, 40));
+}
+
+BOOST_AUTO_TEST_CASE(shouldExitMainLoop) {
+    // Fl::run() returns when no window is shown: exitMainLoop() must
+    // hide all the windows.
+    Fl_Window* window = new Fl_Window(100, 100, "exitMainLoop");
+    window->end();
+    window->show();
+    BOOST_CHECK(window->visible());
+    SoFl::exitMainLoop();
+    BOOST_CHECK(!window->visible());
+    BOOST_CHECK(Fl::first_window() == nullptr);
+    delete window;
+}
 
 BOOST_AUTO_TEST_SUITE_END();

@@ -33,6 +33,7 @@
 #define BOOST_TEST_NO_LIB 1
 #include <boost/test/unit_test.hpp>
 #include "Inventor/Fl/devices/SoFlKeyboardP.h"
+#include <FL/Enumerations.H>
 
 BOOST_AUTO_TEST_SUITE(TestSoFlKeyboardP);
 
@@ -48,6 +49,45 @@ BOOST_AUTO_TEST_CASE(keyMapTest) {
     SoFlKeyboardP::translatetable->applyToAll(myData);
     BOOST_CHECK(counter>0);
 
+}
+
+BOOST_AUTO_TEST_CASE(keyMapLookup) {
+    // The table is terminated and maps FLTK key codes (not state masks).
+    using Map = SoFlKeyboardP::key1map;
+    const Map* f1 = SoFlKeyboardP::lookup(FL_F + 1);
+    BOOST_REQUIRE(f1 != nullptr);
+    BOOST_CHECK(f1->to == SoKeyboardEvent::F1);
+    const Map* f12 = SoFlKeyboardP::lookup(FL_F + 12);
+    BOOST_REQUIRE(f12 != nullptr);
+    BOOST_CHECK(f12->to == SoKeyboardEvent::F12);
+
+    const Map* shift = SoFlKeyboardP::lookup(FL_Shift_L);
+    BOOST_REQUIRE(shift != nullptr);
+    BOOST_CHECK(shift->to == SoKeyboardEvent::LEFT_SHIFT);
+    const Map* rctrl = SoFlKeyboardP::lookup(FL_Control_R);
+    BOOST_REQUIRE(rctrl != nullptr);
+    BOOST_CHECK(rctrl->to == SoKeyboardEvent::RIGHT_CONTROL);
+
+    const Map* a = SoFlKeyboardP::lookup('a');
+    BOOST_REQUIRE(a != nullptr);
+    BOOST_CHECK(a->to == SoKeyboardEvent::A);
+    BOOST_CHECK_EQUAL(a->printable, 'a');
+    const Map* z = SoFlKeyboardP::lookup('z');
+    BOOST_REQUIRE(z != nullptr);
+    BOOST_CHECK(z->to == SoKeyboardEvent::Z);
+    const Map* nine = SoFlKeyboardP::lookup('9');
+    BOOST_REQUIRE(nine != nullptr);
+    BOOST_CHECK(nine->to == SoKeyboardEvent::NUMBER_9);
+    const Map* pad7 = SoFlKeyboardP::lookup(FL_KP + '7');
+    BOOST_REQUIRE(pad7 != nullptr);
+    BOOST_CHECK(pad7->to == SoKeyboardEvent::PAD_7);
+    const Map* esc = SoFlKeyboardP::lookup(FL_Escape);
+    BOOST_REQUIRE(esc != nullptr);
+    BOOST_CHECK(esc->to == SoKeyboardEvent::ESCAPE);
+
+    // State masks are not key codes.
+    BOOST_CHECK(SoFlKeyboardP::lookup(FL_SHIFT) == nullptr);
+    BOOST_CHECK(SoFlKeyboardP::lookup(0x12345) == nullptr);
 }
 
 BOOST_AUTO_TEST_SUITE_END();

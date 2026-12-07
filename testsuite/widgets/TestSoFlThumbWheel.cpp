@@ -40,6 +40,7 @@
 #undef protected
 #undef private
 #include <FL/Fl_Window.H>
+#include <FL/Fl_RGB_Image.H>
 
 namespace
 {
@@ -159,5 +160,67 @@ BOOST_AUTO_TEST_CASE(test_wheels_getPosition_horizontal)
 }
 
 
+
+BOOST_AUTO_TEST_CASE(test_wheels_pixels_are_opaque_gray)
+{
+    // FLTK reads RGBA bytes: the wheel bitmap must be gray (R == G == B)
+    // and opaque, otherwise the wheel is drawn with a wrong color.
+    auto window = new Fl_Window(THUMBWHEEL_WIDTH, THUMBWHEEL_HEIGHT, "test_wheels_colors");
+    auto wheel = new SoFlThumbWheel(SoFlThumbWheel::Horizontal, SbVec2s(0,0));
+    wheel->initWheel(THUMBWHEEL_PIXMAP_WIDTH, THUMBWHEEL_PIXMAP_HEIGHT);
+    BOOST_REQUIRE(wheel->numPixmaps > 0);
+    const Fl_RGB_Image* image = wheel->fl_images[0];
+    BOOST_REQUIRE(image != nullptr);
+    BOOST_CHECK_EQUAL(image->d(), 4);
+    const unsigned char* data = image->array;
+    const int npixels = image->w() * image->h();
+    int wrong = 0;
+    bool anylight = false;
+    for (int i = 0; i < npixels; i++) {
+        const unsigned char* px = data + i * 4;
+        if (px[0] != px[1] || px[1] != px[2] || px[3] != 255) wrong++;
+        if (px[0] > 128) anylight = true;
+    }
+    BOOST_CHECK_EQUAL(wrong, 0);
+    BOOST_CHECK(anylight);
+    delete wheel;
+    delete window;
+}
+
+BOOST_AUTO_TEST_CASE(test_wheels_orientation_change_rebuilds_pixmaps)
+{
+    auto window = new Fl_Window(THUMBWHEEL_WIDTH, THUMBWHEEL_HEIGHT, "test_wheels_orientation");
+    auto wheel = new SoFlThumbWheel(SbVec2s(0,0));
+    BOOST_CHECK(wheel->orientation() == SoFlThumbWheel::Horizontal);
+    BOOST_CHECK(wheel->sizeHint() == SbVec2s(THUMBWHEEL_WIDTH, THUMBWHEEL_HEIGHT));
+    wheel->initWheel(THUMBWHEEL_PIXMAP_WIDTH, THUMBWHEEL_PIXMAP_HEIGHT);
+    BOOST_REQUIRE(wheel->fl_images != nullptr);
+    BOOST_CHECK_EQUAL(wheel->fl_images[0]->w(), THUMBWHEEL_PIXMAP_WIDTH);
+    wheel->setOrientation(SoFlThumbWheel::Vertical);
+    BOOST_CHECK(wheel->fl_images == nullptr);
+    wheel->initWheel(THUMBWHEEL_PIXMAP_WIDTH, THUMBWHEEL_PIXMAP_HEIGHT);
+    BOOST_REQUIRE(wheel->fl_images != nullptr);
+    BOOST_CHECK_EQUAL(wheel->fl_images[0]->h(), THUMBWHEEL_PIXMAP_WIDTH);
+    delete wheel;
+    delete window;
+}
+
+BOOST_AUTO_TEST_CASE(test_wheels_value_and_boundary)
+{
+    auto window = new Fl_Window(THUMBWHEEL_WIDTH, THUMBWHEEL_HEIGHT, "test_wheels_value");
+    auto wheel = new SoFlThumbWheel(SoFlThumbWheel::Horizontal, SbVec2s(0,0));
+    wheel->setValue(1.5f);
+    BOOST_CHECK_EQUAL(wheel->value(), 1.5f);
+    for (auto h : {SoFlThumbWheel::CLAMP, SoFlThumbWheel::MODULATE, SoFlThumbWheel::ACCUMULATE}) {
+        wheel->setRangeBoundaryHandling(h);
+        BOOST_CHECK(wheel->getRangeBoundaryHandling() == h);
+    }
+    wheel->setEnabled(false);
+    BOOST_CHECK(!wheel->isEnabled());
+    wheel->setEnabled(true);
+    BOOST_CHECK(wheel->isEnabled());
+    delete wheel;
+    delete window;
+}
 
 BOOST_AUTO_TEST_SUITE_END()

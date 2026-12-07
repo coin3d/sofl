@@ -29,20 +29,19 @@
  * OR TORT (INCLUDING NEGLIGENCE OR OTHERWISE) ARISING IN ANY WAY OUT OF THE USE
  * OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 \**************************************************************************/
-
 #include <Inventor/SbTime.h>
 #include <Inventor/events/SoKeyboardEvent.h>
 #include <Inventor/errors/SoDebugError.h>
 
 #include "Inventor/Fl/devices/SoFlKeyboard.h"
+#include "Inventor/Fl/SoFlInternal.h"
 #include "SoFlKeyboardP.h"
 #include "sofldefs.h"
 
+#include <FL/Fl.H>
+
 #define PRIVATE(p) (p->pimpl)
 #define PUBLIC(p) (p->pub)
-
-// *************************************************************************
-
 
 SoFlKeyboard::SoFlKeyboard(int eventmask) {
     PRIVATE(this) = new SoFlKeyboardP;
@@ -54,70 +53,52 @@ SoFlKeyboard::~SoFlKeyboard(void) {
 }
 
 void
-SoFlKeyboard::enable(Fl_Window *widget, SoFlEventHandler *handler, void *closure) {
-    SOFL_STUB();
+SoFlKeyboard::enable(Fl_Window * /*widget*/, SoFlEventHandler * /*handler*/, void * /*closure*/) {
+    // Nothing to do: the events are dispatched by SoFlGLArea::handle().
 }
 
 void
-SoFlKeyboard::disable(Fl_Window *widget, SoFlEventHandler *handler, void *closure) {
-    SOFL_STUB();
+SoFlKeyboard::disable(Fl_Window * /*widget*/, SoFlEventHandler * /*handler*/, void * /*closure*/) {
+    // Nothing to do: the events are dispatched by SoFlGLArea::handle().
 }
 
 const SoEvent *
 SoFlKeyboard::translateEvent(int event) {
-    int key_event = event;
+    const bool keypress = (event == FL_KEYDOWN);
+    const bool keyrelease = (event == FL_KEYUP);
+    if (!keypress && !keyrelease)
+        return nullptr;
+    if (keypress && !(PRIVATE(this)->eventmask & KEY_PRESS))
+        return nullptr;
+    if (keyrelease && !(PRIVATE(this)->eventmask & KEY_RELEASE))
+        return nullptr;
 
-    if (key_event == FL_KEYBOARD) {
-#ifdef SOFL_DEBUG
-    SoDebugError::postWarning("SoFlKeyboard::translateEvent",
-                              "key event!");
-#endif
-    return (0);
-    }
-#if 0
-    SbBool keypress = key_event->GetEventType() == wxEVT_KEY_DOWN;
-    SbBool keyrelease = key_event->GetEventType() == wxEVT_KEY_UP;
+    const SoFlKeyboardP::key1map * map = SoFlKeyboardP::lookup(Fl::event_key());
+    if (!map)
+        return nullptr; // Key code / sequence unknown.
 
-    SbBool keyevent = keypress || keyrelease;
+    // Allocate system-neutral event object once and reuse.
+    if (!PRIVATE(this)->flkbdevent)
+        PRIVATE(this)->flkbdevent = new SoKeyboardEvent;
+    SoKeyboardEvent * kbdevent = PRIVATE(this)->flkbdevent;
 
-    if (keyevent && (PRIVATE(this)->eventmask & (KEY_PRESS | KEY_RELEASE))) {
-        if (!SoFlKeyboardP::translatetable)
-            SoFlKeyboardP::make_translation_table();
+    kbdevent->setKey(map->to);
+    char printable = map->printable;
+    const char * text = Fl::event_text();
+    if (keypress && text && text[0] && !text[1] &&
+        static_cast<unsigned char>(text[0]) < 0x80)
+        printable = text[0]; // honours shift / caps lock
+    kbdevent->setPrintableCharacter(printable);
+    kbdevent->setState(keypress ? SoButtonEvent::DOWN : SoButtonEvent::UP);
 
-        int key = key_event->GetKeyCode();
-        // Key code / sequence unknown.
-        if (key == 0) return nullptr;
+    kbdevent->setShiftDown(Fl::event_shift() ? TRUE : FALSE);
+    kbdevent->setCtrlDown(Fl::event_ctrl() ? TRUE : FALSE);
+    kbdevent->setAltDown(Fl::event_alt() ? TRUE : FALSE);
 
-        // Allocate system-neutral event object once and reuse.
-        if (!PRIVATE(this)->kbdevent) PRIVATE(this)->kbdevent = new SoKeyboardEvent;
-
-        PRIVATE(this)->kbdevent->setPrintableCharacter(key);
-
-        // Translate keycode fl -> So
-        void *table;
-        if (SoFlKeyboardP::translatetable->find(key, table)) {
-            struct SoFlKeyboardP::key1map *map = (struct SoFlKeyboardP::key1map *) table;
-            PRIVATE(this)->kbdevent->setKey(map->to);
-        } else {
-            return nullptr;
-        }
-
-        // Press or release?
-        if (keyrelease) PRIVATE(this)->kbdevent->setState(SoButtonEvent::UP);
-        else
-            PRIVATE(this)->kbdevent->setState(SoButtonEvent::DOWN);
-
-        PRIVATE(this)->kbdevent->setShiftDown(key_event->ShiftDown());
-        PRIVATE(this)->kbdevent->setCtrlDown(key_event->ControlDown());
-        PRIVATE(this)->kbdevent->setAltDown(key_event->AltDown());
-
-        this->setEventPosition(PRIVATE(this)->kbdevent,
-                               key_event->GetX(),
-                               key_event->GetY());
-
-        PRIVATE(this)->kbdevent->setTime(SbTime::getTimeOfDay());
-        return PRIVATE(this)->kbdevent;
-    }
-#endif
-    return (nullptr);
+    const float scale = SoFlInternal::eventPixelsPerUnit();
+    this->setEventPosition(kbdevent,
+                           static_cast<int>(Fl::event_x() * scale),
+                           static_cast<int>(Fl::event_y() * scale));
+    kbdevent->setTime(SbTime::getTimeOfDay());
+    return kbdevent;
 }

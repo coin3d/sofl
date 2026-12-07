@@ -41,6 +41,8 @@
 #include "sofldefs.h"
 #include <FL/Fl.H>
 #include <FL/Fl_Menu_Item.H>
+#include <cassert>
+#include <cstring>
 #include <string>
 #include <vector>
 #include <cstdint>
@@ -76,36 +78,12 @@ struct ItemRecord
 /*!
   The constructor.
 */
-FlNativePopupMenu::FlNativePopupMenu()
-{
-    this->menus = new SbPList;
-    this->items = new SbPList;
-}
+FlNativePopupMenu::FlNativePopupMenu() = default;
 
 /*!
   Destructor.
 */
-FlNativePopupMenu::~FlNativePopupMenu()
-{
-    const int numMenus = this->menus->getLength();
-
-    int i;
-    for (i = 0; i < numMenus; i++)
-    {
-        auto* rec = static_cast<MenuRecord*>((*this->menus)[i]);
-        delete rec;
-    }
-
-    const int numItems = this->items->getLength();
-    for (i = 0; i < numItems; i++)
-    {
-        auto* rec = static_cast<ItemRecord*>((*this->items)[i]);
-        delete rec;
-    }
-
-    delete this->menus;
-    delete this->items;
-}
+FlNativePopupMenu::~FlNativePopupMenu() = default;
 
 /*!
 */
@@ -130,7 +108,7 @@ FlNativePopupMenu::newMenu(const char* name,
     // id contains ok ID
     MenuRecord* rec = this->createMenuRecord(name);
     rec->menuid = id;
-    this->menus->append((void*)rec);
+    this->menus.emplace_back(rec);
     return id;
 }
 
@@ -139,10 +117,8 @@ FlNativePopupMenu::newMenu(const char* name,
 int
 FlNativePopupMenu::getMenu(const char* name)
 {
-    const int numMenus = this->menus->getLength();
-    for (int i = 0; i < numMenus; i++)
+    for (const auto& rec : this->menus)
     {
-        auto* rec = static_cast<MenuRecord*>((*this->menus)[i]);
         if (rec->name == name)
             return rec->menuid;
     }
@@ -190,7 +166,7 @@ FlNativePopupMenu::newMenuItem(const char* name,
     }
     ItemRecord* rec = createItemRecord(name);
     rec->itemid = id;
-    this->items->append(rec);
+    this->items.emplace_back(rec);
     return id;
 }
 
@@ -199,10 +175,8 @@ FlNativePopupMenu::newMenuItem(const char* name,
 int
 FlNativePopupMenu::getMenuItem(const char* name)
 {
-    const int numItems = this->items->getLength();
-    for (int i = 0; i < numItems; i++)
+    for (const auto& rec : this->items)
     {
-        auto* rec = static_cast<ItemRecord*>((*this->items)[i]);
         if (rec->name == name)
             return rec->itemid;
     }
@@ -373,10 +347,8 @@ FlNativePopupMenu::removeMenu(int menuid)
     }
 
     // Remove from all parents
-    const int numMenus = this->menus->getLength();
-    for (int i = 0; i < numMenus; i++)
+    for (const auto& m : this->menus)
     {
-        auto* m = static_cast<MenuRecord*>((*this->menus)[i]);
         for (auto it = m->children.begin(); it != m->children.end();)
         {
             if (it->type == ChildRecord::MENU && it->id == menuid)
@@ -404,10 +376,8 @@ FlNativePopupMenu::removeMenuItem(int itemid)
     assert(rec && "no such item");
 
     // Remove from all parents
-    const int numMenus = this->menus->getLength();
-    for (int i = 0; i < numMenus; i++)
+    for (const auto& m : this->menus)
     {
-        auto* m = static_cast<MenuRecord*>((*this->menus)[i]);
         for (auto it = m->children.begin(); it != m->children.end();)
         {
             if (it->type == ChildRecord::ITEM && it->id == itemid)
@@ -422,19 +392,8 @@ FlNativePopupMenu::removeMenuItem(int itemid)
     }
 }
 
-// La funzione callback
-void mio_callback(Fl_Widget* w, void* data) {
-    // 'w' è il widget padre (es. Fl_Menu_Bar)
-    // Per sapere quale voce è stata cliccata, usiamo mvalue()
-
-#if SOFL_DEBUG
-    SoDebugError::postInfo("mio_callback",
-                           "mio_callback");
-#endif
-
-}
-
-// Helper to build FLTK menu items
+// Helper to build FLTK menu items. The user data of an item is its
+// record, so that every item id (0 included) can be dispatched.
 void
 FlNativePopupMenu::build_fltk_menu(int menuid,
                                    std::vector<Fl_Menu_Item>& fl_items)
@@ -442,6 +401,9 @@ FlNativePopupMenu::build_fltk_menu(int menuid,
     MenuRecord* menu = this->getMenuRecord(menuid);
     if (!menu) return;
 
+    // Index of the last entry at this menu level (an item or a submenu
+    // header), where a following separator is drawn.
+    int last = -1;
     for (const auto& child : menu->children)
     {
         if (child.type == ChildRecord::ITEM)
@@ -449,13 +411,18 @@ FlNativePopupMenu::build_fltk_menu(int menuid,
             ItemRecord* item = this->getItemRecord(child.id);
             if (item)
             {
-                Fl_Menu_Item fl_item = {};
+                Fl_Menu_Item fl_item{};
+                std::memset(&fl_item, 0, sizeof(fl_item));
                 fl_item.text = item->title.c_str();
-                fl_item.user_data_ = reinterpret_cast<void*>(static_cast<uintptr_t>(item->itemid));
+                fl_item.user_data_ = item;
                 fl_item.flags = 0;
-                fl_item.callback(mio_callback);
-                // TODO: why is disabled?? if (!(item->flags & ITEM_ENABLED)) fl_item.flags |= FL_MENU_INACTIVE;
-                if (item->flags & ITEM_MARKED) fl_item.flags |= FL_MENU_TOGGLE | FL_MENU_VALUE;
+                if (!(item->flags & ITEM_ENABLED)) fl_item.flags |= FL_MENU_INACTIVE;
+                if (this->getRadioGroup(item->itemid) != -1)
+                    fl_item.flags |= FL_MENU_RADIO;
+                else if (item->flags & ITEM_MARKED)
+                    fl_item.flags |= FL_MENU_TOGGLE;
+                if (item->flags & ITEM_MARKED) fl_item.flags |= FL_MENU_VALUE;
+                last = static_cast<int>(fl_items.size());
                 fl_items.push_back(fl_item);
             }
         }
@@ -465,45 +432,48 @@ FlNativePopupMenu::build_fltk_menu(int menuid,
             if (sub)
             {
                 Fl_Menu_Item fl_item{};
-                memset(&fl_item, 0, sizeof(fl_item));
+                std::memset(&fl_item, 0, sizeof(fl_item));
                 fl_item.text = sub->title.c_str();
                 fl_item.flags = FL_SUBMENU;
+                last = static_cast<int>(fl_items.size());
                 fl_items.push_back(fl_item);
 
                 this->build_fltk_menu(child.id, fl_items);
 
                 // Close submenu
-                memset(&fl_item, 0, sizeof(fl_item));
-                fl_item.text = nullptr;
+                std::memset(&fl_item, 0, sizeof(fl_item));
                 fl_items.push_back(fl_item);
             }
         }
         else if (child.type == ChildRecord::SEPARATOR)
         {
-            if (!fl_items.empty())
-            {
-                fl_items.back().flags |= FL_MENU_DIVIDER;
-            }
+            if (last >= 0)
+                fl_items[last].flags |= FL_MENU_DIVIDER;
         }
     }
 }
 
 // Doc in superclass.
 void
-FlNativePopupMenu::popUp(Fl_Window* inside, int x, int y)
+FlNativePopupMenu::popUp(Fl_Window* /*inside*/, int x, int y)
 {
+    // x and y are relative to the window that is dispatching the
+    // current event (see Fl_Menu_Item::popup()).
     std::vector<Fl_Menu_Item> fl_items;
     this->build_fltk_menu(0, fl_items);
+    if (fl_items.empty())
+        return;
 
     // End of menu
     Fl_Menu_Item end_item{};
+    std::memset(&end_item, 0, sizeof(end_item));
     fl_items.push_back(end_item);
 
     const Fl_Menu_Item* picked = fl_items.data()->popup(x, y);
     if (picked && picked->user_data_)
     {
-        int itemid = static_cast<int>(reinterpret_cast<uintptr_t>(picked->user_data_));
-        this->invokeMenuSelection(itemid);
+        const auto* rec = static_cast<const ItemRecord*>(picked->user_data_);
+        this->invokeMenuSelection(rec->itemid);
     }
 }
 
@@ -512,10 +482,9 @@ FlNativePopupMenu::popUp(Fl_Window* inside, int x, int y)
 MenuRecord*
 FlNativePopupMenu::getMenuRecord(int menuid)
 {
-    const int numMenus = this->menus->getLength();
-    for (int i = 0; i < numMenus; i++)
-        if (static_cast<MenuRecord*>((*this->menus)[i])->menuid == menuid)
-            return static_cast<MenuRecord*>((*this->menus)[i]);
+    for (const auto& rec : this->menus)
+        if (rec->menuid == menuid)
+            return rec.get();
     return nullptr;
 }
 
@@ -524,15 +493,9 @@ FlNativePopupMenu::getMenuRecord(int menuid)
 ItemRecord*
 FlNativePopupMenu::getItemRecord(int itemid)
 {
-    const int numItems = this->items->getLength();
-    for (int i = 0; i < numItems; i++)
-    {
-        const int recid = static_cast<ItemRecord*>((*this->items)[i])->itemid;
-        if (recid == itemid)
-        {
-            return static_cast<ItemRecord*>((*this->items)[i]);
-        }
-    }
+    for (const auto& rec : this->items)
+        if (rec->itemid == itemid)
+            return rec.get();
     return nullptr;
 }
 
@@ -555,35 +518,8 @@ FlNativePopupMenu::createItemRecord(const char* name)
 {
     auto* rec = new ItemRecord;
     rec->itemid = -1;
-    rec->flags = 0;
+    rec->flags = ITEM_ENABLED;
     rec->name = name;
     rec->title = name;
     return rec;
-}
-
-ItemRecord*
-FlNativePopupMenu::getItemRecordFromId(int itemid)
-{
-    const int numItems = this->items->getLength();
-    for (int i = 0; i < numItems; i++)
-    {
-        const auto* rec = static_cast<const ItemRecord*>((*this->items)[i]);
-        if (rec->itemid == itemid)
-        {
-            return static_cast<ItemRecord*>((*this->items)[i]);
-        }
-    }
-
-    return nullptr;
-}
-
-void
-FlNativePopupMenu::itemActivation(int action)
-{
-    //*
-    int id = 0; //  action.GetId();
-    ItemRecord* rec = getItemRecordFromId(id);
-    assert(rec);
-    inherited::invokeMenuSelection(rec->itemid);
-    //*/
 }

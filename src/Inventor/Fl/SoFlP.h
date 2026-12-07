@@ -29,7 +29,6 @@
  * OR TORT (INCLUDING NEGLIGENCE OR OTHERWISE) ARISING IN ANY WAY OUT OF THE USE
  * OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 \**************************************************************************/
-
 #ifndef SOFL_SOFLP_H
 #define SOFL_SOFLP_H
 
@@ -40,33 +39,39 @@
 #include <Inventor/Fl/SoGuiP.h>
 #include <FL/Fl.H>
 
+class Fl_Window;
+
 class SoFlP : public SoGuiP {
-
 public:
-
-    bool init;
-    bool is_a_soflp_app ;
-    Fl_Window* main_window;
-
-    SoFlP();
-
-    static void stopTimers();
-
     static SoFlP* instance();
 
     bool isInitialized() const;
     void setInitialize(bool);
 
-    static void sensorQueueChanged();
+    // Common initialization for both SoFl::init() flavours.
+    void initCommon(Fl_Window* mainwindow);
 
-    static void onIdle(int event);
-    static void onClose(int event);
-
-    Fl_Window* buildMainWindow(const char* title);
+    Fl_Window* buildMainWindow(const char* title, const char* classname);
     void setMainWindow(Fl_Window*);
     Fl_Window* getMainWindow() const;
+    bool isMainWindowOwned() const;
+
+    // Integration of the Coin sensor queues with the FLTK event loop.
+    static void sensorQueueChanged();
+    static void stopTimers();
 
     static void finish();
+
+private:
+    SoFlP() = default;
+
+    static void timerQueueCB(void*);
+    static void delayTimeoutCB(void*);
+    static void idleCB(void*);
+
+    bool init{false};
+    bool main_window_owned{false};
+    Fl_Window* main_window{nullptr};
 };
 
 #endif //SOFL_SOFLP_H

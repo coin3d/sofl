@@ -29,7 +29,6 @@
  * OR TORT (INCLUDING NEGLIGENCE OR OTHERWISE) ARISING IN ANY WAY OUT OF THE USE
  * OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 \**************************************************************************/
-
 #ifndef SOFL_SOFLKEYBOARDP_H
 #define SOFL_SOFLKEYBOARDP_H
 
@@ -42,15 +41,24 @@
 
 class SoFlKeyboardP : public SoGuiKeyboardP {
 public:
+    SoFlKeyboardP() = default;
+    ~SoFlKeyboardP();
+
     struct key1map {
-        int from;                // Fl val
-        SoKeyboardEvent::Key to; // So val
+        int from;                // FLTK key (Fl::event_key())
+        SoKeyboardEvent::Key to; // Coin key
         char printable;
     };
 
-    static struct key1map wxToSoMapping[];
+    // Terminated by an element with from == 0.
+    static struct key1map flToSoMapping[];
     static SbDict * translatetable;
+    // Builds translatetable (does nothing if it already exists).
     static void make_translation_table(void);
+    // Returns the mapping for an FLTK key, or nullptr.
+    static const key1map * lookup(int flkey);
+
+    SoKeyboardEvent * flkbdevent{nullptr};
 };
 
 #endif //SOFL_SOFLKEYBOARDP_H

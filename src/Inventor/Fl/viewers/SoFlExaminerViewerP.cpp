@@ -62,8 +62,8 @@ SoFlExaminerViewerP::constructor(const SbBool build) {
     this->orthopixmap = new Fl_Pixmap(const_cast<char**>(ortho_xpm));
     delete this->perspectivepixmap;
     this->perspectivepixmap = new Fl_Pixmap(const_cast<char**>( perspective_xpm));
-    assert(this->orthopixmap->w() == this->perspectivepixmap->h());
-    assert(this->orthopixmap->w() == this->perspectivepixmap->h());
+    assert(this->orthopixmap->w() == this->perspectivepixmap->w());
+    assert(this->orthopixmap->h() == this->perspectivepixmap->h());
 
     PUBLIC(this)->setClassName("SoFlExaminerViewer");
     PUBLIC(this)->setPopupMenuString("Examiner Viewer");
@@ -73,8 +73,10 @@ SoFlExaminerViewerP::constructor(const SbBool build) {
     if (build) {
         Fl_Window *widget = PUBLIC(this)->buildWidget(PUBLIC(this)->getParentWidget());
         PUBLIC(this)->setBaseWidget(widget);
-        widget->size(500, 300);
-        PUBLIC(this)->setSize(SbVec2s(500, 300));
+        // Default size of a top-level examiner viewer; an embedded viewer
+        // fills its parent.
+        if (PUBLIC(this)->isTopLevelShell())
+            PUBLIC(this)->setSize(SbVec2s(500, 300));
     }
 }
 

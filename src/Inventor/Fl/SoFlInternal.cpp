@@ -29,12 +29,79 @@
  * OR TORT (INCLUDING NEGLIGENCE OR OTHERWISE) ARISING IN ANY WAY OUT OF THE USE
  * OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 \**************************************************************************/
-
 #include "Inventor/Fl/SoFlInternal.h"
 
 #include <sstream>
+#include <FL/Fl_Group.H>
 #include <FL/Fl_Window.H>
+#include <FL/Fl_Gl_Window.H>
 
+namespace {
+    Fl_Window* eventwindow = nullptr;
+
+    bool isInside(const Fl_Widget* w, const Fl_Group* ancestor)
+    {
+        for (; w; w = w->parent())
+            if (w == ancestor) return true;
+        return false;
+    }
+}
+
+void
+SoFlInternal::addToParent(Fl_Group* parent, Fl_Widget* widget)
+{
+    if (!widget) return;
+    Fl_Group* current = Fl_Group::current();
+    Fl_Group* target = parent;
+    if (current && current != widget && isInside(current, parent) &&
+        !isInside(current, widget->as_group()))
+        target = current;
+    if (target && widget->parent() != target)
+        target->add(widget);
+    Fl_Group::current(current);
+}
+
+void
+SoFlInternal::setEventWindow(Fl_Window* window)
+{
+    eventwindow = window;
+}
+
+Fl_Window*
+SoFlInternal::getEventWindow()
+{
+    return eventwindow;
+}
+
+float
+SoFlInternal::eventPixelsPerUnit()
+{
+    return pixelsPerUnit(eventwindow);
+}
+
+float
+SoFlInternal::pixelsPerUnit(Fl_Window* window)
+{
+    if (!window || !window->shown()) return 1.0f;
+    auto* glwindow = dynamic_cast<Fl_Gl_Window*>(window);
+    const float s = glwindow ? glwindow->pixels_per_unit()
+                             : Fl::screen_scale(window->screen_num());
+    return s > 0.0f ? s : 1.0f;
+}
+
+int
+SoFlInternal::pixelWidth(Fl_Window* window)
+{
+    if (!window) return 0;
+    return static_cast<int>(window->w() * pixelsPerUnit(window) + 0.5f);
+}
+
+int
+SoFlInternal::pixelHeight(Fl_Window* window)
+{
+    if (!window) return 0;
+    return static_cast<int>(window->h() * pixelsPerUnit(window) + 0.5f);
+}
 
 std::string
 dumpWindowData(const Fl_Window* window) {
@@ -46,9 +113,9 @@ dumpWidgetData(const Fl_Widget* widget) {
     if(widget == nullptr) return "null widget!!!";
     std::ostringstream oss;
     oss<<"title:"<<(widget->label() ? widget->label() : "none")<<","
-        <<"x:"<<widget->x()<<","
-    <<"y:"<<widget->y()<<","
-    <<"w:"<<widget->w()<<","
-    <<"h:"<<widget->h();
+       <<"x:"<<widget->x()<<","
+       <<"y:"<<widget->y()<<","
+       <<"w:"<<widget->w()<<","
+       <<"h:"<<widget->h();
     return oss.str();
 }

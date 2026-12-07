@@ -29,304 +29,150 @@
  * OR TORT (INCLUDING NEGLIGENCE OR OTHERWISE) ARISING IN ANY WAY OUT OF THE USE
  * OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 \**************************************************************************/
-
 #include "Inventor/Fl/SoFlGLWidgetP.h"
 #include "Inventor/Fl/SoFlGLWidget.h"
+#include "Inventor/Fl/SoFlInternal.h"
 #include "Inventor/Fl/widgets/SoFlGLArea.h"
 #include "Inventor/Fl/SoAny.h"
 
 #include <Inventor/SbTime.h>
+#include <Inventor/errors/SoDebugError.h>
 
 #include <FL/gl.h>
+#include <cassert>
 #include "sofldefs.h"
 
-#define PRIVATE(obj) ((obj)->pimpl)
 #define PUBLIC(obj) ((obj)->pub)
 
 SoFlGLWidgetP::SoFlGLWidgetP(SoFlGLWidget *o)
-    : SoGuiGLWidgetP(o) {
-    this->borderthickness = 0;
-    this->oldcontext = nullptr;
+    : SoGuiGLWidgetP(o)
+{
 }
 
-SoFlGLWidgetP::~SoFlGLWidgetP() {
-}
+SoFlGLWidgetP::~SoFlGLWidgetP() = default;
 
 void
-SoFlGLWidgetP::initGL() {
-#if SOFL_DEBUG
+SoFlGLWidgetP::initGL()
+{
+#if SOFL_DEBUG && 0
     SoDebugError::postInfo("SoFlGLWidgetP::initGL", "invoked");
 #endif
-
     PUBLIC(this)->initGraphic();
 }
 
+// Invoked when the GL window has been resized.
 void
-SoFlGLWidgetP::reshape() {
-    SOFL_STUB();
-#if SOFL_DEBUG
-    SoDebugError::postInfo("SoFlGLWidgetP::reshape",
-                           "<%d, %d>",
-                           currentglwidget->w(),
-                           currentglwidget->h());
+SoFlGLWidgetP::reshape()
+{
+    if (!this->currentglarea) return;
+    const SbVec2s pixels(static_cast<short>(SoFlInternal::pixelWidth(this->currentglarea)),
+                         static_cast<short>(SoFlInternal::pixelHeight(this->currentglarea)));
+    this->glSizeUnscaled = SbVec2s(static_cast<short>(this->currentglarea->w()),
+                                   static_cast<short>(this->currentglarea->h()));
+#if SOFL_DEBUG && 0
+    SoDebugError::postInfo("SoFlGLWidgetP::reshape", "<%d, %d>",
+                           pixels[0], pixels[1]);
 #endif
-
-    this->glSize = SbVec2s(currentglarea->w(), currentglarea->h());
-    this->wasresized = true;
-    pub->setSize(this->glSize);
+    if (pixels != this->glSize) {
+        this->glSize = pixels;
+        this->wasresized = true;
+    }
 }
 
 void
-SoFlGLWidgetP::concreteRedraw() {
-#if SOFL_DEBUG
-    SoDebugError::postInfo("SoFlGLWidgetP::concreteRedraw", "%f", SbTime::getTimeOfDay().getValue());
-#endif
-
+SoFlGLWidgetP::concreteRedraw()
+{
     if (PUBLIC(this)->waitForExpose) {
-#if SOFL_DEBUG
-        SoDebugError::postInfo("SoFlGLWidgetP::concreteRedraw", "waitForExpose");
-#endif
-        PUBLIC(this)->waitForExpose = false; // Gets flipped from TRUE on first expose.
-        PUBLIC(this)->setSize(PUBLIC(this)->getSize());
+        // Gets flipped from TRUE on first expose.
+        PUBLIC(this)->waitForExpose = false;
+        this->reshape();
+        this->wasresized = true;
     }
-    if (this->wasresized) {
-#if SOFL_DEBUG
-        SoDebugError::postInfo("SoFlGLWidgetP::concreteRedraw", "wasresized");
-#endif
-        PUBLIC(this)->sizeChanged(this->glSize);
-        this->wasresized = false;
+    else {
+        // The scale factor can change without a resize (e.g. when the
+        // window is moved to another screen).
+        this->reshape();
     }
 
-    if (!PUBLIC(this)->glScheduleRedraw()) {
-        PUBLIC(this)->redraw();
+    if (this->wasresized) {
+        this->wasresized = false;
+        PUBLIC(this)->sizeChanged(this->glSize);
     }
+
+    // Render now, inside Fl_Gl_Window::draw(): FLTK swaps the buffers when
+    // draw() returns, so a scheduled (deferred) redraw would leave an empty
+    // back buffer on screen.
+    this->indraw = true;
+    PUBLIC(this)->redraw();
+    this->indraw = false;
 }
 
-static const char eventnaming[][50] = {
-    "None", // 0
-    "Timer",
-    "MouseButtonPress",
-    "MouseButtonRelease",
-    "MouseButtonDblClick",
-    "MouseMove",
-    "KeyPress",
-    "KeyRelease",
-    "FocusIn",
-    "FocusOut",
-    "Enter",
-    "Leave",
-    "Paint",
-    "Move",
-    "Resize",
-    "Create",
-    "Destroy",
-    "Show",
-    "Hide",
-    "Close",
-    "Quit", // 20
-    "*unknown*", "*unknown*", "*unknown*", "*unknown*", "*unknown*",
-    "*unknown*", "*unknown*", "*unknown*", "*unknown*",
-    "Accel", // 30
-    "Wheel",
-    "AccelAvailable", // 32
-    "CaptionChange",
-    "*unknown*", "*unknown*", "*unknown*", "*unknown*", "*unknown*", "*unknown*",
-    "Clipboard", // 40
-    "*unknown*", "*unknown*", "*unknown*", "*unknown*", "*unknown*",
-    "*unknown*", "*unknown*", "*unknown*", "*unknown*",
-    "SockAct", // 50
-    "AccelOverride", "*unknown*", "*unknown*", "*unknown*", "*unknown*",
-    "*unknown*", "*unknown*", "*unknown*", "*unknown*",
-    "DragEnter", // 60
-    "DragMove",
-    "DragLeave",
-    "Drop",
-    "DragResponse", // 64
-    "*unknown*", "*unknown*", "*unknown*", "*unknown*", "*unknown*",
-    "ChildInserted", // 70
-    "ChildRemoved",
-    "LayoutHint", // 72
-    "*unknown*", "*unknown*", "*unknown*", "*unknown*", "*unknown*",
-    "*unknown*", "*unknown*",
-    "ActivateControl", // 80
-    "DeactivateControl"
-};
-
-// The GL widget rebuilding has been written to remember the previous
-// GL widget, which might be swapped back in if it fits the wanted
-// format.
-//
-// There are two reasons for keeping track of both the current and the
-// previous widget:
-//
-//  1) efficiency; often one swaps back and forth between only two
-//  different visuals -- like single and double buffering, or stereo
-//  mode on and off
-//
-//  2) robustness; killing off the previous widget in the build-method
-//  below has nasty sideeffects (like "random" coredumps), since the
-//  event loop might be using it
 SoFlGLArea *
-SoFlGLWidgetP::buildGLWidget() {
-    try {
-#if SOFL_DEBUG
-        SoDebugError::postInfo("SoFlGLWidgetP::buildGLWidget",
-                               "%s, %s, %s, %s, %s",
-                               PUBLIC(this)->isDoubleBuffer() ? "double" : "single",
-                               this->hasZBuffer() ? "z-buffer" : "no z-buffer",
-                               PUBLIC(this)->isRGBMode() ? "RGBA" : "colorindex",
-                               PUBLIC(this)->isQuadBufferStereo() ? "stereo" : "mono",
-                               this->hasOverlay() ? "overlay" : "no overlay");
+SoFlGLWidgetP::buildGLWidget()
+{
+#if SOFL_DEBUG && 0
+    SoDebugError::postInfo("SoFlGLWidgetP::buildGLWidget",
+                           "%s, %s, %s",
+                           PUBLIC(this)->isDoubleBuffer() ? "double" : "single",
+                           this->hasZBuffer() ? "z-buffer" : "no z-buffer",
+                           PUBLIC(this)->isQuadBufferStereo() ? "stereo" : "mono");
 #endif
 
-        Fl_Window *wascurrent = this->currentglwidget;
-        Fl_Window *wasprevious = this->previousglwidget;
-        SoFlGLArea *wascurrentarea = this->currentglarea;
-        SoFlGLArea *waspreviousarea = this->previousglarea;
-
-        void *display = nullptr;
-        void *screen = nullptr;
-
-        if (wascurrent) {
-            // Do _not_ turn off mousetracking or remove the eventfilter, as
-            // we'd loose events after the switch has happened if the user is
-            // already interacting with the canvas (e.g. when starting a drag
-            // in BUFFER_INTERACTIVE mode).
-            //TODO: QObject::disconnect(wascurrentarea, SIGNAL(expose_sig()), this, SLOT(gl_exposed()));
-            //TODO: QObject::disconnect(wascurrentarea, SIGNAL(init_sig()), this, SLOT(gl_init()));
-            //TODO: QObject::disconnect(wascurrentarea, SIGNAL(screenChanged(QScreen*)), this, SLOT(gl_changed()));
-            //    QObject::disconnect(wascurrentarea, SIGNAL(reshape_sig()), this, SLOT(gl_reshape()));
-            this->previousglwidget = wascurrent;
-            this->previousglarea = wascurrentarea;
-        }
-
-        if (wasprevious
-            // TODO: && QGLFormat_eq(*this->glformat, waspreviousarea->format())
-        ) {
-            // Reenable the previous widget.
-            if (this->currentglwidget) SoAny::si()->unregisterGLContext((void *) PUBLIC(this));
-            this->currentglwidget = wasprevious;
-            this->currentglarea = waspreviousarea;
-            SoAny::si()->registerGLContext(PUBLIC(this), display, screen);
-#if SOFL_DEBUG
-            SoDebugError::postInfo("SoFlGLWidgetP::buildGLWidget",
-                                   "reused previously used GL widget");
-#endif
-        } else {
-            if (this->currentglwidget)
-                SoAny::si()->unregisterGLContext(PUBLIC(this));
-
-            this->currentglarea = new SoFlGLArea(glparent, this, gl_attributes);
-            this->currentglwidget = this->currentglarea;
-            SoAny::si()->registerGLContext(PUBLIC(this), display, screen);
-            // Send this one to the final hunting grounds.
-            delete wasprevious;
-        }
-
-        if (SOFL_DEBUG) {
-            // Warn about requested features that we didn't get.
-            // TODO: QSurfaceFormat * w = this->glformat; // w(anted)
-            // TODO: QSurfaceFormat g = this->currentglarea->format(); // g(ot)
-
-#define GLWIDGET_FEATURECMP(_glformatfunc_, _cmpvalue_, _truestr_, _falsestr_) \
-  do { \
-    if (w->_glformatfunc_() != g._glformatfunc_()) { \
-      SoDebugError::postWarning("SoFlGLWidgetP::buildGLWidget", \
-                                "wanted %s, but that is not supported " \
-                                "by the OpenGL driver", \
-                                w->_glformatfunc_() == _cmpvalue_ ? _truestr_ : _falsestr_); \
-    } \
-  } while (0)
-
-            // TODO: GLWIDGET_FEATURECMP(swapBehavior, QSurfaceFormat::DoubleBuffer, "doublebuffer visual", "singlebuffer visual");
-            // TODO: GLWIDGET_FEATURECMP(depthBufferSize, 0, "visual without depthbuffer", "visual with depthbuffer");
-            // TODO: //GLWIDGET_FEATURECMP(rgba, true, "RGBA buffer", "colorindex buffer");
-            // TODO: GLWIDGET_FEATURECMP(stereo, true, "stereo buffers", "mono buffer");
-
-#if HAVE_QT_SAMPLE_BUFFERS
-            // TODO:     GLWIDGET_FEATURECMP(samples, 0, "no sample buffers", "sample buffers");
-#endif
-
-            // TODO:
-#if 0
-            if (QGLFormat_hasOverlay(w) != QGLFormat_hasOverlay(&g)) {
-                SoDebugError::postWarning("SoFlGLWidgetP::buildGLWidget",
-                                          "wanted %s, but that is not supported "
-                                          "by the OpenGL driver",
-                                          QGLFormat_hasOverlay(w)
-                                              ? "overlay plane(s)"
-                                              : "visual without overlay plane(s)");
-            }
-#endif
-        }
-#undef GLWIDGET_FEATURECMP
-
-        //TODO: this->glformat = this->currentglarea->format();
-
-        int frame = PUBLIC(this)->isBorder() ? this->borderthickness : 0;
-        // TODO: this->currentglwidget->setGeometry(frame, frame,this->glSize[0] - 2*frame,this->glSize[1] - 2*frame);
-        /*
-                this->currentglarea->Bind(wxEVT_SIZE, &SoFlGLWidgetP::gl_reshape, this);
-                this->currentglarea->Bind(SO_WX_GL_INIT, &SoFlGLWidgetP::gl_init, this);
-                this->currentglarea->Bind(SO_WX_GL_DRAW, &SoFlGLWidgetP::gl_exposed, this);
-                this->currentglarea->Bind(wxEVT_LEFT_DOWN, &SoFlGLWidgetP::onMouse, this);
-                this->currentglarea->Bind(wxEVT_RIGHT_DOWN, &SoFlGLWidgetP::onMouse, this);
-                this->currentglarea->Bind(wxEVT_LEFT_UP, &SoFlGLWidgetP::onMouse, this);
-                this->currentglarea->Bind(wxEVT_RIGHT_UP, &SoFlGLWidgetP::onMouse, this);
-                this->currentglarea->Bind(wxEVT_MOTION, &SoFlGLWidgetP::onMouse, this);
-                this->currentglarea->Bind(wxEVT_MOUSEWHEEL, &SoFlGLWidgetP::onMouse, this);
-                this->currentglarea->Bind(wxEVT_KEY_DOWN, &SoFlGLWidgetP::onKey, this);
-                this->currentglarea->Bind(wxEVT_KEY_UP, &SoFlGLWidgetP::onKey, this);
-        */
-        // Reset to avoid unnecessary scenegraph redraws.
-        PUBLIC(this)->waitForExpose = true;
-
-        // We've changed to a new widget, so notify subclasses through this
-        // virtual method.
-        PUBLIC(this)->widgetChanged(this->currentglwidget);
-    } catch (std::exception &e) {
-        SoDebugError::postWarning("SoFlGLWidgetP::buildGLWidget",
-                                  "exception: %s",
-                                  e.what());
-    } catch (...) {
-        SoDebugError::postWarning("SoFlGLWidgetP::buildGLWidget",
-                                  "unknown exception");
+    if (this->currentglarea) {
+        // FLTK can change the visual of an existing GL window, so there is
+        // no need to rebuild it: just apply the current mode.
+        this->applyGLMode();
+        return this->currentglarea;
     }
+
+    this->currentglarea = new SoFlGLArea(this->glparent, this, this->gl_attributes);
+    this->currentglwidget = this->currentglarea;
+    SoAny::si()->registerGLContext(PUBLIC(this), nullptr, nullptr);
+
+    if (!Fl_Gl_Window::can_do(this->gl_attributes)) {
+        SoDebugError::postWarning("SoFlGLWidgetP::buildGLWidget",
+                                  "the requested OpenGL visual (mode 0x%x) "
+                                  "is not supported by the OpenGL driver",
+                                  static_cast<unsigned int>(this->gl_attributes));
+    }
+
+    // Reset to avoid unnecessary scenegraph redraws.
+    PUBLIC(this)->waitForExpose = true;
+
+    // We've changed to a new widget, so notify subclasses through this
+    // virtual method.
+    PUBLIC(this)->widgetChanged(this->currentglwidget);
     return (this->currentglarea);
 }
 
 // Returns the normal GL context.
-const GLContext
-SoFlGLWidgetP::getNormalContext() {
-    SOFL_STUB();
-    SoFlGLArea *w = this->currentglarea;
-    if (w) return w->context();
-    return nullptr;
+GLContext
+SoFlGLWidgetP::getNormalContext()
+{
+    return this->currentglarea ? this->currentglarea->context() : nullptr;
 }
 
-// Returns the overlay GL context.
-const GLContext
-SoFlGLWidgetP::getOverlayContext() {
-    SOFL_STUB();
-    SoFlGLArea *w = this->currentglarea;
-    // TODO: if (w) { return QGLWidget_overlayContext(w); }
+// Returns the overlay GL context: overlays are not supported.
+GLContext
+SoFlGLWidgetP::getOverlayContext()
+{
     return nullptr;
 }
 
 SbBool
-SoFlGLWidgetP::isDirectRendering() {
-    SOFL_STUB();
-    SbBool res = FALSE;
-    //TODO: if(this->currentglarea && this->currentglarea->GetGLCTXAttrs().x11Direct)
-    res = TRUE;
-    return (res);
+SoFlGLWidgetP::isDirectRendering()
+{
+    // FLTK does not expose this information; assume direct rendering.
+    return (TRUE);
 }
 
 /**
  * Convert from Open Inventor SO_<mode> to fltk Fl_Mode (Enumeration.H)
- * @param glmodes Open Inventor GLModes
+ * @param glModes Open Inventor GLModes
  */
-void SoFlGLWidgetP::initGLModes(GLModes glModes) {
+void
+SoFlGLWidgetP::initGLModes(GLModes glModes)
+{
     int modes = FL_RGB8;
     if (glModes & SO_GL_DOUBLE) {
         modes |= FL_DOUBLE;
@@ -341,72 +187,68 @@ void SoFlGLWidgetP::initGLModes(GLModes glModes) {
 }
 
 void
-SoFlGLWidgetP::eventHandler(Fl_Window * /*widget*/, void *closure, int event, bool *) {
-    SOFL_STUB();
-#if SOFL_DEBUG
-    SoDebugError::postInfo("SoFlGLWidgetP::eventHandler",
-                           "");
-#endif
+SoFlGLWidgetP::setGLModeBit(int bit, bool enable)
+{
+    int modes = this->gl_attributes;
+    if (enable)
+        modes |= bit;
+    else
+        modes &= ~bit;
+    if (modes == static_cast<int>(this->gl_attributes))
+        return;
+    this->gl_attributes = static_cast<Fl_Mode>(modes);
+    this->applyGLMode();
+}
+
+void
+SoFlGLWidgetP::applyGLMode()
+{
+    if (!this->currentglarea)
+        return;
+
+    if (!Fl_Gl_Window::can_do(this->gl_attributes)) {
+        SoDebugError::postWarning("SoFlGLWidgetP::applyGLMode",
+                                  "the requested OpenGL visual (mode 0x%x) "
+                                  "is not supported by the OpenGL driver",
+                                  static_cast<unsigned int>(this->gl_attributes));
+        return;
+    }
+    if (this->currentglarea->mode() != static_cast<int>(this->gl_attributes)) {
+        this->currentglarea->mode(this->gl_attributes);
+        PUBLIC(this)->widgetChanged(this->currentglwidget);
+    }
+}
+
+void
+SoFlGLWidgetP::eventHandler(Fl_Window * /*widget*/, void *closure, int event, bool *)
+{
     assert(closure != nullptr);
     SoFlGLWidget *component = static_cast<SoFlGLWidgetP *>(closure)->pub;
     component->processEvent(event);
 }
 
 void
-SoFlGLWidgetP::onMouse(int event) {
-#if SOFL_DEBUG && 0
-    SoDebugError::postInfo("SoFlGLWidgetP::onMouse",
-                           "mouse event");
-#endif
+SoFlGLWidgetP::onMouse(int event)
+{
     PUBLIC(this)->processEvent(event);
 }
 
 void
-SoFlGLWidgetP::onKey(int event) {
-    SOFL_STUB();
-#if SOFL_DEBUG
-    SoDebugError::postInfo("SoFlGLWidgetP::onKey",
-                           "key event");
-#endif
+SoFlGLWidgetP::onKey(int event)
+{
     PUBLIC(this)->processEvent(event);
 }
 
 bool
-SoFlGLWidgetP::isAPanel(Fl_Window *window) {
-    SOFL_STUB();
-    return (false); //window->IsKindOf(wxCLASSINFO(wxPanel)));
-}
-
-void
-SoFlGLWidgetP::addSizer() {
-    SOFL_STUB();
-    /*
-        if(glparent->GetSizer()) {
-            SoDebugError::postWarning("SoFlGLWidgetP::addSizer",
-                                      "panel holds a sizer, the old one will be removed");
-        }
-
-        wxFlexGridSizer* sizer = new wxFlexGridSizer(0);
-        sizer->AddGrowableCol(0);
-        sizer->AddGrowableRow(0);
-        glparent->SetSizer(sizer);
-        sizer->Add(this->currentglarea, 0, wxEXPAND | wxALL, 0);
-        sizer->Layout();
-        */
+SoFlGLWidgetP::hasZBuffer() const
+{
+    return (this->gl_attributes & FL_DEPTH) != 0;
 }
 
 bool
-SoFlGLWidgetP::hasZBuffer() const {
-    SOFL_STUB();
-    const bool z_buffer = true; // SoFlGLArea::isGLFeatureAvailable(gl_attributes, WX_GL_DEPTH_SIZE);
-    return (z_buffer);
-}
-
-bool
-SoFlGLWidgetP::hasOverlay() const {
-    SOFL_STUB();
+SoFlGLWidgetP::hasOverlay() const
+{
     return (false);
 }
 
-#undef PRIVATE
 #undef PUBLIC

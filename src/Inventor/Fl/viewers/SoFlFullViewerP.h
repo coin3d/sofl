@@ -38,9 +38,10 @@
 
 #include "Inventor/Fl/viewers/SoGuiFullViewerP.h"
 #include "Inventor/Fl/viewers/SoFlFullViewer.h"
+#include <FL/Fl_Button.H>
 #include <FL/Fl_Toggle_Button.H>
 #include "WheelFunctions.h"
-#include <string>
+#include <Inventor/lists/SbPList.h>
 #include <vector>
 
 class SoFlFullViewerP : public SoGuiFullViewerP {
@@ -49,52 +50,49 @@ public:
     explicit SoFlFullViewerP(SoFlFullViewer *pViewer);
     ~SoFlFullViewerP();
 
-    std::string popupmenutitle;
+    // Container of the viewer (base widget): it holds the GL canvas,
+    // the decorations and the buttons and lays them out on resize.
     Fl_Window * viewerwidget{nullptr};
     Fl_Window * canvas{nullptr};
-    Fl_Toggle_Button * interactbutton{nullptr};
-    Fl_Toggle_Button * viewbutton{nullptr};
+    Fl_Button * interactbutton{nullptr};
+    Fl_Button * viewbutton{nullptr};
+    Fl_Button * seekbutton{nullptr};
     SbBool decorations{FALSE};
     SbString menutitle;
     SbBool menuenabled{FALSE};
-    Fl_Widget* mainlayout{nullptr};
-    Fl_Widget * appbuttonlayout{nullptr};
-    Fl_Widget* appbuttonform{nullptr};
-    SbPList * appbuttonlist{nullptr};
-    SbPList * viewerbuttons{nullptr};
+    std::vector<Fl_Window *> appbuttons;
+    // SbPList because SoFlFullViewer::createViewerButtons() (public API) fills it.
+    SbPList viewerbuttons;
 
-    std::vector<WheelFunctions*> objectMap;
+    WheelFunctions leftWheelFunctions;
+    WheelFunctions bottomWheelFunctions;
+    WheelFunctions rightWheelFunctions;
 
     static void setThumbWheelValue(Fl_Window*, float value);
     void showDecorationWidgets(SbBool onOff);
-    // Thumbwheels.
-    void wheelPressed(int);
-    void wheelReleased(int);
-    void wheelMoved(int);
-
 
     // Button row.
-    void interactbuttonClicked(int );
-    void viewbuttonClicked(int );
-    void homebuttonClicked(int );
-    void sethomebuttonClicked(int );
-    void viewallbuttonClicked(int );
-    void seekbuttonClicked(int );
+    void interactbuttonClicked();
+    void viewbuttonClicked();
+    void homebuttonClicked();
+    void sethomebuttonClicked();
+    void viewallbuttonClicked();
     void seekbuttonClicked();
 
-    // Menu items.
-    void selectedViewing();
-    void selectedDecoration();
-    void selectedHeadlight();
+    // Keeps the interact/view/seek buttons in sync with the viewer.
+    void updateViewerButtons();
 
     void initThumbWheelEvent();
 
-    // Generic slots.
-    void increaseInteractiveCount();
-    void decreaseInteractiveCount();
+    // Lays out canvas, decorations and buttons inside viewerwidget.
+    void layout();
+    // Draws the thumbwheel labels in the decoration area.
+    void drawWheelLabels();
 
-    void layoutViewerButtons(SoFlFullViewer *viewer, const SbVec2s &size);
+    // Sizes of the decoration areas (FLTK units).
+    int leftTrimWidth() const;
+    int rightTrimWidth() const;
+    int bottomTrimHeight() const;
 };
-
 
 #endif //SOFL_SOFLFULLVIEWERP_H

@@ -4,75 +4,53 @@ configure_file(config.h.cmake.in config.h)
 # This is pulled from the subrepo SoGui.
 add_subdirectory(Inventor/${Gui}/common)
 
-file(GLOB_RECURSE COMMON_HDRS ${CMAKE_CURRENT_BINARY_DIR}/*.h)
-file(GLOB_RECURSE COMMON_SRCS ${CMAKE_CURRENT_BINARY_DIR}/*.cpp)
+# The common sources are generated under Inventor/ in the binary dir.
+file(GLOB_RECURSE COMMON_HDRS CONFIGURE_DEPENDS ${CMAKE_CURRENT_BINARY_DIR}/Inventor/*.h)
+file(GLOB_RECURSE COMMON_SRCS CONFIGURE_DEPENDS ${CMAKE_CURRENT_BINARY_DIR}/Inventor/*.cpp)
 
 set(HDRS
-  Inventor/${Gui}/So${Gui}Clipboard.h               # added
   Inventor/${Gui}/So${Gui}ComponentP.h
-#  Inventor/${Gui}/So${Gui}DirectionalLightEditor.h  # added
   Inventor/${Gui}/So${Gui}GLWidgetP.h
-  #Inventor/${Gui}/So${Gui}ImageReader.h            # missing
   Inventor/${Gui}/So${Gui}Internal.h
-  Inventor/${Gui}/So${Gui}LightSliderSet.h          # added
-  Inventor/${Gui}/So${Gui}MaterialSliderSet.h       # added
-  #Inventor/${Gui}/So${Gui}SignalThread.h           # missing
-  Inventor/${Gui}/So${Gui}SliderSetBase.h           # added
-  Inventor/${Gui}/So${Gui}SliderSet.h               # added
-  Inventor/${Gui}/So${Gui}TransformSliderSet.h      # added
-  Inventor/${Gui}/devices/6DOFEvents.h
+  Inventor/${Gui}/So${Gui}P.h
   Inventor/${Gui}/devices/So${Gui}DeviceP.h
-  Inventor/${Gui}/devices/So${Gui}SpacenavDevice.h
+  Inventor/${Gui}/devices/So${Gui}KeyboardP.h
+  Inventor/${Gui}/viewers/ButtonIndexValues.h
+  Inventor/${Gui}/viewers/WheelFunctions.h
   Inventor/${Gui}/viewers/So${Gui}ExaminerViewerP.h
   Inventor/${Gui}/viewers/So${Gui}FullViewerP.h
   Inventor/${Gui}/viewers/So${Gui}PlaneViewerP.h
   Inventor/${Gui}/widgets/So${Gui}GLArea.h
   Inventor/${Gui}/widgets/${Gui}NativePopupMenu.h
-  #Inventor/${Gui}/widgets/So${Gui}Slider.h          # added
   Inventor/${Gui}/widgets/So${Gui}ThumbWheel.h
 )
 
 set(SRCS
   Inventor/${Gui}/So${Gui}.cpp
-  Inventor/${Gui}/So${Gui}P.cpp #added
-  Inventor/${Gui}/So${Gui}Clipboard.cpp #added
+  Inventor/${Gui}/So${Gui}P.cpp
   Inventor/${Gui}/So${Gui}Component.cpp
-  Inventor/${Gui}/So${Gui}ComponentP.cpp #added
+  Inventor/${Gui}/So${Gui}ComponentP.cpp
   Inventor/${Gui}/So${Gui}GLWidget.cpp
-  Inventor/${Gui}/So${Gui}GLWidgetP.cpp #added
-  Inventor/${Gui}/So${Gui}Internal.cpp #added
-  Inventor/${Gui}/So${Gui}LightSliderSet.cpp #added
-  Inventor/${Gui}/So${Gui}MaterialList.cpp           # FIXME why not?!
-  Inventor/${Gui}/So${Gui}MaterialSliderSet.cpp #added
-  Inventor/${Gui}/So${Gui}SliderSetBase.cpp #added
-  Inventor/${Gui}/So${Gui}SliderSet.cpp #added
-  Inventor/${Gui}/So${Gui}TransformSliderSet.cpp #added
-  #Inventor/${Gui}/devices/6DOFEvents.cpp             # missing
-  Inventor/${Gui}/So${Gui}DirectionalLightEditor.cpp
+  Inventor/${Gui}/So${Gui}GLWidgetP.cpp
+  Inventor/${Gui}/So${Gui}Internal.cpp
+  # Not implemented yet: SoFlDirectionalLightEditor, SoFlMaterialList,
+  # SoFlGraphEditor, the slider sets, the 6DOF/spacenav/joystick devices.
   Inventor/${Gui}/devices/So${Gui}Device.cpp
   Inventor/${Gui}/devices/So${Gui}InputFocus.cpp
   Inventor/${Gui}/devices/So${Gui}Keyboard.cpp
-  Inventor/${Gui}/devices/So${Gui}KeyboardP.cpp # added
+  Inventor/${Gui}/devices/So${Gui}KeyboardP.cpp
   Inventor/${Gui}/devices/So${Gui}Mouse.cpp
-  Inventor/${Gui}/devices/So${Gui}SpacenavDevice.cpp
   Inventor/${Gui}/viewers/ExaminerViewer.cpp
-  Inventor/${Gui}/viewers/So${Gui}ExaminerViewerP.cpp # added
+  Inventor/${Gui}/viewers/So${Gui}ExaminerViewerP.cpp
   Inventor/${Gui}/viewers/FullViewer.cpp
-  Inventor/${Gui}/viewers/So${Gui}FullViewerP.cpp  # added
+  Inventor/${Gui}/viewers/So${Gui}FullViewerP.cpp
   Inventor/${Gui}/viewers/PlaneViewer.cpp
-  #Inventor/${Gui}/viewers/WalkViewer.cpp             # FIXME why not?!
   Inventor/${Gui}/widgets/So${Gui}GLArea.cpp
-  #Inventor/${Gui}/widgets/So${Gui}Slider.cpp #added
   Inventor/${Gui}/widgets/So${Gui}ThumbWheel.cpp
   Inventor/${Gui}/widgets/${Gui}NativePopupMenu.cpp
 )
 
 file(GLOB_RECURSE COMMON_RESOURCES ${CMAKE_BINARY_DIR}/data/materials/*.h)
-
-if(HAVE_JOYSTICK_LINUX)
-  list(APPEND HDRS Inventor/${Gui}/devices/So${Gui}LinuxJoystick.h)
-  list(APPEND SRCS Inventor/${Gui}/devices/So${Gui}LinuxJoystick.cpp)
-endif()
 
 # Create the library target
 if(SO${GUI}_BUILD_SHARED_LIBS)
@@ -88,6 +66,13 @@ else()
 endif()
 
 target_compile_definitions(${PROJECT_NAME} PRIVATE HAVE_CONFIG_H SO${GUI}_INTERNAL SO${GUI}_DEBUG=$<CONFIG:Debug>)
+
+# Warnings for the SoFl sources only (the generated common sources are
+# compiled with the same flags).
+target_compile_options(${PROJECT_NAME} PRIVATE
+  $<$<CXX_COMPILER_ID:GNU,Clang,AppleClang>:-Wall -Wextra>
+  $<$<CXX_COMPILER_ID:MSVC>:/W4>
+)
 
 if(WIN32)
   if(MSVC)
@@ -145,7 +130,7 @@ if(NOT SO${GUI}_BUILD_MAC_FRAMEWORK)
 endif()
 
 #target_link_libraries(${PROJECT_NAME} Coin::Coin ${SOFL_OPENGL_LIBRARIES} ${fltk_LIBRARIES})
-target_link_libraries(${PROJECT_NAME} Coin::Coin ${SO${GUI}_FLTK_GL_LIBRARIES} ${SO${GUI}_FLTK_LIBRARIES} OpenGL::GL)
+target_link_libraries(${PROJECT_NAME} PUBLIC Coin::Coin ${SO${GUI}_FLTK_GL_LIBRARIES} ${SO${GUI}_FLTK_LIBRARIES} OpenGL::GL)
 
 # Add a target to generate API documentation with Doxygen
 if(SO${GUI}_BUILD_DOCUMENTATION)
@@ -297,15 +282,6 @@ set(INST_HDRS
   "${CMAKE_CURRENT_BINARY_DIR}/Inventor/${Gui}/So${Gui}MaterialEditor.h"
   "${CMAKE_CURRENT_BINARY_DIR}/Inventor/${Gui}/So${Gui}Object.h"
   "${CMAKE_CURRENT_BINARY_DIR}/Inventor/${Gui}/So${Gui}RenderArea.h"
-  Inventor/${Gui}/So${Gui}Clipboard.h
-#  Inventor/${Gui}/So${Gui}DirectionalLightEditor.h
-  Inventor/${Gui}/So${Gui}LightSliderSet.h
-  Inventor/${Gui}/So${Gui}MaterialSliderSet.h
-  # Inventor/${Gui}/So${Gui}PrintDialog.h
-  Inventor/${Gui}/So${Gui}Resource.h
-  Inventor/${Gui}/So${Gui}SliderSet.h
-  Inventor/${Gui}/So${Gui}SliderSetBase.h
-  Inventor/${Gui}/So${Gui}TransformSliderSet.h
 )
 
 set(INST_DEVICES_HDRS
@@ -316,14 +292,9 @@ set(INST_DEVICES_HDRS
 )
 
 
-if(HAVE_JOYSTICK_LINUX)
-  list(APPEND INST_DEVICES_HDRS "${CMAKE_CURRENT_BINARY_DIR}/Inventor/${Gui}/devices/So${Gui}LinuxJoystick.h")
-endif()
-
 set(INST_EDITORS_HDRS
   "${CMAKE_CURRENT_BINARY_DIR}/Inventor/${Gui}/editors/So${Gui}ColorEditor.h"
   "${CMAKE_CURRENT_BINARY_DIR}/Inventor/${Gui}/editors/So${Gui}MaterialEditor.h"
-  "${CMAKE_CURRENT_BINARY_DIR}/Inventor/${Gui}/devices/So${Gui}SpacenavDevice.h"
 )
 
 set(INST_NODES_HDRS
@@ -344,6 +315,8 @@ set(INST_VIEWERS_HDRS
 set(INST_WIDGETS_HDRS
   "${CMAKE_CURRENT_BINARY_DIR}/Inventor/${Gui}/widgets/So${Gui}PopupMenu.h"
   "${CMAKE_CURRENT_SOURCE_DIR}/Inventor/${Gui}/widgets/So${Gui}ThumbWheel.h"
+  # included by So${Gui}ThumbWheel.h
+  "${CMAKE_CURRENT_BINARY_DIR}/Inventor/${Gui}/widgets/SoAnyThumbWheel.h"
 )
 
 # Setting up a framework means adding all the files and links under a framework

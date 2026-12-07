@@ -35,9 +35,34 @@
 #include <FL/Fl.H>
 #include <string>
 
-class SoFlInternal {
+class Fl_Group;
+class Fl_Widget;
+class Fl_Window;
 
-};
+namespace SoFlInternal {
+
+// Adds a widget built by SoFl to its parent. Following the FLTK
+// convention, if the current group is the parent or one of its
+// descendants (e.g. an Fl_Tile or Fl_Flex the application is filling),
+// the widget is added to the current group instead.
+// The current group is left unchanged.
+void addToParent(Fl_Group* parent, Fl_Widget* widget);
+
+// Window that is dispatching the current event to SoFl (set by
+// SoFlGLArea::handle()), used to convert FLTK units to pixels.
+void setEventWindow(Fl_Window* window);
+Fl_Window* getEventWindow();
+// Number of pixels per FLTK unit of the event window (1 if none).
+float eventPixelsPerUnit();
+
+// Number of pixels per FLTK unit of a window; 1 until the window is
+// shown (FLTK can not tell the screen before).
+float pixelsPerUnit(Fl_Window* window);
+// Size of a window in pixels.
+int pixelWidth(Fl_Window* window);
+int pixelHeight(Fl_Window* window);
+
+} // namespace SoFlInternal
 
 std::string dumpWindowData(const Fl_Window* window);
 std::string dumpWidgetData(const Fl_Widget* widget);

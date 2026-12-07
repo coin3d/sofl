@@ -29,7 +29,6 @@
  * OR TORT (INCLUDING NEGLIGENCE OR OTHERWISE) ARISING IN ANY WAY OUT OF THE USE
  * OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 \**************************************************************************/
-
 #include "Inventor/Fl/SoFlGLWidget.h"
 
 #include <FL/gl.h>
@@ -38,6 +37,11 @@
 #include "Inventor/Fl/widgets/SoFlGLArea.h"
 #include "sofldefs.h"
 #include "Inventor/Fl/SoAny.h"
+#include "Inventor/Fl/SoFlInternal.h"
+
+#include <Inventor/errors/SoDebugError.h>
+
+#include <cassert>
 
 SOFL_OBJECT_ABSTRACT_SOURCE(SoFlGLWidget);
 
@@ -55,16 +59,6 @@ SoFlGLWidget::SoFlGLWidget(Fl_Window *const parent,
 {
     PRIVATE(this) = new SoFlGLWidgetP(this);
     PRIVATE(this)->initGLModes(static_cast<GLModes>(glmodes));
-
-    PRIVATE(this)->glSize = SbVec2s(0, 0);
-    PRIVATE(this)->glSizeUnscaled = SbVec2s(0, 0);
-    PRIVATE(this)->wasresized = false;
-
-    PRIVATE(this)->glparent = nullptr;
-    PRIVATE(this)->currentglwidget = nullptr;
-    PRIVATE(this)->previousglwidget = nullptr;
-    PRIVATE(this)->currentglarea = nullptr;
-    PRIVATE(this)->previousglarea = nullptr;
 
     if (!build) {
         return;
@@ -88,38 +82,53 @@ SoFlGLWidget::~SoFlGLWidget()
 void
 SoFlGLWidget::setBorder(const SbBool enable)
 {
-    SOFL_STUB();
+    // FLTK GL windows have no border of their own: the border is
+    // emulated with the box of the GL window.
+    PRIVATE(this)->borderthickness = enable ? 2 : 0;
+    if (PRIVATE(this)->currentglarea) {
+        PRIVATE(this)->currentglarea->box(enable ? FL_DOWN_FRAME : FL_NO_BOX);
+        PRIVATE(this)->currentglarea->redraw();
+    }
+}
+
+SbBool
+SoFlGLWidget::isBorder() const
+{
+    return (PRIVATE(this)->borderthickness ? TRUE : FALSE);
 }
 
 void
 SoFlGLWidget::setQuadBufferStereo(const SbBool enable)
 {
-    SOFL_STUB();
+    PRIVATE(this)->setGLModeBit(FL_STEREO, enable ? true : false);
 }
 
 SbBool
 SoFlGLWidget::isQuadBufferStereo() const
 {
-    SOFL_STUB();
-    return (FALSE);
+    return (PRIVATE(this)->gl_attributes & FL_STEREO) ? TRUE : FALSE;
 }
 
 void
 SoFlGLWidget::setGLSize(const SbVec2s size)
 {
     if (size == PRIVATE(this)->glSize) return;
-#if SOFL_DEBUG
+#if SOFL_DEBUG && 0
     SoDebugError::postInfo("SoFlGLWidget::setGLSize",
                            "[invoked (%d, %d)]", size[0], size[1]);
 #endif // debug
     PRIVATE(this)->glSize = size;
     PRIVATE(this)->glSizeUnscaled = size;
-    if (PRIVATE(this)->currentglwidget) {
-        int frame = this->isBorder() ? PRIVATE(this)->borderthickness : 0;
-        PRIVATE(this)->currentglwidget->size(size[0], size[1]);
+    SoFlGLArea* area = PRIVATE(this)->currentglarea;
+    if (area) {
+        // size is in pixels, the window is resized in FLTK units.
+        const float scale = SoFlInternal::pixelsPerUnit(area);
+        const int w = scale > 0.0f ? static_cast<int>(size[0] / scale + 0.5f) : size[0];
+        const int h = scale > 0.0f ? static_cast<int>(size[1] / scale + 0.5f) : size[1];
+        PRIVATE(this)->glSizeUnscaled = SbVec2s(static_cast<short>(w), static_cast<short>(h));
+        area->size(w, h);
     }
 }
-
 
 SbVec2s
 SoFlGLWidget::getGLSize() const
@@ -130,28 +139,24 @@ SoFlGLWidget::getGLSize() const
 float
 SoFlGLWidget::getGLAspectRatio() const
 {
-    SOFL_STUB();
-    SbVec2f v2(PRIVATE(this)->currentglwidget->w(), PRIVATE(this)->currentglwidget->h());
-    return (v2[0] / v2[1]);
+    const SbVec2s size = PRIVATE(this)->glSize;
+    if (size[0] <= 0 || size[1] <= 0)
+        return (1.0f);
+    return (static_cast<float>(size[0]) / static_cast<float>(size[1]));
 }
 
 SbBool
 SoFlGLWidget::isRGBMode()
 {
-    const bool rgb_mode = static_cast<bool>(PRIVATE(this)->gl_attributes & FL_RGB8);;
-#if SOFL_DEBUG
-    SoDebugError::postInfo("SoFlGLWidget::isRGBMode",
-                           ": %d",
-                           rgb_mode);
-#endif
-    return (rgb_mode);
+    return (PRIVATE(this)->gl_attributes & FL_INDEX) ? FALSE : TRUE;
 }
 
 void
 SoFlGLWidget::glLockNormal()
 {
     assert(PRIVATE(this)->currentglarea != nullptr);
-    PRIVATE(this)->currentglarea->makeCurrent();
+    if (PRIVATE(this)->currentglarea)
+        PRIVATE(this)->currentglarea->makeCurrent();
 }
 
 void
@@ -163,63 +168,47 @@ SoFlGLWidget::glUnlockNormal()
 void
 SoFlGLWidget::glLockOverlay()
 {
-    SOFL_STUB();
+    // Overlay planes are not supported.
 }
 
 void
 SoFlGLWidget::glUnlockOverlay()
 {
-    SOFL_STUB();
+    // Overlay planes are not supported.
 }
 
 void
 SoFlGLWidget::glSwapBuffers()
 {
-    PRIVATE(this)->currentglarea->swap_buffers();
+    // Inside draw() FLTK swaps the buffers when draw() returns: swapping
+    // here as well would show the old back buffer (an empty window).
+    if (PRIVATE(this)->currentglarea && !PRIVATE(this)->indraw)
+        PRIVATE(this)->currentglarea->swap_buffers();
 }
 
 void
 SoFlGLWidget::glFlushBuffer()
 {
-    SOFL_STUB();
     glFlush();
 }
 
 SbBool
 SoFlGLWidget::glScheduleRedraw()
 {
-    SOFL_STUB();
-    return (TRUE);
-}
-
-SbBool
-SoFlGLWidget::isBorder() const
-{
-    SOFL_STUB();
-    return (PRIVATE(this)->borderthickness ? true : false);
+    // Not handled here: SoFlRenderArea overrides it.
+    return (FALSE);
 }
 
 void
 SoFlGLWidget::setDoubleBuffer(const SbBool enable)
 {
-    SOFL_STUB();
-    if (enable == TRUE) {
-        PRIVATE(this)->gl_attributes = static_cast<Fl_Mode>(PRIVATE(this)->gl_attributes | FL_DOUBLE);
-    } else {
-        PRIVATE(this)->gl_attributes = static_cast<Fl_Mode>(PRIVATE(this)->gl_attributes ^ FL_DOUBLE);
-    }
+    PRIVATE(this)->setGLModeBit(FL_DOUBLE, enable ? true : false);
 }
 
 SbBool
 SoFlGLWidget::isDoubleBuffer() const
 {
-    const auto double_buffer = static_cast<bool>(PRIVATE(this)->gl_attributes & FL_DOUBLE);
-#if SOFL_DEBUG && 0
-    SoDebugError::postInfo("SoFlGLWidget::isDoubleBuffer",
-                           ": %d",
-                           double_buffer);
-#endif
-    return (double_buffer);
+    return (PRIVATE(this)->gl_attributes & FL_DOUBLE) ? TRUE : FALSE;
 }
 
 void
@@ -237,66 +226,63 @@ SoFlGLWidget::isDrawToFrontBufferEnable() const
 void
 SoFlGLWidget::setAccumulationBuffer(const SbBool enable)
 {
-    SOFL_STUB();
+    PRIVATE(this)->setGLModeBit(FL_ACCUM, enable ? true : false);
 }
 
 SbBool
 SoFlGLWidget::getAccumulationBuffer() const
 {
-    SOFL_STUB();
-    return (FALSE);
+    return (PRIVATE(this)->gl_attributes & FL_ACCUM) ? TRUE : FALSE;
 }
 
 void
 SoFlGLWidget::setStencilBuffer(const SbBool enable)
 {
-    SOFL_STUB();
+    PRIVATE(this)->setGLModeBit(FL_STENCIL, enable ? true : false);
 }
 
 SbBool
 SoFlGLWidget::getStencilBuffer() const
 {
-    SOFL_STUB();
-    return (FALSE);
+    return (PRIVATE(this)->gl_attributes & FL_STENCIL) ? TRUE : FALSE;
 }
 
 void
 SoFlGLWidget::setAlphaChannel(const SbBool enable)
 {
-    SOFL_STUB();
+    PRIVATE(this)->setGLModeBit(FL_ALPHA, enable ? true : false);
 }
 
 SbBool
 SoFlGLWidget::getAlphaChannel() const
 {
-    SOFL_STUB();
-    return (FALSE);
+    return (PRIVATE(this)->gl_attributes & FL_ALPHA) ? TRUE : FALSE;
 }
 
 void
-SoFlGLWidget::setOverlayRender(const SbBool onoff)
+SoFlGLWidget::setOverlayRender(const SbBool /*onoff*/)
 {
-    SOFL_STUB();
+    // Overlay planes are not supported by SoFl.
 }
 
 SbBool
 SoFlGLWidget::isOverlayRender() const
 {
-    SOFL_STUB();
     return (FALSE);
 }
 
 void
 SoFlGLWidget::setSampleBuffers(const int numsamples)
 {
-    SOFL_STUB();
+    // FLTK only allows to turn multisampling on or off.
+    PRIVATE(this)->setGLModeBit(FL_MULTISAMPLE, numsamples > 1);
 }
 
 int
 SoFlGLWidget::getSampleBuffers() const
 {
-    SOFL_STUB();
-    return (0);
+    // The actual number of samples is chosen by the driver.
+    return (PRIVATE(this)->gl_attributes & FL_MULTISAMPLE) ? 4 : 0;
 }
 
 Fl_Window *
@@ -308,52 +294,39 @@ SoFlGLWidget::getGLWidget() const
 Fl_Window *
 SoFlGLWidget::getNormalWidget() const
 {
-    SOFL_STUB();
-    return (nullptr);
+    return (PRIVATE(this)->currentglwidget);
 }
 
 Fl_Window *
 SoFlGLWidget::getOverlayWidget() const
 {
-    SOFL_STUB();
     return (nullptr);
 }
 
 SbBool
 SoFlGLWidget::hasOverlayGLArea() const
 {
-    SOFL_STUB();
-    return (false);
+    return (FALSE);
 }
 
 SbBool
 SoFlGLWidget::hasNormalGLArea() const
 {
-    const auto context = PRIVATE(this)->currentglarea->context();
-    const bool res = (context != nullptr);
-    return (res);
+    SoFlGLArea* area = PRIVATE(this)->currentglarea;
+    return (area && area->context() != nullptr) ? TRUE : FALSE;
 }
 
 unsigned long
 SoFlGLWidget::getOverlayTransparentPixel()
 {
-    SOFL_STUB();
     return (0);
 }
 
 void
-SoFlGLWidget::processEvent(int event)
+SoFlGLWidget::processEvent(int /*event*/)
 {
-    // Nothing is done here for the SoFlGLWidget, as realize, resize and
-    // expose events are caught by explicitly attaching signal callbacks
-    // to the widget.
-#if SOFL_DEBUG && 0
-    SoDebugError::postInfo("SoFlGLWidget::processEvent",
-                           "<%d>",
-                           event
-    );
-#endif
-
+    // Nothing is done here for the SoFlGLWidget: realize, resize and
+    // expose events are handled by SoFlGLArea.
 }
 
 Fl_Window *
@@ -367,18 +340,12 @@ SoFlGLWidget::buildWidget(Fl_Window *parent)
 void
 SoFlGLWidget::redrawOverlay()
 {
-    SOFL_STUB();
+    // Overlay planes are not supported.
 }
 
 void
 SoFlGLWidget::initGraphic()
 {
-#if SOFL_DEBUG
-    SoDebugError::postInfo("SoFlGLWidget::initGraphic",
-                           ":%s",
-                           __PRETTY_FUNCTION__
-    );
-#endif
     this->glLockNormal();
     // Need to set this explicitly when running on top of Open Inventor,
     // as it seems to have been forgotten there.
@@ -390,27 +357,19 @@ SoFlGLWidget::initGraphic()
 void
 SoFlGLWidget::initOverlayGraphic()
 {
-    SOFL_STUB();
+    // Overlay planes are not supported.
 }
 
 void
-SoFlGLWidget::sizeChanged(const SbVec2s &size)
+SoFlGLWidget::sizeChanged(const SbVec2s & /*size*/)
 {
-    SOFL_STUB();
-#if SOFL_DEBUG
-    SoDebugError::postInfo("SoFlGLWidget::sizeChanged",
-                           "<%d, %d>",
-                           size[0], size[1]
-    );
-#endif
     // Do nothing
 }
 
 void
 SoFlGLWidget::widgetChanged(Fl_Window *w)
 {
-    SOFL_STUB();
-    w->redraw();
+    if (w) w->redraw();
 }
 
 #undef PRIVATE

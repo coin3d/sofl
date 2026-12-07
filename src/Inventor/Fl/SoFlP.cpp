@@ -29,7 +29,6 @@
  * OR TORT (INCLUDING NEGLIGENCE OR OTHERWISE) ARISING IN ANY WAY OUT OF THE USE
  * OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 \**************************************************************************/
-
 #include "Inventor/Fl/SoFlP.h"
 
 #include <Inventor/SoDB.h>
@@ -39,160 +38,16 @@
 
 #include <FL/Fl_Window.H>
 
-namespace
-{
-    void timerQueueTimerCB(void* userdata)
-    {
-#if SOFL_DEBUG && 0
-        SoDebugError::postInfo("timerQueueTimerCB",
-                               "processing timer queue");
-#endif
+#include <cassert>
 
-        SoDB::getSensorManager()->processTimerQueue();
+#include "sofldefs.h"
 
-        // The change callback is _not_ called automatically from
-        // SoSensorManager after the process methods, so we need to
-        // explicitly trigger it ourselves here.
-        SoGuiP::sensorQueueChanged(nullptr);
-    }
-
-    // The delay sensor timeout point has been reached, so process the
-    // delay queue even though the system is not idle (to avoid
-    // starvation).
-    void delayTimeoutTimerCB(void* userdata)
-    {
-#if SOFL_DEBUG && 0
-        SoDebugError::postInfo("delayTimeoutTimerCB",
-                               "processing delay queue");
-#endif
-
-        SoDB::getSensorManager()->processTimerQueue();
-        SoDB::getSensorManager()->processDelayQueue(false);
-
-        // The change callback is _not_ called automatically from
-        // SoSensorManager after the process methods, so we need to
-        // explicitly trigger it ourselves here.
-        SoGuiP::sensorQueueChanged(nullptr);
-    }
-}
-
-
-SoFlP::SoFlP()
-{
-    init = false;
-    main_window = nullptr;
-    is_a_soflp_app = false;
-}
-
-
-Fl_Window*
-SoFlP::buildMainWindow(const char* title)
-{
-    if (!main_window)
-    {
-        is_a_soflp_app = true;
-        auto w = new Fl_Window(640, 480);
-        w->copy_label(title);
-        return w;
-    }
-#if SOFL_DEBUG
-    else
-    {
-        SoDebugError::postWarning("SoFlP::build_fl_window",
-                                  "Fl_Window already built");
-    }
-#endif
-    return nullptr;
-}
-
-void SoFlP::setMainWindow(Fl_Window* mainWindow)
-{
-    assert(mainWindow != nullptr && "main Window can not be null");
-    main_window =  mainWindow;
-}
-
+// The sensor manager callback is registered from SoFl::init() and
+// SoFlP::initCommon(); it is a static member of SoGuiP.
 void
 SoGuiP::sensorQueueChanged(void*)
 {
     SoFlP::sensorQueueChanged();
-}
-
-void
-SoFlP::sensorQueueChanged()
-{
-    // We need three different mechanisms to interface Coin sensor
-    // handling with fltk event handling, which are:
-    //
-    // 1. Detect when the application is idle and then empty the
-    // delay-queue completely for delay-sensors -- handled by
-    // SoFlP::onIdle.
-    //
-    // 2. Detect when one or more timer-sensors are ripe and trigger
-    // those -- handled by timerQueueTimerCB.
-    //
-    // 3. On the "delay-sensor timeout interval", empty all highest
-    // priority delay-queue sensors to avoid complete starvation in
-    // continually busy applications -- handled by
-    // delayTimeoutTimerCB.
-
-    SoSensorManager* sm = SoDB::getSensorManager();
-
-    // Set up a timer queue timeout if necessary.
-    SbTime t;
-    if (sm->isTimerSensorPending(t))
-    {
-        SbTime interval = t - SbTime::getTimeOfDay();
-
-        // We also want to avoid setting it to 0.0, as that has a special
-        // semantic meaning: trigger only when the application is idle and
-        // the event queue is empty -- which is not what we want to do here.
-        //
-        // So we clamp it, to a small positive value:
-        if (interval.getValue() <= 0.0) { interval.setValue(1.0 / 5000.0); }
-
-#if SOFL_DEBUG && 0
-        SoDebugError::postInfo("SoFlP::sensorQueueChanged",
-                               "timer sensor pending, interval %f",
-                               interval.getValue());
-#endif
-
-        // Change the interval of timerQueueTimerCB when the head node of the
-        // timer-sensor queue of SoSensorManager changes.
-        double timeout = interval.getValue();
-        Fl::add_timeout(timeout, timerQueueTimerCB, nullptr);
-    }
-    // Stop timerQueueTimerCB if the queue is completely empty.
-    else if (Fl::has_timeout(timerQueueTimerCB, nullptr))
-    {
-        Fl::remove_timeout(timerQueueTimerCB, nullptr);
-    }
-
-
-    // Set up idle notification to delay queue processing if necessary.
-    if (sm->isDelaySensorPending())
-    {
-#if SOFL_DEBUG && 0
-        // debug
-        SoDebugError::postInfo("SoFlP::sensorQueueChanged",
-                               "delay sensor pending");
-#endif
-
-
-        if (!Fl::has_timeout(delayTimeoutTimerCB, nullptr))
-        {
-            const SbTime& delaySensorTimeout = SoDB::getDelaySensorTimeout();
-            if (delaySensorTimeout != SbTime::zero())
-            {
-                double timeout = delaySensorTimeout.getValue();
-                Fl::add_timeout(timeout, delayTimeoutTimerCB, nullptr);
-            }
-        }
-    }
-    else
-    {
-        if (Fl::has_timeout(delayTimeoutTimerCB, nullptr))
-            Fl::remove_timeout(delayTimeoutTimerCB, nullptr);
-    }
 }
 
 SoFlP*
@@ -214,68 +69,162 @@ SoFlP::setInitialize(bool i)
     init = i;
 }
 
+void
+SoFlP::initCommon(Fl_Window* mainwindow)
+{
+    // Initialize Coin, the nodekits, the interaction nodes and the
+    // SoFl classes (implemented in the common code).
+    SoFlP::commonInit();
+
+    if (mainwindow)
+        this->setMainWindow(mainwindow);
+
+    SoDB::getSensorManager()->setChangedCallback(SoGuiP::sensorQueueChanged,
+                                                 nullptr);
+    this->setInitialize(true);
+}
+
+Fl_Window*
+SoFlP::buildMainWindow(const char* title, const char* classname)
+{
+    if (main_window)
+    {
+#if SOFL_DEBUG
+        SoDebugError::postWarning("SoFlP::buildMainWindow",
+                                  "main window already built");
+#endif
+        return main_window;
+    }
+
+    auto w = new Fl_Window(640, 480);
+    w->copy_label(title ? title : "SoFl");
+    if (classname)
+        w->xclass(classname);
+    // Leave the window as current group: applications usually add
+    // their widgets (and SoFl components) to it right after SoFl::init().
+    main_window_owned = true;
+    return w;
+}
+
+void
+SoFlP::setMainWindow(Fl_Window* mainWindow)
+{
+    assert(mainWindow != nullptr && "main Window can not be null");
+    main_window = mainWindow;
+}
+
 Fl_Window*
 SoFlP::getMainWindow() const
 {
     return (main_window);
 }
 
+bool
+SoFlP::isMainWindowOwned() const
+{
+    return (main_window_owned);
+}
+
+// The timer queue of the sensor manager has ripe sensors.
+void
+SoFlP::timerQueueCB(void*)
+{
+    SoDB::getSensorManager()->processTimerQueue();
+    // The change callback is _not_ called automatically from
+    // SoSensorManager after the process methods, so we need to
+    // explicitly trigger it ourselves here.
+    SoFlP::sensorQueueChanged();
+}
+
+// The delay sensor timeout point has been reached, so process the
+// delay queue even though the system is not idle (to avoid
+// starvation).
+void
+SoFlP::delayTimeoutCB(void*)
+{
+    SoDB::getSensorManager()->processTimerQueue();
+    SoDB::getSensorManager()->processDelayQueue(false);
+    SoFlP::sensorQueueChanged();
+}
+
+// The application is idle: empty the delay queue completely.
+void
+SoFlP::idleCB(void*)
+{
+    SoDB::getSensorManager()->processTimerQueue();
+    SoDB::getSensorManager()->processDelayQueue(true);
+    SoFlP::sensorQueueChanged();
+}
+
+void
+SoFlP::sensorQueueChanged()
+{
+    // We need three different mechanisms to interface Coin sensor
+    // handling with fltk event handling, which are:
+    //
+    // 1. Detect when the application is idle and then empty the
+    // delay-queue completely for delay-sensors -- handled by idleCB.
+    //
+    // 2. Detect when one or more timer-sensors are ripe and trigger
+    // those -- handled by timerQueueCB.
+    //
+    // 3. On the "delay-sensor timeout interval", empty all highest
+    // priority delay-queue sensors to avoid complete starvation in
+    // continually busy applications -- handled by delayTimeoutCB.
+
+    SoSensorManager* sm = SoDB::getSensorManager();
+
+    // FLTK allows several timeouts with the same callback: always
+    // remove the pending one before (re)scheduling, otherwise they
+    // accumulate.
+    Fl::remove_timeout(SoFlP::timerQueueCB, nullptr);
+
+    SbTime t;
+    if (sm->isTimerSensorPending(t))
+    {
+        SbTime interval = t - SbTime::getTimeOfDay();
+        // Avoid 0.0 and negative values: clamp to a small positive value.
+        if (interval.getValue() <= 0.0) { interval.setValue(1.0 / 5000.0); }
+        Fl::add_timeout(interval.getValue(), SoFlP::timerQueueCB, nullptr);
+    }
+
+    if (sm->isDelaySensorPending())
+    {
+        if (!Fl::has_idle(SoFlP::idleCB, nullptr))
+            Fl::add_idle(SoFlP::idleCB, nullptr);
+
+        if (!Fl::has_timeout(SoFlP::delayTimeoutCB, nullptr))
+        {
+            const SbTime& delaySensorTimeout = SoDB::getDelaySensorTimeout();
+            if (delaySensorTimeout != SbTime::zero())
+            {
+                Fl::add_timeout(delaySensorTimeout.getValue(),
+                                SoFlP::delayTimeoutCB, nullptr);
+            }
+        }
+    }
+    else
+    {
+        Fl::remove_idle(SoFlP::idleCB, nullptr);
+        Fl::remove_timeout(SoFlP::delayTimeoutCB, nullptr);
+    }
+}
+
 void
 SoFlP::stopTimers()
 {
-    Fl::remove_timeout(timerQueueTimerCB, nullptr);
-    Fl::remove_timeout(delayTimeoutTimerCB, nullptr);
+    Fl::remove_timeout(SoFlP::timerQueueCB, nullptr);
+    Fl::remove_timeout(SoFlP::delayTimeoutCB, nullptr);
+    Fl::remove_idle(SoFlP::idleCB, nullptr);
 }
 
 void
 SoFlP::finish()
 {
-#ifdef SOFL_DEBUG
-    SoDebugError::postInfo("SoFlP::finish",
-                           "remove all internal resources");
-#endif
-
     stopTimers();
-
-    // only if the app is built by SoFl perform exit and cleanup
-    if (SoFlP::instance()->is_a_soflp_app)
-    {
-        Fl::program_should_quit();
-    }
-}
-
-void
-SoFlP::onIdle(int event)
-{
-#if SOFL_DEBUG
-    SoDebugError::postInfo("SoFlP::onIdle",
-                           "idle sensor pending");
-#endif
-
-    SoDB::getSensorManager()->processTimerQueue();
-    SoDB::getSensorManager()->processDelayQueue(true);
-
-    // The change callback is _not_ called automatically from
-    // SoSensorManager after the process methods, so we need to
-    // explicitly trigger it ourselves here.
-    SoGuiP::sensorQueueChanged(nullptr);
-}
-
-void
-SoFlP::onClose(int event)
-{
-#if SOFL_DEBUG
-    SoDebugError::postInfo("SoFlP::onClose",
-                           "clean up in progress!");
-#endif
-
-    // turn off timers
-    SoFlP::stopTimers();
-
     // To avoid getting any further invocations of
     // SoGuiP::sensorQueueChanged() (which would re-allocate the timers
-    // we destruct below). This could, for instance, happen when
-    // decoupling the scenegraph camera, triggering a notification
-    // chain through the scenegraph.
+    // we just removed).
     SoDB::getSensorManager()->setChangedCallback(nullptr, nullptr);
+    instance()->init = false;
 }

@@ -29,69 +29,132 @@
  * OR TORT (INCLUDING NEGLIGENCE OR OTHERWISE) ARISING IN ANY WAY OUT OF THE USE
  * OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 \**************************************************************************/
-
 #include "SoFlKeyboardP.h"
 #include <FL/Enumerations.H>
+#include <Inventor/SbDict.h>
 
 SbDict * SoFlKeyboardP::translatetable = nullptr;
 
-struct SoFlKeyboardP::key1map SoFlKeyboardP::wxToSoMapping[] = {
-    {FL_Escape, SoKeyboardEvent::ESCAPE, '.'},
-        {FL_Tab, SoKeyboardEvent::TAB, '.'},
-        {FL_Back, SoKeyboardEvent::BACKSPACE, '.'},
-        {FL_Enter, SoKeyboardEvent::RETURN, '.'},
-        {FL_Enter, SoKeyboardEvent::ENTER, '.'},
-        {FL_Insert, SoKeyboardEvent::INSERT, '.'},
-        {FL_Delete, SoKeyboardEvent::KEY_DELETE, '.'},
-        {FL_Pause, SoKeyboardEvent::PAUSE, '.'},
-        {FL_Print, SoKeyboardEvent::PRINT, '.'},
-        {FL_Home, SoKeyboardEvent::HOME, '.'},
-        {FL_End, SoKeyboardEvent::END, '.'},
-        {FL_Left, SoKeyboardEvent::LEFT_ARROW, '.'},
-        {FL_Up, SoKeyboardEvent::UP_ARROW, '.'},
-        {FL_Right, SoKeyboardEvent::RIGHT_ARROW, '.'},
-        {FL_Down, SoKeyboardEvent::DOWN_ARROW, '.'},
-        {FL_Page_Up, SoKeyboardEvent::PRIOR, '.'},
-        {FL_Page_Up, SoKeyboardEvent::PAGE_UP, '.'},
-        {FL_Page_Down, SoKeyboardEvent::NEXT, '.'},
-        {FL_Page_Down, SoKeyboardEvent::PAGE_DOWN, '.'},
+#define KEYMAP(fl, so, ch) {fl, SoKeyboardEvent::so, ch}
 
-        {FL_SHIFT, SoKeyboardEvent::LEFT_SHIFT, '.'},
-        {FL_CONTROL, SoKeyboardEvent::LEFT_CONTROL, '.'},
-        {FL_ALT, SoKeyboardEvent::LEFT_ALT, '.'},
-        {FL_Caps_Lock, SoKeyboardEvent::CAPS_LOCK, '.'},
-        {FL_NUM_LOCK, SoKeyboardEvent::NUM_LOCK, '.'},
-        {FL_SCROLL_LOCK, SoKeyboardEvent::SCROLL_LOCK, '.'},
+struct SoFlKeyboardP::key1map SoFlKeyboardP::flToSoMapping[] = {
+    KEYMAP(FL_Escape, ESCAPE, 0),
+    KEYMAP(FL_Tab, TAB, '\t'),
+    KEYMAP(FL_BackSpace, BACKSPACE, 0),
+    KEYMAP(FL_Enter, RETURN, '\r'),
+    KEYMAP(FL_KP_Enter, PAD_ENTER, '\r'),
+    KEYMAP(FL_Insert, INSERT, 0),
+    KEYMAP(FL_Delete, KEY_DELETE, 0),
+    KEYMAP(FL_Pause, PAUSE, 0),
+    KEYMAP(FL_Print, PRINT, 0),
+    KEYMAP(FL_Home, HOME, 0),
+    KEYMAP(FL_End, END, 0),
+    KEYMAP(FL_Left, LEFT_ARROW, 0),
+    KEYMAP(FL_Up, UP_ARROW, 0),
+    KEYMAP(FL_Right, RIGHT_ARROW, 0),
+    KEYMAP(FL_Down, DOWN_ARROW, 0),
+    KEYMAP(FL_Page_Up, PAGE_UP, 0),
+    KEYMAP(FL_Page_Down, PAGE_DOWN, 0),
 
-        {FL_F, SoKeyboardEvent::F1, '.'},
-#if 0
-        {WXK_F2, SoKeyboardEvent::F2, '.'},
-        {WXK_F3, SoKeyboardEvent::F3, '.'},
-        {WXK_F4, SoKeyboardEvent::F4, '.'},
-        {WXK_F5, SoKeyboardEvent::F5, '.'},
-        {WXK_F6, SoKeyboardEvent::F6, '.'},
-        {WXK_F7, SoKeyboardEvent::F7, '.'},
-        {WXK_F8, SoKeyboardEvent::F8, '.'},
-        {WXK_F9, SoKeyboardEvent::F9, '.'},
-        {WXK_F10, SoKeyboardEvent::F10, '.'},
-        {WXK_F11, SoKeyboardEvent::F11, '.'},
-        {WXK_F12, SoKeyboardEvent::F12, '.'},
-{ , SoKeyboardEvent::SPACE, ' '},
-#endif
+    KEYMAP(FL_Shift_L, LEFT_SHIFT, 0),
+    KEYMAP(FL_Shift_R, RIGHT_SHIFT, 0),
+    KEYMAP(FL_Control_L, LEFT_CONTROL, 0),
+    KEYMAP(FL_Control_R, RIGHT_CONTROL, 0),
+    KEYMAP(FL_Alt_L, LEFT_ALT, 0),
+    KEYMAP(FL_Alt_R, RIGHT_ALT, 0),
+    KEYMAP(FL_Caps_Lock, CAPS_LOCK, 0),
+    KEYMAP(FL_Num_Lock, NUM_LOCK, 0),
+    KEYMAP(FL_Scroll_Lock, SCROLL_LOCK, 0),
 
+    KEYMAP(FL_F + 1, F1, 0),
+    KEYMAP(FL_F + 2, F2, 0),
+    KEYMAP(FL_F + 3, F3, 0),
+    KEYMAP(FL_F + 4, F4, 0),
+    KEYMAP(FL_F + 5, F5, 0),
+    KEYMAP(FL_F + 6, F6, 0),
+    KEYMAP(FL_F + 7, F7, 0),
+    KEYMAP(FL_F + 8, F8, 0),
+    KEYMAP(FL_F + 9, F9, 0),
+    KEYMAP(FL_F + 10, F10, 0),
+    KEYMAP(FL_F + 11, F11, 0),
+    KEYMAP(FL_F + 12, F12, 0),
 
+    KEYMAP(FL_KP + '0', PAD_0, '0'),
+    KEYMAP(FL_KP + '1', PAD_1, '1'),
+    KEYMAP(FL_KP + '2', PAD_2, '2'),
+    KEYMAP(FL_KP + '3', PAD_3, '3'),
+    KEYMAP(FL_KP + '4', PAD_4, '4'),
+    KEYMAP(FL_KP + '5', PAD_5, '5'),
+    KEYMAP(FL_KP + '6', PAD_6, '6'),
+    KEYMAP(FL_KP + '7', PAD_7, '7'),
+    KEYMAP(FL_KP + '8', PAD_8, '8'),
+    KEYMAP(FL_KP + '9', PAD_9, '9'),
+    KEYMAP(FL_KP + '+', PAD_ADD, '+'),
+    KEYMAP(FL_KP + '-', PAD_SUBTRACT, '-'),
+    KEYMAP(FL_KP + '*', PAD_MULTIPLY, '*'),
+    KEYMAP(FL_KP + '/', PAD_DIVIDE, '/'),
+    KEYMAP(FL_KP + '.', PAD_PERIOD, '.'),
+
+    KEYMAP(' ', SPACE, ' '),
+    KEYMAP('\'', APOSTROPHE, '\''),
+    KEYMAP(',', COMMA, ','),
+    KEYMAP('-', MINUS, '-'),
+    KEYMAP('.', PERIOD, '.'),
+    KEYMAP('/', SLASH, '/'),
+    KEYMAP(';', SEMICOLON, ';'),
+    KEYMAP('=', EQUAL, '='),
+    KEYMAP('[', BRACKETLEFT, '['),
+    KEYMAP('\\', BACKSLASH, '\\'),
+    KEYMAP(']', BRACKETRIGHT, ']'),
+    KEYMAP('`', GRAVE, '`'),
+
+    KEYMAP('0', NUMBER_0, '0'), KEYMAP('1', NUMBER_1, '1'),
+    KEYMAP('2', NUMBER_2, '2'), KEYMAP('3', NUMBER_3, '3'),
+    KEYMAP('4', NUMBER_4, '4'), KEYMAP('5', NUMBER_5, '5'),
+    KEYMAP('6', NUMBER_6, '6'), KEYMAP('7', NUMBER_7, '7'),
+    KEYMAP('8', NUMBER_8, '8'), KEYMAP('9', NUMBER_9, '9'),
+
+    // FLTK reports letter keys as lowercase ASCII.
+    KEYMAP('a', A, 'a'), KEYMAP('b', B, 'b'), KEYMAP('c', C, 'c'),
+    KEYMAP('d', D, 'd'), KEYMAP('e', E, 'e'), KEYMAP('f', F, 'f'),
+    KEYMAP('g', G, 'g'), KEYMAP('h', H, 'h'), KEYMAP('i', I, 'i'),
+    KEYMAP('j', J, 'j'), KEYMAP('k', K, 'k'), KEYMAP('l', L, 'l'),
+    KEYMAP('m', M, 'm'), KEYMAP('n', N, 'n'), KEYMAP('o', O, 'o'),
+    KEYMAP('p', P, 'p'), KEYMAP('q', Q, 'q'), KEYMAP('r', R, 'r'),
+    KEYMAP('s', S, 's'), KEYMAP('t', T, 't'), KEYMAP('u', U, 'u'),
+    KEYMAP('v', V, 'v'), KEYMAP('w', W, 'w'), KEYMAP('x', X, 'x'),
+    KEYMAP('y', Y, 'y'), KEYMAP('z', Z, 'z'),
+
+    {0, SoKeyboardEvent::ANY, 0} // terminator
 };
+
+#undef KEYMAP
+
+SoFlKeyboardP::~SoFlKeyboardP()
+{
+    delete this->flkbdevent;
+}
 
 void
 SoFlKeyboardP::make_translation_table(void)
 {
-    assert(SoFlKeyboardP::translatetable == nullptr);
+    if (SoFlKeyboardP::translatetable)
+        return;
     SoFlKeyboardP::translatetable = new SbDict;
 
-    int i = 0;
-    while ( SoFlKeyboardP::wxToSoMapping[i].from != 0) {
-        SoFlKeyboardP::translatetable->enter((unsigned long)SoFlKeyboardP::wxToSoMapping[i].from,
-                                             (void *)&SoFlKeyboardP::wxToSoMapping[i]);
-        i++;
+    for (int i = 0; SoFlKeyboardP::flToSoMapping[i].from != 0; i++) {
+        SoFlKeyboardP::translatetable->enter(
+            static_cast<SbDict::Key>(SoFlKeyboardP::flToSoMapping[i].from),
+            static_cast<void *>(&SoFlKeyboardP::flToSoMapping[i]));
     }
+}
+
+const SoFlKeyboardP::key1map *
+SoFlKeyboardP::lookup(int flkey)
+{
+    make_translation_table();
+    void * entry = nullptr;
+    if (!SoFlKeyboardP::translatetable->find(static_cast<SbDict::Key>(flkey), entry))
+        return nullptr;
+    return static_cast<const key1map *>(entry);
 }

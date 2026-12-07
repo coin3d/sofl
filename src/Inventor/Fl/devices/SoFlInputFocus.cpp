@@ -46,24 +46,26 @@ public:
 
 SoFlInputFocus::SoFlInputFocus(int mask) {
     PRIVATE(this) = new SoFlInputFocusP(this);
+    PRIVATE(this)->eventmask = mask;
 }
 
 SoFlInputFocus::~SoFlInputFocus() {
-
+    delete PRIVATE(this);
 }
 
 void 
-SoFlInputFocus::enable(Fl_Window* widget, SoFlEventHandler * handler, void * closure) {
-    SOFL_STUB();
+SoFlInputFocus::enable(Fl_Window* /*widget*/, SoFlEventHandler * /*handler*/, void * /*closure*/) {
+    // Nothing to do: the events are dispatched by SoFlGLArea::handle().
 }
 
 void 
-SoFlInputFocus::disable(Fl_Window* widget, SoFlEventHandler * handler, void * closure){
-    SOFL_STUB();
+SoFlInputFocus::disable(Fl_Window* /*widget*/, SoFlEventHandler * /*handler*/, void * /*closure*/) {
+    // Nothing to do: the events are dispatched by SoFlGLArea::handle().
 }
 
 const SoEvent * 
-SoFlInputFocus::translateEvent(int event) {
+SoFlInputFocus::translateEvent(int /*event*/) {
+    // FIXME: translate FL_ENTER/FL_LEAVE to SoFlInputFocus events.
     SOFL_STUB();
-    return (0);
+    return (nullptr);
 }

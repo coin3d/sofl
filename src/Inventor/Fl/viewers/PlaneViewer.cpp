@@ -43,8 +43,37 @@
 #include "sofldefs.h"
 #include "ButtonIndexValues.h"
 
+#include <FL/Fl_Pixmap.H>
+#include <cstring>
+#include <initializer_list>
+
 #define PUBLIC(o) (o->pub)
 #define PRIVATE(o) (o->pimpl)
+
+namespace {
+    void onXClicked(Fl_Widget *, void *data) {
+        static_cast<SoFlPlaneViewerP *>(data)->xClicked(0);
+    }
+    void onYClicked(Fl_Widget *, void *data) {
+        static_cast<SoFlPlaneViewerP *>(data)->yClicked(0);
+    }
+    void onZClicked(Fl_Widget *, void *data) {
+        static_cast<SoFlPlaneViewerP *>(data)->zClicked(0);
+    }
+    void onCameraClicked(Fl_Widget *, void *data) {
+        static_cast<SoFlPlaneViewerP *>(data)->cameraToggleClicked(0);
+    }
+
+    Fl_Button *
+    makeButton(Fl_Image * image, Fl_Callback * cb, void * data, const char * tooltip) {
+        auto * button = new Fl_Button(0, 0, XPM_BUTTON_SIZE, XPM_BUTTON_SIZE);
+        button->image(image);
+        button->callback(cb, data);
+        button->tooltip(tooltip);
+        button->clear_visible_focus();
+        return button;
+    }
+}
 
 Fl_Window*
 SoFlPlaneViewer::buildWidget(Fl_Window* parent) {
@@ -55,37 +84,26 @@ void
 SoFlPlaneViewer::createViewerButtons(Fl_Window* parent,
                                      SbPList * buttons) {
     inherited::createViewerButtons(parent, buttons);
-#if 0
+
     // add X, Y, Z viewpoint buttons
-    PRIVATE(this)->buttons.x = new Fl_Button(parent, X_BUTTON, wxEmptyString, wxDefaultPosition, wxDefaultSize, wxBU_EXACTFIT);;
-    PRIVATE(this)->buttons.x->SetBitmap(Fl_Image(x_xpm));
+    PRIVATE(this)->buttons.x = makeButton(PRIVATE(this)->pixmaps.x, onXClicked,
+                                          PRIVATE(this), "View along X");
     buttons->append(PRIVATE(this)->buttons.x);
-
-    PRIVATE(this)->buttons.y = new Fl_Button(parent, Y_BUTTON, wxEmptyString, wxDefaultPosition, wxDefaultSize, wxBU_EXACTFIT);;
-    PRIVATE(this)->buttons.y->SetBitmap(Fl_Image(y_xpm));
+    PRIVATE(this)->buttons.y = makeButton(PRIVATE(this)->pixmaps.y, onYClicked,
+                                          PRIVATE(this), "View along Y");
     buttons->append(PRIVATE(this)->buttons.y);
-
-    PRIVATE(this)->buttons.z =  new Fl_Button(parent, Z_BUTTON, wxEmptyString, wxDefaultPosition, wxDefaultSize, wxBU_EXACTFIT);;
-    PRIVATE(this)->buttons.z->SetBitmap(Fl_Image(z_xpm));
+    PRIVATE(this)->buttons.z = makeButton(PRIVATE(this)->pixmaps.z, onZClicked,
+                                          PRIVATE(this), "View along Z");
     buttons->append(PRIVATE(this)->buttons.z);
 
     // add camera toggle button
-    assert(PRIVATE(this)->pixmaps.perspective != NULL);
-    assert(PRIVATE(this)->pixmaps.orthogonal != NULL);
-    PRIVATE(this)->buttons.camera = new Fl_Button(parent, CAMERA_BUTTON, wxEmptyString, wxDefaultPosition, wxDefaultSize, wxBU_EXACTFIT);;
-
-    Fl_Image * pixmap = NULL;
+    Fl_Image * pixmap = PRIVATE(this)->pixmaps.perspective;
     SoType t = this->getCameraType();
     if (t.isDerivedFrom(SoOrthographicCamera::getClassTypeId()))
         pixmap = PRIVATE(this)->pixmaps.orthogonal;
-    else if (t.isDerivedFrom(SoPerspectiveCamera::getClassTypeId()))
-        pixmap = PRIVATE(this)->pixmaps.perspective;
-    else assert(0 && "unsupported cameratype");
-
-    PRIVATE(this)->buttons.camera->SetBitmap( wxBitmap(*pixmap));
+    PRIVATE(this)->buttons.camera = makeButton(pixmap, onCameraClicked,
+                                               PRIVATE(this), "Camera type");
     buttons->append(PRIVATE(this)->buttons.camera);
-#endif
-
 }
 
 void
@@ -104,13 +122,10 @@ SoFlPlaneViewer::setCamera( SoCamera* camera) {
                 this->setRightWheelString("Dolly");
         }
         if (PRIVATE(this)->buttons.camera) {
-#if 0
-            PRIVATE(this)->buttons.camera->SetBitmap(
-                    orthogonal ?
-                    *(PRIVATE(this)->pixmaps.orthogonal) :
-                    *(PRIVATE(this)->pixmaps.perspective));
-#endif
-
+            PRIVATE(this)->buttons.camera->image(orthogonal ?
+                                                 PRIVATE(this)->pixmaps.orthogonal :
+                                                 PRIVATE(this)->pixmaps.perspective);
+            PRIVATE(this)->buttons.camera->redraw();
         }
     }
     inherited::setCamera(camera);
@@ -118,8 +133,26 @@ SoFlPlaneViewer::setCamera( SoCamera* camera) {
 
 
 SoFlPlaneViewerP::SoFlPlaneViewerP(SoFlPlaneViewer *v)
-        : SoGuiPlaneViewerP(v){
+        : SoGuiPlaneViewerP(v)
+{
+    this->pixmaps.orthogonal = new Fl_Pixmap(const_cast<char**>(ortho_xpm));
+    this->pixmaps.perspective = new Fl_Pixmap(const_cast<char**>(perspective_xpm));
+    this->pixmaps.x = new Fl_Pixmap(const_cast<char**>(x_xpm));
+    this->pixmaps.y = new Fl_Pixmap(const_cast<char**>(y_xpm));
+    this->pixmaps.z = new Fl_Pixmap(const_cast<char**>(z_xpm));
+}
 
+SoFlPlaneViewerP::~SoFlPlaneViewerP()
+{
+    // The buttons belong to the viewer container: just stop using the
+    // images before deleting them.
+    for (Fl_Button * b : {this->buttons.x, this->buttons.y, this->buttons.z, this->buttons.camera})
+        if (b) b->image(nullptr);
+    delete this->pixmaps.orthogonal;
+    delete this->pixmaps.perspective;
+    delete this->pixmaps.x;
+    delete this->pixmaps.y;
+    delete this->pixmaps.z;
 }
 
 void SoFlPlaneViewerP::constructor(SbBool buildnow) {
@@ -131,9 +164,12 @@ void SoFlPlaneViewerP::constructor(SbBool buildnow) {
 
     if (!buildnow) return;
 
-    PUBLIC(this)->setSize(SbVec2s(550, 490)); // extra buttons -> more height
     Fl_Window * viewer = PUBLIC(this)->buildWidget(PUBLIC(this)->getParentWidget());
     PUBLIC(this)->setBaseWidget(viewer);
+    // Default size of a top-level plane viewer (extra buttons -> more
+    // height); an embedded viewer fills its parent.
+    if (PUBLIC(this)->isTopLevelShell())
+        PUBLIC(this)->setSize(SbVec2s(550, 490));
 }
 
 void SoFlPlaneViewerP::xClicked(int) {

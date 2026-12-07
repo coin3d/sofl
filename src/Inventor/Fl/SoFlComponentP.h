@@ -37,37 +37,51 @@
 #include <Inventor/Fl/SoFlCursor.h>
 #include <FL/Fl_Window.H>
 #include <FL/Enumerations.H>
+
+#include <map>
+#include <memory>
 #include <string>
+#include <utility>
+#include <vector>
+
+class Fl_RGB_Image;
 
 class SoFlComponentP : public SoGuiComponentP {
 public:
-    SoFlComponentP(SoFlComponent * publ);
-    ~SoFlComponentP()=default;
+    explicit SoFlComponentP(SoFlComponent * publ);
+    ~SoFlComponentP();
 
-    static void fatalerrorHandler(void * userdata);
-    static void atexit_cleanup();
+    // Returns a cursor image for a custom cursor; the image is cached
+    // and owned by SoFlComponentP.
+    static Fl_RGB_Image * getNativeCursor(const SoFlCursor::CustomCursor * cc);
 
-    static Fl_Cursor getNativeCursor(const SoFlCursor::CustomCursor * cc);
+    static void windowCloseCB(Fl_Widget * w, void * closure);
+
+    // TRUE when the base widget is the only child of a top-level window
+    // given by the application (e.g. the one SoFl::init() returns): the
+    // widget then fills the window, as with a layout in SoQt/SoWx.
+    bool fillsTopLevelParent() const;
+
+    void widgetClosed();
+    void invokeVisibilityCallbacks(SbBool visible);
 
     // Variables.
-
     Fl_Window * parent{};
     Fl_Window * widget{};
+    // Shell window built by the component itself (when no parent was
+    // given); deleted with the component.
+    Fl_Window * ownshell{};
     SbBool embedded{}, shelled{};
-    std::string classname, widgetname;
+    std::string classname, widgetname, icontitle;
     SoFlComponentCB * closeCB{};
     void * closeCBdata{};
-    SbPList * visibilitychangeCBs{};
+    std::vector<std::pair<SoFlComponentVisibilityCB *, void *> > visibilitychangeCBs;
     SbBool realized{};
-    SbVec2s storesize;
-    SbVec2s size;
+    SbVec2s storesize{-1, -1};
     SbBool fullscreen{};
 
-    void widgetClosed(void);
-
 private:
-    static SbDict * cursordict;
+    static std::map<const void *, std::unique_ptr<Fl_RGB_Image> > & cursorcache();
 };
-
 
 #endif //SOFL_SOFLCOMPONENTP_H

@@ -29,95 +29,100 @@
  * OR TORT (INCLUDING NEGLIGENCE OR OTHERWISE) ARISING IN ANY WAY OUT OF THE USE
  * OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 \**************************************************************************/
-
 #include "Inventor/Fl/SoFlComponentP.h"
 #include "sofldefs.h"
-#include "Inventor/Fl/SoAny.h"
 
-#define PRIVATE(obj) (obj)
+#include <FL/Fl_RGB_Image.H>
+
+#include <algorithm>
+
 #define PUBLIC(obj) ((obj)->pub)
-
-SbDict * SoFlComponentP::cursordict = nullptr;
 
 SoFlComponentP::SoFlComponentP(SoFlComponent *o)
         : SoGuiComponentP(o)
-        {
+{
 }
 
-static void
-delete_dict_value(SbDict::Key key, void * value) {
-    delete static_cast<Fl_Cursor*>(value);
+SoFlComponentP::~SoFlComponentP() = default;
+
+std::map<const void *, std::unique_ptr<Fl_RGB_Image> > &
+SoFlComponentP::cursorcache()
+{
+    static std::map<const void *, std::unique_ptr<Fl_RGB_Image> > cache;
+    return cache;
 }
 
-void
-SoFlComponentP::atexit_cleanup() {
-    SOFL_STUB();
-    if (cursordict) {
-        cursordict->applyToAll(delete_dict_value);
-        delete cursordict;
-        cursordict = nullptr;
+// Converts the 1-bit bitmap/mask of a custom cursor into an RGBA image.
+// Bits are stored least significant bit first, rows padded to bytes
+// (X11 bitmap convention, as for the other SoGui toolkits).
+Fl_RGB_Image *
+SoFlComponentP::getNativeCursor(const SoFlCursor::CustomCursor *cc)
+{
+    if (!cc || cc->dim[0] <= 0 || cc->dim[1] <= 0 || !cc->bitmap || !cc->mask)
+        return nullptr;
+
+    auto & cache = cursorcache();
+    auto it = cache.find(cc);
+    if (it != cache.end())
+        return it->second.get();
+
+    const int w = cc->dim[0];
+    const int h = cc->dim[1];
+    const int bytewidth = (w + 7) / 8;
+    auto * data = new uchar[w * h * 4];
+    for (int y = 0; y < h; y++) {
+        for (int x = 0; x < w; x++) {
+            const int byte = y * bytewidth + x / 8;
+            const int bit = 1 << (x % 8);
+            const bool black = (cc->bitmap[byte] & bit) != 0;
+            const bool opaque = (cc->mask[byte] & bit) != 0;
+            uchar * px = data + (y * w + x) * 4;
+            px[0] = px[1] = px[2] = black ? 0 : 255;
+            px[3] = opaque ? 255 : 0;
+        }
     }
+    auto * img = new Fl_RGB_Image(data, w, h, 4);
+    img->alloc_array = 1; // the image owns the pixel data
+    cache[cc].reset(img);
+    return img;
 }
 
 void
-SoFlComponentP::fatalerrorHandler(void *userdata) {
-    SOFL_STUB();
-    auto * that = static_cast<SoFlComponentP*>(userdata);
-    static_cast<void*>(that); // unused for the time being
+SoFlComponentP::windowCloseCB(Fl_Widget * w, void * closure)
+{
+    auto * that = static_cast<SoFlComponentP *>(closure);
+    if (that && that->closeCB) {
+        that->widgetClosed();
+        return;
+    }
+    // Default FLTK behaviour: hide the window.
+    w->hide();
+    if (that) that->invokeVisibilityCallbacks(FALSE);
 }
 
 void
-SoFlComponentP::widgetClosed() {
-    SOFL_STUB();
+SoFlComponentP::widgetClosed()
+{
     if (this->closeCB) { this->closeCB(this->closeCBdata, PUBLIC(this)); }
 }
 
-Fl_Cursor
-SoFlComponentP::getNativeCursor(const SoFlCursor::CustomCursor *cc) {
-    if (cursordict == nullptr) { // first call, initialize
-        cursordict = new SbDict;
-        SoAny::atexit(atexit_cleanup, 0);
-    }
-#if 0
-    void * qc;
-    SbBool b = SoFlComponentP::cursordict->find((uintptr_t)cc, qc);
-    if (b) {
-        return (Fl_Cursor *)qc;
-    }
-
-#define MAXBITMAPWIDTH 32
-#define MAXBITMAPHEIGHT 32
-#define MAXBITMAPBYTES (((MAXBITMAPWIDTH + 7) / 8) * MAXBITMAPHEIGHT)
-
-    uint8_t cursorbitmap[MAXBITMAPBYTES];
-    uint8_t cursormask[MAXBITMAPBYTES];
-    (void)memset(cursorbitmap, 0x00, MAXBITMAPBYTES);
-    (void)memset(cursormask, 0x00, MAXBITMAPBYTES);
-
-    if ( !(cc->dim[0] <= MAXBITMAPWIDTH) )
-        printf("cursor bitmap width too large: %d\n", cc->dim[0]);
-    if ( !(cc->dim[1] <= MAXBITMAPHEIGHT) )
-        printf("cursor bitmap height too large: %d\n", cc->dim[1]);
-    assert(cc->dim[0] <= MAXBITMAPWIDTH && "internal bitmap too large");
-    assert(cc->dim[1] <= MAXBITMAPHEIGHT && "internal bitmap too large");
-
-    const int BYTEWIDTH = (cc->dim[0] + 7) / 8;
-    for (int h=0; h < cc->dim[1]; h++) {
-        for (int w=0; w < BYTEWIDTH; w++) {
-            const int cursorpos = h * ((MAXBITMAPWIDTH + 7) / 8) + w;
-            const int nativepos = h * BYTEWIDTH + w;
-            cursorbitmap[cursorpos] = cc->bitmap[nativepos];
-            cursormask[cursorpos] = cc->mask[nativepos];
-        }
-    }
-
-#endif
-
-    Fl_Cursor c = FL_CURSOR_DEFAULT;
-    cursordict->enter((uintptr_t)cc, &c);
-    return c;
+void
+SoFlComponentP::invokeVisibilityCallbacks(SbBool visible)
+{
+    // Copy: a callback may remove itself.
+    const auto cbs = this->visibilitychangeCBs;
+    for (const auto & cb : cbs)
+        cb.first(cb.second, visible);
 }
 
-#undef PRIVATE
 #undef PUBLIC
 
+bool
+SoFlComponentP::fillsTopLevelParent() const
+{
+    return this->embedded && this->parent && this->widget &&
+           this->parent != this->widget &&
+           this->parent->parent() == nullptr &&
+           this->parent->children() == 1 &&
+           this->parent->child(0) == this->widget;
+}

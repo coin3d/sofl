@@ -40,19 +40,22 @@
 #include <Inventor/SbBasic.h>
 #include "Inventor/Fl/viewers/SoGuiPlaneViewerP.h"
 #include <FL/Fl_Button.H>
+#include <FL/Fl_Image.H>
 
 class SoFlPlaneViewerP : public SoGuiPlaneViewerP {
 public:
     explicit SoFlPlaneViewerP(SoFlPlaneViewer*);
+    ~SoFlPlaneViewerP();
     void constructor(SbBool buildnow);
 
     struct {
-        Fl_Button * x, * y, * z;
-        Fl_Button * camera;
+        Fl_Button * x{nullptr}, * y{nullptr}, * z{nullptr};
+        Fl_Button * camera{nullptr};
     } buttons;
 
     struct {
-        Fl_Image * orthogonal, * perspective;
+        Fl_Image * orthogonal{nullptr}, * perspective{nullptr};
+        Fl_Image * x{nullptr}, * y{nullptr}, * z{nullptr};
     } pixmaps;
 
     void xClicked(int);

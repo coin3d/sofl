@@ -39,9 +39,6 @@
 
 #include <FL/Fl_Window.H>
 
-#include <set>
-#include <vector>
-
 class SoFlGLArea;
 
 class SoFlGLWidgetP :  public SoGuiGLWidgetP
@@ -52,33 +49,37 @@ public:
 
     virtual ~SoFlGLWidgetP();
 
+    // Converts Open Inventor GL modes to the FLTK mode.
     void initGLModes(GLModes);
+    // Sets or clears an FLTK mode bit, and applies the new mode to the
+    // GL window if it is already built.
+    void setGLModeBit(int bit, bool enable);
+    // Applies gl_attributes to the GL window (FLTK recreates the context
+    // if needed) and warns when the driver does not support it.
+    void applyGLMode();
 
     SoFlGLArea* buildGLWidget();
 
-    Fl_Mode gl_attributes;
-    SbVec2s glSize;
-    SbVec2s glSizeUnscaled;
+    Fl_Mode gl_attributes{FL_RGB8};
+    SbVec2s glSize{0, 0};          // in pixels
+    SbVec2s glSizeUnscaled{0, 0};  // in FLTK (logical) units
     SbBool wasresized{};
+    // TRUE while SoFlGLArea::draw() runs: Fl_Gl_Window::flush() swaps the
+    // buffers itself after draw(), so glSwapBuffers() must not swap again.
+    bool indraw{false};
 
     Fl_Window * currentglwidget{};
-    Fl_Window * previousglwidget{};
     SoFlGLArea * currentglarea{};
-    SoFlGLArea * previousglarea{};
     Fl_Window * glparent{};
 
-    int borderthickness;
+    int borderthickness{0};
 
-    const GLContext * oldcontext;
-
+    // Callbacks from SoFlGLArea.
     void initGL();
     void reshape();
     void concreteRedraw();
     void onMouse(int);
     void onKey(int);
-
-    static bool isAPanel(Fl_Window*);
-    void addSizer();
 
     bool hasZBuffer() const;
     bool hasOverlay() const;
@@ -89,9 +90,8 @@ public:
 protected:
     virtual SbBool isDirectRendering(void);
 
-    const GLContext getOverlayContext(void);
-    const GLContext getNormalContext(void);
+    GLContext getOverlayContext(void);
+    GLContext getNormalContext(void);
 };
-
 
 #endif //SOFL_SOFLGLWIDGETP_H

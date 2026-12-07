@@ -38,6 +38,9 @@
 #include <Inventor/nodes/SoPerspectiveCamera.h>
 
 #include "sofldefs.h"
+#include "ButtonIndexValues.h"
+
+#include <cstring>
 
 #define PRIVATE(obj) ((obj)->pimpl)
 #define PUBLIC(obj) ((obj)->pub)
@@ -113,8 +116,9 @@ SoFlExaminerViewer::createViewerButtons(Fl_Window* parent,
                                         SbPList * buttonlist) {
 
     inherited::createViewerButtons(parent, buttonlist);
-    PRIVATE(this)->cameratogglebutton = new Fl_Button(0,0,10,10,nullptr);
-    PRIVATE(this)->cameratogglebutton->copy_label("CAMERA");
+    PRIVATE(this)->cameratogglebutton = new Fl_Button(0, 0, XPM_BUTTON_SIZE, XPM_BUTTON_SIZE);
+    PRIVATE(this)->cameratogglebutton->tooltip("Camera type");
+    PRIVATE(this)->cameratogglebutton->clear_visible_focus();
     PRIVATE(this)->cameratogglebutton->callback(&onCameraToggleClicked,
                                                 PRIVATE(this));
 

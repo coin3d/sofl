@@ -34,7 +34,10 @@
 
 #include <FL/Fl.H>
 #include <FL/Fl_Window.H>
-#include <FL/Fl_Window.H>
+#include <FL/fl_ask.H>
+
+#include <Inventor/SoDB.h>
+#include <Inventor/errors/SoDebugError.h>
 
 #include "Inventor/Fl/SoFlP.h"
 #include "Inventor/Fl/SoFlInternal.h"
@@ -217,75 +220,62 @@ SoFl::init(int& argc,
            const char* appname,
            const char* classname)
 {
-    if (!SoFlP::instance()->isInitialized())
+    SoFlP* p = SoFlP::instance();
+    if (p->isInitialized())
     {
-        // Call all the code for initializing Coin data
-        SoFlP::commonInit();
-
-        // if Fl_Windows is not already created
-        if (Fl::first_window() == nullptr)
-        {
-            SoFlP::instance()->setMainWindow(SoFlP::instance()->buildMainWindow(appname));
-            Fl::args(argc, argv);
-        }
-
-        assert(SoFlP::instance());
-
-        SoDB::getSensorManager()->setChangedCallback(SoGuiP::sensorQueueChanged,
-                                                     nullptr);
-
-        SoFlP::instance()->setInitialize(true);
-#ifdef SOFL_DEBUG
-        SoDebugError::postInfo("SoFl::init",
-                               "%s",
-                               dumpWindowData(SoFlP::instance()->getMainWindow()).c_str());
-#endif
-    }
 #if SOFL_DEBUG
-    else
-    {
         SoDebugError::postWarning("SoFl::init",
                                   "This method should be called only once.");
-    }
 #endif
-    return (SoFlP::instance()->getMainWindow());
+        return (p->getMainWindow());
+    }
+
+    Fl_Window* mainwindow = nullptr;
+    if (Fl::first_window() == nullptr)
+    {
+        mainwindow = p->buildMainWindow(appname, classname);
+        // Let FLTK parse its standard options (-geometry, -scheme, ...)
+        // and apply them to the window when it is shown.
+        if (argc > 0 && argv)
+            Fl::args(argc, argv);
+    }
+    else
+    {
+        mainwindow = Fl::first_window();
+    }
+
+    p->initCommon(mainwindow);
+#if SOFL_DEBUG
+    SoDebugError::postInfo("SoFl::init",
+                           "%s",
+                           dumpWindowData(p->getMainWindow()).c_str());
+#endif
+    return (p->getMainWindow());
 }
 
 void
-SoFl::init(Fl_Window* w )
+SoFl::init(Fl_Window* toplevelwidget)
 {
-    if (!SoFlP::instance()->isInitialized())
+    SoFlP* p = SoFlP::instance();
+    if (p->isInitialized())
     {
-        // Call all the code for initializing Coin data
-        SoFlP::commonInit();
-
-        // if Fl_Windows is not already created
-        if (Fl::first_window() == nullptr)
-        {
-            SoFlP::instance()->setMainWindow(w);
-        }
-
-        assert(SoFlP::instance());
-
-        SoDB::getSensorManager()->setChangedCallback(SoGuiP::sensorQueueChanged,
-                                                     nullptr);
-
-        SoFlP::instance()->setInitialize(true);
-#ifdef SOFL_DEBUG
-        SoDebugError::postInfo("SoFl::init",
-                               "%s",
-                               dumpWindowData(SoFlP::instance()->getMainWindow()).c_str());
-#endif
-    }
 #if SOFL_DEBUG
-    else
-    {
         SoDebugError::postWarning("SoFl::init",
                                   "This method should be called only once.");
+#endif
+        return;
     }
+
+    if (!toplevelwidget)
+        toplevelwidget = Fl::first_window();
+
+    p->initCommon(toplevelwidget);
+#if SOFL_DEBUG
+    SoDebugError::postInfo("SoFl::init",
+                           "%s",
+                           dumpWindowData(p->getMainWindow()).c_str());
 #endif
 }
-
 
 /**
  * mainLoop is required only if an external app is not available
@@ -294,21 +284,26 @@ SoFl::init(Fl_Window* w )
 void
 SoFl::mainLoop()
 {
-    SoFlP::instance()->main_window->end();
+    Fl_Window* mainwindow = SoFlP::instance()->getMainWindow();
+    // The window built by SoFl::init() is left as current group so the
+    // application can populate it: close it before running.
+    if (mainwindow && Fl_Group::current() == mainwindow)
+        mainwindow->end();
     Fl::run();
 }
-
 
 void
 SoFl::exitMainLoop()
 {
-    Fl::program_should_quit();
+    // Fl::run() returns when no window is shown anymore.
+    while (Fl_Window* w = Fl::first_window())
+        w->hide();
 }
 
 void
 SoFl::done()
 {
-    SoFlP::instance()->finish();
+    SoFlP::finish();
 #if 0 // FIXME: These methods exist in TGS Inventor. We should add
     // them, and then call them from here. 20060210 kyrah
     SoInteraction::finish();
@@ -320,63 +315,71 @@ SoFl::done()
 void
 SoFl::show(Fl_Window* const widget)
 {
-    assert(widget != nullptr && "widget can not be null");
-    widget->show();
+    if (widget)
+        widget->show();
 }
 
 void
 SoFl::hide(Fl_Window* const widget)
 {
-    widget->hide();
+    if (widget)
+        widget->hide();
 }
 
 void
-SoFl::createSimpleErrorDialog(Fl_Window* widget,
+SoFl::createSimpleErrorDialog(Fl_Window* /*widget*/,
                               const char* title,
                               const char* string1,
                               const char* string2)
 {
-    SOFL_STUB();
+    fl_message_title(title ? title : "Error");
+    if (string2)
+        fl_alert("%s\n%s", string1 ? string1 : "", string2);
+    else
+        fl_alert("%s", string1 ? string1 : "");
 }
 
 Fl_Window*
-getTopLevelWidget()
+SoFl::getTopLevelWidget()
 {
-#if SOFL_DEBUG
-    SoDebugError::postInfo("SoFl::getTopLevelWidget", "%s", __FUNCTION__);
-#endif
-    return (Fl::first_window());
+    Fl_Window* w = SoFlP::instance()->getMainWindow();
+    return (w ? w : Fl::first_window());
 }
 
 Fl_Window*
-SoFl::getShellWidget(const Fl_Window* /*widget*/)
+SoFl::getShellWidget(const Fl_Window* widget)
 {
-#if SOFL_DEBUG
-    SoDebugError::postInfo("SoFl::getShellWidget", "%s", __FUNCTION__);
-#endif
-    return (Fl::first_window());
+    if (widget)
+    {
+        Fl_Window* top = const_cast<Fl_Window*>(widget)->top_window();
+        return (top ? top : const_cast<Fl_Window*>(widget));
+    }
+    return (SoFl::getTopLevelWidget());
 }
 
 void
 SoFl::setWidgetSize(Fl_Window* const widget, const SbVec2s size)
 {
-#if SOFL_DEBUG
-    SoDebugError::postInfo("SoFl::setWidgetSize", "%s", __FUNCTION__);
-#endif
-    if (widget)
+    if (!widget)
     {
-        widget->size(size[0], size[1]);
-    }
 #if SOFL_DEBUG
-    else
-    {
         SoDebugError::postWarning("SoFl::setWidgetSize",
                                   "null widget on setting: <%d, %d>.",
                                   size[0], size[1]);
+#endif
+        return;
     }
-#endif // SOFL_DEBUG
+    if (size[0] <= 0 || size[1] <= 0)
+    {
+#if SOFL_DEBUG
+        SoDebugError::postWarning("SoFl::setWidgetSize",
+                                  "invalid size: <%d, %d>.",
+                                  size[0], size[1]);
+#endif
+        return;
+    }
+    widget->size(size[0], size[1]);
 }
-
 
 SbVec2s
 SoFl::getWidgetSize(const Fl_Window* widget)
@@ -384,8 +387,8 @@ SoFl::getWidgetSize(const Fl_Window* widget)
     SbVec2s size(-1, -1);
     if (widget)
     {
-        size[0] = widget->w();
-        size[1] = widget->h();
+        size[0] = static_cast<short>(widget->w());
+        size[1] = static_cast<short>(widget->h());
     }
 #if SOFL_DEBUG
     else

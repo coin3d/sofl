@@ -29,7 +29,6 @@
  * OR TORT (INCLUDING NEGLIGENCE OR OTHERWISE) ARISING IN ANY WAY OUT OF THE USE
  * OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 \**************************************************************************/
-
 #ifndef SOFL_SOFLGLAREA_H
 #define SOFL_SOFLGLAREA_H
 
@@ -38,6 +37,7 @@
 
 class SoFlGLWidgetP;
 
+// The FLTK OpenGL window used by SoFlGLWidget.
 class SoFlGLArea : public Fl_Gl_Window {
 public:
 
@@ -45,15 +45,17 @@ public:
                SoFlGLWidgetP *parentWidget,
                Fl_Mode );
 
-    virtual ~SoFlGLArea();
+    ~SoFlGLArea() override;
 
     void makeCurrent();
 
-    static bool isGLFeatureAvailable(Fl_Mode &,
+    static bool isGLFeatureAvailable(const Fl_Mode & format,
                                      Fl_Mode feature);
 
-    static bool areEqual(Fl_Mode &format1,
-                         Fl_Mode &format2);
+    static bool areEqual(const Fl_Mode & format1,
+                         const Fl_Mode & format2);
+
+    void resize(int x, int y, int w, int h) override;
 
 protected:
     int handle(int event) override;
@@ -61,12 +63,10 @@ protected:
     void draw() override;
 
 private:
-    void InitGL();
+    void initGL();
 
     SoFlGLWidgetP* widget_p;
-    GLContext gl_real_context;
     bool is_gl_initialized;
-    Fl_Mode gl_format;
 };
 
 
