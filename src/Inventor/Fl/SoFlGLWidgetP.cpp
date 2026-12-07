@@ -34,6 +34,8 @@
 #include "Inventor/Fl/SoFlInternal.h"
 #include "Inventor/Fl/widgets/SoFlGLArea.h"
 #include "Inventor/Fl/SoAny.h"
+#include "Inventor/Fl/SoFlRenderArea.h"
+#include <Inventor/SoSceneManager.h>
 
 #include <Inventor/SbTime.h>
 #include <Inventor/errors/SoDebugError.h>
@@ -99,12 +101,31 @@ SoFlGLWidgetP::concreteRedraw()
         PUBLIC(this)->sizeChanged(this->glSize);
     }
 
+    // Coin schedules redraws with a sensor whose callback renders and swaps
+    // at once, outside Fl_Gl_Window::draw(): the swap then shows a back
+    // buffer FLTK knows nothing about (an empty or old image, on Wayland
+    // also after a resize). Route those redraws through FLTK instead: the
+    // callback only damages the GL area, and the scene is rendered here.
+    // It is set on every draw because the render area sets its own
+    // callback again when the scene manager changes.
+    if (auto * ra = dynamic_cast<SoFlRenderArea *>(PUBLIC(this))) {
+        if (SoSceneManager * sm = ra->getSceneManager())
+            sm->setRenderCallback(SoFlGLWidgetP::sceneManagerRenderCB, this);
+    }
+
     // Render now, inside Fl_Gl_Window::draw(): FLTK swaps the buffers when
     // draw() returns, so a scheduled (deferred) redraw would leave an empty
     // back buffer on screen.
     this->indraw = true;
     PUBLIC(this)->redraw();
     this->indraw = false;
+}
+
+void
+SoFlGLWidgetP::sceneManagerRenderCB(void * closure, SoSceneManager * /*manager*/)
+{
+    auto * thisp = static_cast<SoFlGLWidgetP *>(closure);
+    if (thisp->currentglarea) thisp->currentglarea->redraw();
 }
 
 SoFlGLArea *

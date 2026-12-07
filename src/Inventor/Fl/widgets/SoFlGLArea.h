@@ -56,6 +56,8 @@ public:
                          const Fl_Mode & format2);
 
     void resize(int x, int y, int w, int h) override;
+    // Redraw scheduled after a resize (see resize()).
+    static void deferredRedrawCB(void * closure);
 
 protected:
     int handle(int event) override;

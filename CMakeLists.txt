@@ -36,7 +36,7 @@ function(report_prepare)
 endfunction(report_prepare)
 
 set(SO${GUI}_MAJOR_VERSION 0)
-set(SO${GUI}_MINOR_VERSION 9)
+set(SO${GUI}_MINOR_VERSION 10)
 set(SO${GUI}_MICRO_VERSION 0)
 set(SO${GUI}_BETA_VERSION)
 set(SO${GUI}_VERSION ${SO${GUI}_MAJOR_VERSION}.${SO${GUI}_MINOR_VERSION}.${SO${GUI}_MICRO_VERSION}${SO${GUI}_BETA_VERSION})
@@ -185,7 +185,7 @@ endif()
 
 find_package(Coin)
 if(NOT Coin_FOUND)
-  MESSAGE(FATAL_ERROR "Found Coin")
+  MESSAGE(FATAL_ERROR "Coin not found: add its install prefix to CMAKE_PREFIX_PATH")
 endif()
 
 set(SO${GUI}_PKG_DEPS "Coin fltk OpenGL")
@@ -194,9 +194,14 @@ set(SO${GUI}_PKG_DEPS "Coin fltk OpenGL")
 # Setup build environment
 # ##########################################################################
 
-if (SO${GUI}_SANITIZE_ADDRES)
-  add_compile_options(-fsanitize=address)
-  add_link_options(-fsanitize=address)
+if (SO${GUI}_SANITIZE_ADDRESS)
+  if (MSVC)
+    add_compile_options(/fsanitize=address)
+  else()
+    # AddressSanitizer, with LeakSanitizer on Linux.
+    add_compile_options(-fsanitize=address -fno-omit-frame-pointer)
+    add_link_options(-fsanitize=address)
+  endif()
 endif()
 
 if(NOT CMAKE_BUILD_TYPE)

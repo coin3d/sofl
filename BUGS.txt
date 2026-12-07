@@ -1,3 +1,28 @@
 =====================================================================
-NOTE: please refer to https://github.com/famorcia/soFL/issues
+NOTE: please report bugs at https://github.com/coin3d/sofl/issues
 =====================================================================
+
+Known issues
+------------
+
+* Material editor (test-code/materialeditor, Mentor 16.3.AttachEditor):
+  Coin warns "glxglue_context_create_software(): Couldn't create GLX
+  context" and "SceneTexture2::render_cb(): render buffer is null" when
+  it renders the preview sphere offscreen. Seen on Wayland and Xvfb.
+
+* Memory leak in the material editor: each SoFlMaterialEditor that is
+  destroyed loses 7 objects (120 bytes each) allocated by the
+  SoGuiMaterialEditor constructor (generated from the common submodule,
+  nodes/MaterialEditor.cpp.in). Found with -DSOFL_SANITIZE_ADDRESS=ON.
+
+* Wayland: after a window is resized by code, the GL area shows a short
+  flicker. The new EGL surface size only applies after the next buffer
+  swap, so SoFl redraws once more 30 ms after the resize.
+
+* A render area inside an Fl_Scroll covers the scrollbars: FLTK does not
+  clip native subwindows (each GL area is one) to the scroll area. Put
+  the render area in a window that clips it and keep the scrollbars
+  outside that window, as test-code/components/scrollview.cpp does.
+
+* Overlay planes are not supported: the overlay methods of the viewers
+  are no-ops.

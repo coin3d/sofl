@@ -173,13 +173,17 @@ SoFlComponent::setBaseWidget(Fl_Window* w)
         if (PRIVATE(this)->icontitle.empty()) {
             this->setIconTitle(this->getDefaultIconTitle());
         }
-        if (w != shell && w->parent() == nullptr) {
-            shell->add(w);
+        if (w != shell) {
+            // The base widget fills the shell and follows its resize, also
+            // when it was already added to the shell while being built
+            // (e.g. the container of the full viewer).
+            if (w->parent() == nullptr)
+                shell->add(w);
             w->resize(0, 0, shell->w(), shell->h());
             shell->resizable(w);
         }
     }
-    else if (PRIVATE(this)->fillsTopLevelParent()) {
+    else if (PRIVATE(this)->fillsParent()) {
         Fl_Window* parent = PRIVATE(this)->parent;
         w->resize(0, 0, parent->w(), parent->h());
         parent->resizable(w);
@@ -199,7 +203,11 @@ SoFlComponent::show()
     }
 
     const SbVec2s storesize = PRIVATE(this)->storesize;
-    if (storesize[0] > 0 && storesize[1] > 0) {
+    // A widget that fills a parent inside a layout (e.g. a grid cell)
+    // takes the parent's size: the stored size would break the fill.
+    const bool fillsInnerParent = PRIVATE(this)->fillsParent() &&
+                                  !PRIVATE(this)->fillsTopLevelParent();
+    if (storesize[0] > 0 && storesize[1] > 0 && !fillsInnerParent) {
         Fl_Window* target = (PRIVATE(this)->embedded &&
                              !PRIVATE(this)->fillsTopLevelParent())
                             ? widget : PRIVATE(this)->parent;
@@ -209,7 +217,17 @@ SoFlComponent::show()
     if (!PRIVATE(this)->embedded && PRIVATE(this)->shelled && PRIVATE(this)->parent) {
         PRIVATE(this)->parent->show();
     }
-    widget->show();
+    Fl_Window* top = widget->top_window();
+    if (widget->parent() && top && top != widget && !top->shown()) {
+        // A subwindow of a window not shown yet is created when its
+        // top-level window is shown. Showing it now does not work on
+        // Wayland when it is nested in another subwindow: it is never
+        // mapped.
+        widget->set_visible();
+    }
+    else {
+        widget->show();
+    }
 
     PRIVATE(this)->realized = true;
     this->sizeChanged(SbVec2s(static_cast<short>(widget->w()),
@@ -341,6 +359,15 @@ SoFlComponent::setSize(const SbVec2s size)
     if (PRIVATE(this)->fillsTopLevelParent()) {
         // The widget follows the window (it is its resizable).
         SoFl::setWidgetSize(PRIVATE(this)->parent, size);
+    }
+    else if (PRIVATE(this)->fillsParent()) {
+        // The parent is inside a layout, which decides its size: the
+        // widget keeps filling it and reports its actual size.
+        PRIVATE(this)->storesize = size;
+        Fl_Window* widget = this->getBaseWidget();
+        this->sizeChanged(SbVec2s(static_cast<short>(widget->w()),
+                                  static_cast<short>(widget->h())));
+        return;
     }
     else if (PRIVATE(this)->embedded) {
         SoFl::setWidgetSize(this->getBaseWidget(), size);

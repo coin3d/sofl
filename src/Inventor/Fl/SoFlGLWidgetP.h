@@ -78,6 +78,9 @@ public:
     void initGL();
     void reshape();
     void concreteRedraw();
+    // Render callback of the scene manager of a render area: asks FLTK to
+    // redraw the GL area instead of rendering at once (see concreteRedraw).
+    static void sceneManagerRenderCB(void * closure, class SoSceneManager * manager);
     void onMouse(int);
     void onKey(int);
 

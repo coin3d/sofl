@@ -1,44 +1,71 @@
-# Use a recent Ubuntu base image
-FROM ubuntu:22.04
+# Build and test SoFl in a clean Ubuntu image, with the same steps as the
+# Linux CI job (.github/workflows/continuous-integration-workflow.yml).
+#
+#   docker build -t sofl .
+#   docker run --rm sofl          # runs the tests on a virtual framebuffer
+#
+# The submodules (src/Inventor/Fl/common is required) must be checked out
+# before building: git submodule update --init --recursive
+FROM ubuntu:24.04
 
-# Evita interazioni durante l'installazione dei pacchetti
 ENV DEBIAN_FRONTEND=noninteractive
 
-# Installa le dipendenze di sistema, compilatore e librerie grafiche
-RUN apt-get update && apt-get install -y \
+# Compiler, build tools, X11 and OpenGL development files, Boost.Test for
+# the unit tests, Xvfb and Mesa software rendering for the tests.
+RUN apt-get update && apt-get install -y --no-install-recommends \
+    ca-certificates \
     git \
     build-essential \
     cmake \
+    ninja-build \
     pkg-config \
-    libglu1-mesa-dev \
     freeglut3-dev \
-    libglew-dev \
+    libglu1-mesa-dev \
+    libboost-test-dev \
     libx11-dev \
     libxext-dev \
     libxft-dev \
     libxinerama-dev \
     libxcursor-dev \
-    libboost-all-dev \
+    libxfixes-dev \
+    libxrender-dev \
+    libfontconfig-dev \
+    xvfb \
+    xauth \
+    libgl1-mesa-dri \
     && rm -rf /var/lib/apt/lists/*
 
+ARG COIN_VERSION=4.0.9
+ARG FLTK_VERSION=1.4.4
 
-RUN git clone --depth 1 --branch v4.0.6 https://github.com/coin3d/coin.git /tmp/coin_source_dir
-RUN cmake -S /tmp/coin_source_dir -B /tmp/coin_source_dir/coin_build_dir -DCOIN_BUILD_TESTS=OFF -DCMAKE_BUILD_TYPE=Release -DCMAKE_CXX_STANDARD=11
-RUN cmake --build /tmp/coin_source_dir/coin_build_dir --target install --config Release -- -j8
-RUN git clone --depth 1 --branch release-1.4.4 https://github.com/fltk/fltk /tmp/fltk_source_dir
-RUN cmake -S /tmp/fltk_source_dir -B /tmp/fltk_source_dir/fltk_build_dir -DCMAKE_BUILD_TYPE=Release -DCMAKE_CXX_STANDARD=11 -DFLTK_BUILD_SHARED_LIBS=ON
-RUN cmake --build /tmp/fltk_source_dir/fltk_build_dir --target install --config Release -- -j8
+# Coin
+RUN git clone --depth 1 --branch v${COIN_VERSION} https://github.com/coin3d/coin.git /tmp/coin \
+    && cmake -S /tmp/coin -B /tmp/coin/build -G Ninja \
+         -DCMAKE_BUILD_TYPE=Release \
+         -DCOIN_BUILD_TESTS=OFF \
+    && cmake --build /tmp/coin/build --target install \
+    && rm -rf /tmp/coin
 
-# Imposta la directory di lavoro
+# FLTK 1.4 (X11 backend, as in the CI)
+RUN git clone --depth 1 --branch release-${FLTK_VERSION} https://github.com/fltk/fltk /tmp/fltk \
+    && cmake -S /tmp/fltk -B /tmp/fltk/build -G Ninja \
+         -DCMAKE_BUILD_TYPE=Release \
+         -DFLTK_BUILD_TEST=OFF \
+         -DFLTK_BUILD_EXAMPLES=OFF \
+         -DFLTK_BUILD_SHARED_LIBS=ON \
+         -DFLTK_BACKEND_WAYLAND=OFF \
+    && cmake --build /tmp/fltk/build --target install \
+    && rm -rf /tmp/fltk
+
 WORKDIR /app
-
-# Copia i file del progetto nel container
 COPY . .
 
-# Crea una directory di build
-RUN ls -latr && \
-    cmake -S . -B cmake_build_dir -G "Unix Makefiles" -DCMAKE_BUILD_TYPE=Release -DCMAKE_INSTALL_PREFIX=cmake_install_dir && \
-    cmake --build cmake_build_dir --target install --config Release -- -j4
+# Configure, build and install SoFl with the test programs and tests;
+# the tests run when the container starts (they need Xvfb).
+RUN SOFL_CI_TESTS=OFF .github/scripts/build-and-test.sh ON \
+    && cmake -S . -B cmake_build_dir -DSOFL_BUILD_TESTS=ON -DSOFL_BUILD_UNIT_TESTS=ON \
+    && cmake --build cmake_build_dir --parallel
 
-# Comando di default (puoi cambiarlo per eseguire i test)
-# CMD ["ctest", "--test-dir", "build", "--output-on-failure"]
+ENV LIBGL_ALWAYS_SOFTWARE=1 FLTK_BACKEND=x11
+CMD ["xvfb-run", "-a", "--server-args=-screen 0 1280x1024x24 -nolisten tcp", \
+     "ctest", "--test-dir", "cmake_build_dir", "--output-on-failure", "--timeout", "300"]

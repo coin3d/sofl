@@ -52,23 +52,6 @@
 #include <Inventor/nodes/SoCone.h>
 #include <Inventor/Fl/SoFl.h>
 #include <Inventor/Fl/viewers/SoFlExaminerViewer.h>
-#ifdef sun
-#include <Inventor/nodes/SoColorIndex.h>
-#include <Inventor/actions/SoSearchAction.h>
-#endif
-
-#ifdef sun
-
-#ifdef __cplusplus
-eWxern "C" {
-#endif
-eWxern int glXIsOverlayTGS(void);
-#ifdef __cplusplus
-}
-#endif
-
-# pragma weak           glXIsOverlayTGS
-#endif
 
 
 static const char *overlayScene = "\
@@ -108,50 +91,7 @@ main(int , char **argv)
     SbColor color(.5, 1, .5);
     SoFlExaminerViewer *myViewer = new SoFlExaminerViewer(myWindow);
 
-#ifdef sun
-    if (!glXIsOverlayTGS)
-   {
-     long value;
-     int num;
-                   // Get overlay colormap size
-     int colorMapSize = myViewer->getOverlayColorMapSize();
-
-                   // Code which gets a handle to the SoColorIndex node
-     SoSearchAction searchAction;
-     searchAction.setType(SoColorIndex::getClassTypeId());
-     searchAction.setInterest(SoSearchAction::FIRST);
-     scene->ref();
-     searchAction.apply(scene);
-     SoPath *path = searchAction.getPath();
-     if (path)
-     {
-       int zi;
-       for (zi=0;zi<path->getLength();zi++)
-       {
-         SoNode *child;
-         SoType type1;
- 
-         child = path->getNode(zi);
-         type1 = child->getTypeId();
-         if (type1 == SoColorIndex::getClassTypeId())
-         {
-           num = ((SoColorIndex *)child)->index.getNum();
-           value = ((SoColorIndex *)child)->index[0];
-
-                   // Modify the index to the high end of the colormap
-           ((SoColorIndex *)child)->index.set1Value(0,
-           colorMapSize-1-value);
-         }
-       }
-     }
-                   // Set the overlay colormap with the color we want
-     myViewer->setOverlayColorMap(colorMapSize-1-value, 1, &color);
-   }
-   else
-     myViewer->setOverlayColorMap(1, 1, &color);
-#else
     myViewer->setOverlayColorMap(1, 1, &color);
-#endif
 
     myViewer->setSceneGraph(new SoCone);
     myViewer->setOverlaySceneGraph(scene);
@@ -159,9 +99,8 @@ main(int , char **argv)
 
     // Show the viewer and loop forever
     myViewer->show();
-    //WxRealizeWidget(myWindow);
+    SoFl::show(myWindow);
     SoFl::mainLoop();
-    scene->unref();
     delete myViewer;
     SoFl::done();
     return 0;

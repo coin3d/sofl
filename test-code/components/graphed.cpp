@@ -30,40 +30,33 @@
  * OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 \**************************************************************************/
 
+// Scene graph editor test.
+// NOTE: not built. SoFlGraphEditor is not part of SoFl yet (see backlog
+// item B.01 in PIANO_REVIEW_SRC.txt); add this program to
+// CMakeLists.txt once the component exists.
+// Usage: graphed [file.iv]
+
 #include <Inventor/Fl/SoFl.h>
 #include <Inventor/Fl/SoFlGraphEditor.h>
-// #include <Inventor/Fl/SoFlExaminerViewer.h>
 
-#include "computils.h"
-
-// *************************************************************************
+#include "common/get_scene_graph.h"
 
 int
-main(
-  int argc,
-  char ** argv )
+main(int argc, char ** argv)
 {
-  wxWidget * window = SoFl::init( argv[0] );
+  SoFl::init(argv[0]);
 
-  SoNode * root = get_scene_graph( argc, argv );
-  if ( ! root )
-    return -1;
-
-//  SoFlExaminerViewer * examinerviewer = new SoFlExaminerViewer( window );
-//  examinerviewer->setSceneGraph( root );
-//  examinerviewer->show();
+  SoSeparator * root = get_scene_graph(argc, argv);
+  if (!root) return 1;
+  root->ref();
 
   SoFlGraphEditor * grapheditor = new SoFlGraphEditor;
-  grapheditor->setSceneGraph( root );
+  grapheditor->setSceneGraph(root);
   grapheditor->show();
 
-//  SoFl::show( window );
   SoFl::mainLoop();
 
-//  delete examinerviewer;
   delete grapheditor;
-
+  root->unref();
   return 0;
-} // main()
-
-// *************************************************************************
+}

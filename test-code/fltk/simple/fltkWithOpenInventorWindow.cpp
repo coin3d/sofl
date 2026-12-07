@@ -102,27 +102,21 @@ void toggle_double(Fl_Widget *wid, void *data) {
 
     Fl_Gl_Window *glwin = (Fl_Gl_Window*)data;
     add_output("push  Fl_Gl_Window::pixels_per_unit()=%.1f\n", glwin->pixels_per_unit());
-    /*
-    int flags = glwin->mode();
-    if (doublebuff) flags |= FL_DOUBLE; else flags &= ~FL_DOUBLE;
-    glwin->reset();
-    glwin->hide();
-    glwin->mode(flags);
-    glwin->show();
-    //*/
 }
 
 
 Fl_Text_Display *output; // shared between output_win() and add_output()
 
-void output_win(Fl_Window *gl)
+// The text output on the right of the GL area. Returns the button that
+// toggles double buffering; its user data is set to the GL window later.
+Fl_Light_Button *output_win()
 {
   output = new Fl_Text_Display(300,0,500, 280);
   Fl_Light_Button *lb = new Fl_Light_Button(300, 280, 500, 20, "Double-Buffered");
   lb->callback(toggle_double);
-  lb->user_data(gl);
   lb->value(1);
   output->buffer(new Fl_Text_Buffer());
+  return lb;
 }
 
 
@@ -161,9 +155,13 @@ void add_widgets(Fl_Window *g) {
 int main(int argc, char **argv) {
     Fl::use_high_res_GL(1);
     Fl_Window *topwin = new Fl_Window(800, 300);
+    // The side widgets are created first: a render area that is the only
+    // child of a top-level window fills it, while here it takes the left
+    // 300x300 part.
+    Fl_Light_Button *lb = output_win();
     auto *win = buildFlRenderArea(topwin,0, 0, 300, 300);
     win->getGLWidget()->end();
-    output_win(win->getGLWidget());
+    lb->user_data(win->getGLWidget());
     add_widgets(win->getGLWidget());
     topwin->end();
     topwin->resizable(win->getGLWidget());

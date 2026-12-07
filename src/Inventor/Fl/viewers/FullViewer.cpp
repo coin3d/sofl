@@ -79,8 +79,12 @@ public:
 
     void resize(int x, int y, int w, int h) override
     {
+        const bool sized = (w != this->w() || h != this->h());
         Fl_Window::resize(x, y, w, h);
         if (viewer) viewer->layout();
+        // No expose event for subwindows on Wayland: redraw the trims and
+        // the wheel labels at the new size.
+        if (sized) this->redraw();
     }
 
     void draw() override

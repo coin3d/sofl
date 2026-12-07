@@ -40,7 +40,7 @@ endif()
 # on Linux, the runner desktop on Windows (with Mesa llvmpipe) and macOS.
 add_executable(test_sofl_interactive interactive/InteractiveViewerCheck.cpp)
 target_link_libraries(test_sofl_interactive SoFl)
-foreach(viewer examiner plane)
+foreach(viewer examiner plane examiner-shell)
     add_test(NAME test_sofl_interactive_${viewer}
              COMMAND test_sofl_interactive ${viewer})
     set_tests_properties(test_sofl_interactive_${viewer} PROPERTIES TIMEOUT 120)

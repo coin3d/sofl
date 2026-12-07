@@ -30,32 +30,36 @@
  * OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 \**************************************************************************/
 
+#include <cstring>
+
 #include <Inventor/Fl/SoFl.h>
-#include <Inventor/Fl/viewers/SoFlPlaneViewer.h>
+#include <Inventor/Fl/viewers/SoFlExaminerViewer.h>
+#include <Inventor/nodes/SoCone.h>
 
-#include "computils.h"
+#include <FL/Fl_Window.H>
 
-// *************************************************************************
-
-int
-main(
-  int argc,
-  char ** argv )
+// Checks that a viewer built without decorations scales correctly with
+// its window, and that turning the decorations on later works too.
+// Usage: decoration [--on]
+int main(int argc, char ** argv)
 {
-  Fl_Window * window = SoFl::init( argv[0] );
+  const bool decorate = argc > 1 && std::strcmp(argv[1], "--on") == 0;
 
-  SoNode * root = get_scene_graph( argc, argv );
-  if ( ! root ) return -1;
+  Fl_Window * window = SoFl::init(argv[0]);
 
-  SoFlPlaneViewer * viewer = new SoFlPlaneViewer();
-  viewer->setSceneGraph( root );
+  SoFlExaminerViewer * viewer = new SoFlExaminerViewer
+    (window, "Examiner Viewer", TRUE,
+     SoFlFullViewer::BUILD_NONE);
+
+  viewer->setSceneGraph(new SoCone);
+  if (decorate) viewer->setDecoration(TRUE);
   viewer->show();
-  // SoFl::show( window );
+  SoFl::show(window);
+
+  window->size(500, 500);
 
   SoFl::mainLoop();
 
   delete viewer;
   return 0;
-} // main()
-
-// *************************************************************************
+}

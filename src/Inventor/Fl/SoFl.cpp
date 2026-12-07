@@ -304,11 +304,6 @@ void
 SoFl::done()
 {
     SoFlP::finish();
-#if 0 // FIXME: These methods exist in TGS Inventor. We should add
-    // them, and then call them from here. 20060210 kyrah
-    SoInteraction::finish();
-    SoNodeKit::finish();
-#endif
     SoDB::finish();
 }
 

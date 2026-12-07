@@ -118,11 +118,16 @@ SoFlComponentP::invokeVisibilityCallbacks(SbBool visible)
 #undef PUBLIC
 
 bool
-SoFlComponentP::fillsTopLevelParent() const
+SoFlComponentP::fillsParent() const
 {
     return this->parent && this->widget &&
            this->parent != this->widget &&
-           this->parent->parent() == nullptr &&
            this->parent->children() == 1 &&
            this->parent->child(0) == this->widget;
+}
+
+bool
+SoFlComponentP::fillsTopLevelParent() const
+{
+    return this->fillsParent() && this->parent->parent() == nullptr;
 }

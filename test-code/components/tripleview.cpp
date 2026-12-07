@@ -46,11 +46,15 @@
 
 /***********************************************************************/
 
+// Three render areas showing the same animated scene from different
+// directions, laid out with an Fl_Grid: one tall view on the left and
+// two stacked views on the right.
+// Usage: tripleview [file.iv]
+
+#include <cmath>
+
 #include <Inventor/Fl/SoFl.h>
 #include <Inventor/Fl/SoFlRenderArea.h>
-#include <Inventor/Fl/viewers/SoFlExaminerViewer.h>
-#include <Inventor/SoDB.h>
-#include <Inventor/nodes/SoCone.h>
 #include <Inventor/nodes/SoCube.h>
 #include <Inventor/nodes/SoDirectionalLight.h>
 #include <Inventor/nodes/SoGroup.h>
@@ -61,166 +65,125 @@
 #include <Inventor/nodes/SoSphere.h>
 #include <Inventor/nodes/SoTranslation.h>
 #include <Inventor/sensors/SoTimerSensor.h>
-#include <Inventor/actions/SoGLRenderAction.h>
-#include <FL/gbsizer.h>
 
 #include <FL/Fl.H>
+#include <FL/Fl_Grid.H>
+#include <FL/Fl_Window.H>
 
-#include "Inventor/Fl/SoFlInternal.h"
+#include "common/get_scene_graph.h"
 
-/***********************************************************************/
-
-// Timer callback function will rotate the scene according to the
-// current time.
+// Rotates the scene according to the current time.
 static void
-timer_callback(void * data, SoSensor * sensor)
+timer_callback(void * data, SoSensor *)
 {
-    static SbTime t = SbTime::getTimeOfDay().getValue();
-    SbTime timediff = SbTime::getTimeOfDay() - t;
+    static const SbTime start = SbTime::getTimeOfDay();
+    const double t = (SbTime::getTimeOfDay() - start).getValue();
 
-    SbRotation rotx(SbVec3f(1, 0, 0), 0.5 * timediff.getValue());
-    SbRotation roty(SbVec3f(0, 1, 0), timediff.getValue());
-    SbRotation rotz(SbVec3f(0, 0, 1), 1.5 * timediff.getValue());
-    SoRotation * scenerotate = (SoRotation *)data;
-    scenerotate->rotation.setValue(rotx * roty * rotz);
+    SbRotation rotx(SbVec3f(1, 0, 0), float(0.5 * t));
+    SbRotation roty(SbVec3f(0, 1, 0), float(t));
+    SbRotation rotz(SbVec3f(0, 0, 1), float(1.5 * t));
+    static_cast<SoRotation *>(data)->rotation.setValue(rotx * roty * rotz);
 }
 
-// Make a Fl renderarea as a child widget of viewparent, adding the
-// scene under common and a camera with the given orientation.
-void
-add_view(Fl_Window * viewparent, SoGroup * common, SbRotation cameraorientation)
+// Creates a render area in a new cell of the grid, showing the common
+// scene through a camera with the given orientation.
+static SoFlRenderArea *
+add_view(Fl_Grid * grid, int row, int col, int rowspan,
+         SoGroup * common, SbRotation cameraorientation)
 {
-    SoSeparator * root = new SoSeparator;
+    // Each render area gets its own container window, so that it fills
+    // its grid cell.
+    grid->begin();
+    Fl_Window * cell = new Fl_Window(0, 0, 100, 100);
+    cell->end();
+    grid->end();
+    grid->widget(cell, row, col, rowspan, 1, FL_GRID_FILL);
 
+    SoSeparator * root = new SoSeparator;
     SoPerspectiveCamera * camera = new SoPerspectiveCamera;
     camera->orientation = cameraorientation;
     root->addChild(camera);
-
     root->addChild(common);
 
-    std::cerr<<"-----------------------------------\n";
-    std::cerr<<dumpWindowData(viewparent)<<std::endl;
-    std::cerr<<"-----------------------------------\n";
-
-    SoFlRenderArea * area = new SoFlRenderArea(viewparent);
-    // SoFlExaminerViewer * area = new SoFlExaminerViewer(viewparent);
+    SoFlRenderArea * area = new SoFlRenderArea(cell);
     area->setSceneGraph(root);
-    std::cerr<<"-------AFTER-----------------\n";
-    std::cerr<<dumpWindowData(viewparent)<<std::endl;
-    std::cerr<<"-----------------------------------\n";
-
-#ifndef __COIN__
-    // IMPORTANT: make sure each GL context has a unique cache context
-  // id.  this is needed for TGS/SGI Inventor. Coin handles this
-  // automatically.
-  static uint32_t contextcnt = 0;
-  area->getGLRenderAction()->setCacheContext(contextcnt++);
-#endif // !__COIN__
-
     camera->viewAll(root, area->getViewportRegion());
+    area->show();
+    return area;
 }
 
-/***********************************************************************/
-
-// Define a new application type
-class MyApp : public wxApp
+static SoGroup *
+build_default_scene()
 {
-public:
+    SoGroup * group = new SoGroup;
 
-    virtual bool OnInit()  {
-        if ( !wxApp::OnInit() )
-            return false;
+    SoMaterial * mat = new SoMaterial;
+    mat->diffuseColor.setValue(1, 1, 0);
+    group->addChild(mat);
+    group->addChild(new SoCube);
 
-        // Initialize system.
+    mat = new SoMaterial;
+    mat->diffuseColor.setValue(0, 0, 1);
+    group->addChild(mat);
 
-        Fl_Window * parent = new wxFrame(0,wxID_ANY, "");
-        SoFl::init(parent);
+    SoTranslation * trans = new SoTranslation;
+    trans->translation.setValue(0, 0, 1);
+    group->addChild(trans);
 
-        wxPanel* view0;
-        wxPanel* view1;
-        wxPanel* view2;
+    SoSphere * sphere = new SoSphere;
+    sphere->radius = 0.5;
+    group->addChild(sphere);
+    return group;
+}
 
-        wxGridBagSizer* gbSizer2;
-        gbSizer2 = new wxGridBagSizer( 0, 0 );
-        gbSizer2->SetFlexibleDirection( wxBOTH );
-        gbSizer2->SetNonFlexibleGrowMode( wxFLEX_GROWMODE_SPECIFIED );
+int
+main(int argc, char ** argv)
+{
+    Fl_Window * window = SoFl::init(argv[0]);
+    window->size(600, 400);
+    window->begin();
+    Fl_Grid * grid = new Fl_Grid(0, 0, 600, 400);
+    grid->layout(2, 2, 5, 5);
+    grid->end();
+    window->resizable(grid);
+    window->end();
 
-        const int border_size = 5;
-        view0 = new wxPanel(parent);
-        gbSizer2->Add( view0, wxGBPosition( 0, 0 ), wxGBSpan( 2, 1 ), wxEXPAND | wxALL, border_size );
+    // The part of the scene graph shared by the three views.
+    SoGroup * commonroot = new SoGroup;
+    commonroot->ref();
+    SoDirectionalLight * light = new SoDirectionalLight;
+    light->direction.setValue(-0.5f, -0.5f, -0.8f);
+    commonroot->addChild(light);
+    SoRotation * scenerotate = new SoRotation;
+    commonroot->addChild(scenerotate);
 
-        view1 = new wxPanel( parent);
-        wxBoxSizer* b_s = new wxBoxSizer(wxHORIZONTAL);
-        b_s->Add(view1, 1,wxALL | wxEXPAND,0);
-        gbSizer2->Add( b_s, wxGBPosition( 0, 1 ), wxGBSpan( 1, 1 ), wxEXPAND | wxALL, border_size );
-
-        view2 = new wxPanel( parent);
-        wxBoxSizer* b_s1 = new wxBoxSizer(wxHORIZONTAL);
-        b_s1->Add(view2, 1,wxALL | wxEXPAND,0);
-        gbSizer2->Add( b_s1, wxGBPosition( 1, 1 ), wxGBSpan( 1, 1 ), wxEXPAND | wxALL, border_size );
-
-        gbSizer2->AddGrowableRow(0);
-        gbSizer2->AddGrowableCol(0);
-        gbSizer2->AddGrowableCol(1);
-        gbSizer2->AddGrowableRow(1);
-
-        // Construct the common part of the scenegraph.
-
-        SoGroup * commonroot = new SoGroup;
-        SoDirectionalLight * light = new SoDirectionalLight;
-        light->direction.setValue(-0.5f, -0.5f, -0.8f);
-        commonroot->addChild(light);
-        SoRotation * scenerotate = new SoRotation;
-        commonroot->addChild(scenerotate);
-
-        if (argc == 2) {
-            SoInput in;
-            in.openFile(argv[1]);
-            SoSeparator * fileroot = SoDB::readAll(&in);
-            if (!fileroot) exit(1);
-            commonroot->addChild(fileroot);
-        }
-        else {
-            SoMaterial * mat = new SoMaterial;
-            mat->diffuseColor.setValue(1, 1, 0);
-            commonroot->addChild(mat);
-
-            SoCube * cube = new SoCube;
-            commonroot->addChild(cube);
-
-            mat = new SoMaterial;
-            mat->diffuseColor.setValue(0, 0, 1);
-            commonroot->addChild(mat);
-
-            SoTranslation * trans = new SoTranslation;
-            trans->translation.setValue(0, 0, 1);
-            commonroot->addChild(trans);
-
-            SoSphere * sphere = new SoSphere;
-            sphere->radius = 0.5;
-            commonroot->addChild(sphere);
-        }
-
-        // Add the 3 renderareas.
-        add_view(view0, commonroot, SbRotation(SbVec3f(0, 0, 1), 0));
-        add_view(view1, commonroot, SbRotation(SbVec3f(0, 1, 0), float(M_PI / 2.0)));
-        add_view(view2, commonroot, SbRotation(SbVec3f(1, 0, 0), float(-M_PI / 2.0)));
-
-        // Set up a timer callback to do a simple animation.
-
-        SoTimerSensor ts(timer_callback, scenerotate);
-        ts.setInterval(0.02f); // max 50 fps
-        ts.schedule();
-
-        // Map window and start event loop.
-        parent->SetSizer( gbSizer2 );
-        parent->Layout();
-
-        SoFl::show(parent);
-        SoFl::mainLoop();
-        exit(0);  // TODO: check error on exit!
-        return true;
+    if (argc > 1) {
+        SoSeparator * fileroot = get_scene_graph(argc, argv);
+        if (!fileroot) return 1;
+        commonroot->addChild(fileroot);
     }
-};
+    else {
+        commonroot->addChild(build_default_scene());
+    }
 
-wxIMPLEMENT_APP(MyApp);
+    SoFlRenderArea * views[3];
+    views[0] = add_view(grid, 0, 0, 2, commonroot,
+                        SbRotation(SbVec3f(0, 0, 1), 0));
+    views[1] = add_view(grid, 0, 1, 1, commonroot,
+                        SbRotation(SbVec3f(0, 1, 0), float(M_PI / 2.0)));
+    views[2] = add_view(grid, 1, 1, 1, commonroot,
+                        SbRotation(SbVec3f(1, 0, 0), float(-M_PI / 2.0)));
+
+    // A simple animation.
+    SoTimerSensor ts(timer_callback, scenerotate);
+    ts.setInterval(0.02f); // at most 50 fps
+    ts.schedule();
+
+    SoFl::show(window);
+    SoFl::mainLoop();
+
+    ts.unschedule();
+    for (SoFlRenderArea * v : views) delete v;
+    commonroot->unref();
+    return 0;
+}

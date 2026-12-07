@@ -33,9 +33,7 @@
 #include <Inventor/Fl/SoFl.h>
 #include <Inventor/Fl/SoFlRenderArea.h>
 
-#define protected public
 #include <Inventor/Fl/viewers/SoFlFullViewer.h>
-#undef protected
 
 #include <Inventor/nodes/SoPerspectiveCamera.h>
 #include <Inventor/nodes/SoDirectionalLight.h>
@@ -44,6 +42,16 @@
 #include <FL/Fl.H>
 
 #include "common/get_scene_graph.h"
+
+// SoFlFullViewer has a protected constructor: it is meant to be
+// subclassed. This minimal subclass shows the bare full viewer.
+class FullViewer : public SoFlFullViewer {
+public:
+    explicit FullViewer(Fl_Window * parent)
+        : SoFlFullViewer(parent, "Renderarea demonstration", FALSE,
+                         SoFlFullViewer::BUILD_ALL, SoFlViewer::BROWSER,
+                         TRUE) {}
+};
 
 int main()
 {
@@ -57,13 +65,7 @@ int main()
     SoSeparator* userroot = get_scene_graph();
     root->addChild(userroot);
 
-    SoFlFullViewer* renderarea =
-        new SoFlFullViewer(window,
-                           "Renderarea demonstration",
-                           FALSE,
-                           SoFlFullViewer::BUILD_ALL,
-                           SoFlViewer::BROWSER,
-                           TRUE);
+    SoFlFullViewer* renderarea = new FullViewer(window);
     camera->viewAll(userroot, renderarea->getViewportRegion());
     renderarea->setSceneGraph(root);
     renderarea->setBackgroundColor(SbColor(0.0f, 0.2f, 0.3f));

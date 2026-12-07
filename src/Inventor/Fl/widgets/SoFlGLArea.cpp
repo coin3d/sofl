@@ -56,7 +56,10 @@ SoFlGLArea::SoFlGLArea(Fl_Window *parent,
         SoFlInternal::addToParent(parent, this);
 }
 
-SoFlGLArea::~SoFlGLArea() = default;
+SoFlGLArea::~SoFlGLArea()
+{
+    Fl::remove_timeout(SoFlGLArea::deferredRedrawCB, this);
+}
 
 bool
 SoFlGLArea::isGLFeatureAvailable(const Fl_Mode & format, Fl_Mode feature)
@@ -78,13 +81,39 @@ SoFlGLArea::draw()
     }
 
     widget_p->concreteRedraw();
+
+    // FLTK widgets placed inside the GL window are drawn over the scene.
+    if (this->children() > 0)
+        Fl_Gl_Window::draw();
 }
 
 void
 SoFlGLArea::resize(int x, int y, int w, int h)
 {
+    const bool sized = (w != this->w() || h != this->h());
     Fl_Gl_Window::resize(x, y, w, h);
     widget_p->reshape();
+    if (sized) {
+        // On Wayland a subwindow gets no expose event after a resize, so
+        // redraw explicitly (on X11 the server sends the expose event).
+        this->redraw();
+        // On Wayland the new size of the EGL surface applies only from the
+        // buffer after the next swap: the frame drawn right after the
+        // resize can stay on screen with the old size (a smaller canvas
+        // and a black or grey area) until something else redraws. Redraw
+        // again a couple of frames later.
+        Fl::remove_timeout(SoFlGLArea::deferredRedrawCB, this);
+        Fl::add_timeout(0.03, SoFlGLArea::deferredRedrawCB, this);
+    }
+}
+
+void
+SoFlGLArea::deferredRedrawCB(void * closure)
+{
+    auto * area = static_cast<SoFlGLArea *>(closure);
+    area->redraw();
+    if (Fl_Window * parent = area->window())
+        parent->redraw();
 }
 
 int

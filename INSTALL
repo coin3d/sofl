@@ -1,6 +1,18 @@
 Cookbook Procedure
 ==================
 
+  0) get the sources with their submodules
+
+    $ git clone --recursive https://github.com/coin3d/sofl.git
+    $ cd sofl
+
+    If the repository was cloned without --recursive:
+
+    $ git submodule update --init --recursive
+
+    src/Inventor/Fl/common is required; cpack.d and data are used only
+    for packaging and by some examples.
+
   1) set up and enter a build directory
 
     $ mkdir build && cd build
@@ -9,24 +21,44 @@ Cookbook Procedure
 
     $ cmake ..
 
-    For setting an installation different from /usr/local add to cmake option:
-    -DCMAKE_INSTALL_PREFIX=<your installation path /usr/local is the default>
+    SoFl needs FLTK 1.4, Coin and OpenGL. If FLTK or Coin are not in a
+    default path, add their install prefixes:
+    -DCMAKE_PREFIX_PATH="/path/to/fltk;/path/to/coin"
 
-    If fltk is not in a default path add to cmake the option:
-    -DCMAKE_PREFIX_PATH=</path/to/fltk>
+    For an installation directory other than /usr/local:
+    -DCMAKE_INSTALL_PREFIX=<your installation path>
 
     e.g.:
     cmake -DCMAKE_INSTALL_PREFIX=/opt/SoFl -DCMAKE_PREFIX_PATH=/opt/fltk ..
     This will install sofl in /opt/SoFl and will use the fltk at /opt/fltk
 
-  4) compile and install
+    Options (default OFF):
+    -DSOFL_BUILD_TESTS=ON        build the example programs in test-code
+    -DSOFL_BUILD_UNIT_TESTS=ON   build the tests in testsuite (the unit
+                                 tests need Boost unit_test_framework)
 
-    $ make
-    $ sudo make install
+  3) compile and install
 
-Note
+    $ cmake --build .
+    $ sudo cmake --install .
+
+  4) run the tests (optional, with SOFL_BUILD_UNIT_TESTS=ON)
+
+    $ ctest
+
+    The tests open windows, so they need a display. Without one, use a
+    virtual framebuffer:
+
+    $ FLTK_BACKEND=x11 xvfb-run -a ctest
+
+Using SoFl
 ==================
 
-cpack.d and data are subrepo if required you can update them after clone using the following command
+  CMake:
 
-  $ git submodule update --init --recursive
+    find_package(SoFl CONFIG REQUIRED)
+    target_link_libraries(myapp SoFl::SoFl)
+
+  pkg-config (Linux, macOS, MinGW):
+
+    $ pkg-config --cflags --libs SoFl

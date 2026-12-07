@@ -37,6 +37,7 @@
 #include <Inventor/sensors/SoSensorManager.h>
 
 #include <FL/Fl_Window.H>
+#include <FL/filename.H>
 
 #include <cassert>
 
@@ -97,7 +98,10 @@ SoFlP::buildMainWindow(const char* title, const char* classname)
     }
 
     auto w = new Fl_Window(640, 480);
-    w->copy_label(title ? title : "SoFl");
+    // Applications usually pass argv[0]: show only the program name, not
+    // its full path.
+    const char* name = (title && title[0]) ? fl_filename_name(title) : nullptr;
+    w->copy_label((name && name[0]) ? name : "SoFl");
     if (classname)
         w->xclass(classname);
     // Leave the window as current group: applications usually add

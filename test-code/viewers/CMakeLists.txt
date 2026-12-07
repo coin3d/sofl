@@ -1,8 +1,4 @@
-executable(bottomtrim SOURCES bottomtrim.cpp LIBS SoFl)
-
-executable(lefttrim  SOURCES lefttrim.cpp LIBS SoFl)
-
-executable(righttrim  SOURCES righttrim.cpp LIBS SoFl)
+executable(trims SOURCES trims.cpp LIBS SoFl)
 
 executable(fullviewer SOURCES fullviewer.cpp LIBS SoFl)
 
