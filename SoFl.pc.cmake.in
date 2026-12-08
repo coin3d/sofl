@@ -15,8 +15,8 @@ Description: @PROJECT_DESCRIPTION@
 Version: @PROJECT_VERSION@
 Requires: @SOFL_PKG_DEPS@
 Conflicts:
-Libs: -L${libdir} @SOFL_PKG_LIBS@
-Cflags: -I${includedir} @SOFL_PKG_FLAGS@
+Libs: -L${libdir} @SOFL_PKG_LIBS@ @SOFL_PKG_DEPS_LIBS@
+Cflags: -I${includedir} @SOFL_PKG_FLAGS@ @SOFL_PKG_DEPS_CFLAGS@
 
 frameworkdir=@frameworkdir@
-fltk_version=@fltk_VERSION_MAJOR@.@fltk_VERSION_MINOR@.@fltk_VERSION_PATCH@
+fltk_version=@FLTK_VERSION@

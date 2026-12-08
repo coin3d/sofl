@@ -188,7 +188,144 @@ if(NOT Coin_FOUND)
   MESSAGE(FATAL_ERROR "Coin not found: add its install prefix to CMAKE_PREFIX_PATH")
 endif()
 
-set(SO${GUI}_PKG_DEPS "Coin fltk OpenGL")
+# ############################################################################
+# Dependencies of the pkg-config file SoFl.pc
+# ############################################################################
+# A dependency goes in "Requires" only when pkg-config finds its own .pc
+# file, with the version CMake found; otherwise its flags go in "Cflags"
+# and "Libs":
+# - FLTK installs no .pc file: its flags come from fltk-config, or from its
+#   CMake targets when fltk-config is missing or is another FLTK version.
+# - Coin installs Coin.pc, but not every distribution ships it (e.g. the
+#   Debian/Ubuntu package libcoin-dev): use the Coin::Coin target then.
+# - OpenGL: the .pc file of libglvnd is "gl".
+
+# Appends the include directories and the library of an imported target to
+# the variables named by cflags_var and libs_var.
+function(sofl_pkg_flags_from_target target cflags_var libs_var)
+  set(cflags ${${cflags_var}})
+  set(libs ${${libs_var}})
+  get_target_property(include_dirs ${target} INTERFACE_INCLUDE_DIRECTORIES)
+  if(include_dirs)
+    foreach(dir IN LISTS include_dirs)
+      if(NOT dir IN_LIST CMAKE_CXX_IMPLICIT_INCLUDE_DIRECTORIES)
+        list(APPEND cflags "-I${dir}")
+      endif()
+    endforeach()
+  endif()
+  # The import library on Windows (MinGW), the library elsewhere. A target
+  # can be imported in several configurations (e.g. Coin installed in Debug
+  # and Release): take the one of the SoFl build, else a release one.
+  set(library)
+  get_target_property(imported_configs ${target} IMPORTED_CONFIGURATIONS)
+  if(NOT imported_configs)
+    set(imported_configs)
+  endif()
+  set(configs)
+  if(CMAKE_BUILD_TYPE)
+    string(TOUPPER "${CMAKE_BUILD_TYPE}" build_type)
+    list(APPEND configs ${CMAKE_MAP_IMPORTED_CONFIG_${build_type}} ${build_type})
+  endif()
+  list(APPEND configs RELEASE RELWITHDEBINFO MINSIZEREL NOCONFIG NONE ${imported_configs})
+  list(REMOVE_DUPLICATES configs)
+  set(candidates)
+  foreach(config IN LISTS configs)
+    string(TOUPPER "${config}" config)
+    if(config IN_LIST imported_configs)
+      list(APPEND candidates ${config})
+    endif()
+  endforeach()
+  foreach(suffix IN ITEMS ${candidates} "")
+    if(suffix)
+      set(suffix "_${suffix}")
+    endif()
+    foreach(property IMPORTED_IMPLIB IMPORTED_LOCATION)
+      get_target_property(library ${target} ${property}${suffix})
+      if(library)
+        break()
+      endif()
+    endforeach()
+    if(library)
+      break()
+    endif()
+  endforeach()
+  if(library)
+    list(APPEND libs "${library}")
+  endif()
+  set(${cflags_var} ${cflags} PARENT_SCOPE)
+  set(${libs_var} ${libs} PARENT_SCOPE)
+endfunction()
+
+set(SO${GUI}_PKG_DEPS)
+set(SO${GUI}_PKG_DEPS_CFLAGS)
+set(SO${GUI}_PKG_DEPS_LIBS)
+find_package(PkgConfig QUIET)
+
+# Coin
+if(PKG_CONFIG_FOUND)
+  pkg_check_modules(SOFL_PC_COIN QUIET Coin)
+endif()
+if(SOFL_PC_COIN_FOUND AND SOFL_PC_COIN_VERSION VERSION_EQUAL Coin_VERSION)
+  list(APPEND SO${GUI}_PKG_DEPS Coin)
+else()
+  sofl_pkg_flags_from_target(Coin::Coin SO${GUI}_PKG_DEPS_CFLAGS SO${GUI}_PKG_DEPS_LIBS)
+endif()
+
+# FLTK
+find_program(SOFL_FLTK_CONFIG_EXECUTABLE fltk-config
+             HINTS "${FLTK_DIR}/../../bin" "${FLTK_DIR}/../../../bin" "${FLTK_DIR}/../bin")
+mark_as_advanced(SOFL_FLTK_CONFIG_EXECUTABLE)
+set(SOFL_FLTK_CONFIG_VERSION)
+if(SOFL_FLTK_CONFIG_EXECUTABLE)
+  execute_process(COMMAND "${SOFL_FLTK_CONFIG_EXECUTABLE}" --version
+                  OUTPUT_VARIABLE SOFL_FLTK_CONFIG_VERSION
+                  OUTPUT_STRIP_TRAILING_WHITESPACE ERROR_QUIET)
+endif()
+if(SOFL_FLTK_CONFIG_VERSION AND SOFL_FLTK_CONFIG_VERSION VERSION_EQUAL FLTK_VERSION)
+  execute_process(COMMAND "${SOFL_FLTK_CONFIG_EXECUTABLE}" --use-gl --cxxflags
+                  OUTPUT_VARIABLE fltk_cflags OUTPUT_STRIP_TRAILING_WHITESPACE)
+  execute_process(COMMAND "${SOFL_FLTK_CONFIG_EXECUTABLE}" --use-gl --ldflags
+                  OUTPUT_VARIABLE fltk_libs OUTPUT_STRIP_TRAILING_WHITESPACE)
+  # Keep only the include paths and definitions: --cxxflags also returns
+  # the compiler flags FLTK was built with.
+  separate_arguments(fltk_cflags UNIX_COMMAND "${fltk_cflags}")
+  foreach(flag IN LISTS fltk_cflags)
+    if(flag MATCHES "^-I(.*)$")
+      if(NOT CMAKE_MATCH_1 IN_LIST CMAKE_CXX_IMPLICIT_INCLUDE_DIRECTORIES)
+        list(APPEND SO${GUI}_PKG_DEPS_CFLAGS "${flag}")
+      endif()
+    elseif(flag MATCHES "^-D")
+      list(APPEND SO${GUI}_PKG_DEPS_CFLAGS "${flag}")
+    endif()
+  endforeach()
+  separate_arguments(fltk_libs UNIX_COMMAND "${fltk_libs}")
+  list(APPEND SO${GUI}_PKG_DEPS_LIBS ${fltk_libs})
+else()
+  foreach(target IN LISTS SO${GUI}_FLTK_GL_LIBRARIES SO${GUI}_FLTK_LIBRARIES)
+    sofl_pkg_flags_from_target(${target} SO${GUI}_PKG_DEPS_CFLAGS SO${GUI}_PKG_DEPS_LIBS)
+  endforeach()
+endif()
+
+# OpenGL (on macOS -framework OpenGL is added to SO${GUI}_PKG_LIBS below)
+if(PKG_CONFIG_FOUND AND NOT APPLE)
+  pkg_check_modules(SOFL_PC_GL QUIET gl)
+endif()
+if(SOFL_PC_GL_FOUND)
+  list(APPEND SO${GUI}_PKG_DEPS gl)
+elseif(NOT APPLE)
+  foreach(library IN LISTS OPENGL_LIBRARIES)
+    if(IS_ABSOLUTE "${library}" OR library MATCHES "^-")
+      list(APPEND SO${GUI}_PKG_DEPS_LIBS "${library}")
+    else()
+      list(APPEND SO${GUI}_PKG_DEPS_LIBS "-l${library}")
+    endif()
+  endforeach()
+endif()
+
+list(REMOVE_DUPLICATES SO${GUI}_PKG_DEPS_CFLAGS)
+string(REPLACE ";" " " SO${GUI}_PKG_DEPS "${SO${GUI}_PKG_DEPS}")
+string(REPLACE ";" " " SO${GUI}_PKG_DEPS_CFLAGS "${SO${GUI}_PKG_DEPS_CFLAGS}")
+string(REPLACE ";" " " SO${GUI}_PKG_DEPS_LIBS "${SO${GUI}_PKG_DEPS_LIBS}")
 
 # ##########################################################################
 # Setup build environment
