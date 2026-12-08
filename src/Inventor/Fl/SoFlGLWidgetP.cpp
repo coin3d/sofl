@@ -148,6 +148,7 @@ SoFlGLWidgetP::buildGLWidget()
 
     this->currentglarea = new SoFlGLArea(this->glparent, this, this->gl_attributes);
     this->currentglwidget = this->currentglarea;
+    this->glareatracker.reset(new Fl_Widget_Tracker(this->currentglarea));
     SoAny::si()->registerGLContext(PUBLIC(this), nullptr, nullptr);
 
     if (!Fl_Gl_Window::can_do(this->gl_attributes)) {

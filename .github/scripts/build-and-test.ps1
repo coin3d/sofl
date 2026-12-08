@@ -8,6 +8,7 @@
 #   SOFL_CI_FLTK_DIR     FLTK install prefix (required)
 #   SOFL_CI_BUILD_DIR    build directory   (default: cmake_build_dir)
 #   SOFL_CI_INSTALL_DIR  install directory (default: cmake_install_dir)
+#   SOFL_CI_SMOKE_DIR    smoke test build directory (default: installed-package-smoke)
 #
 # With -Tests ON the unit tests are built only if Boost.Test is found (the
 # Windows runners do not provide it); the interactive viewer tests need no
@@ -39,6 +40,7 @@ function Get-RequiredEnv([string]$Name) {
 $repositoryDir = [System.IO.Path]::GetFullPath((Join-Path $PSScriptRoot "../.."))
 $buildDir   = if ($env:SOFL_CI_BUILD_DIR)   { $env:SOFL_CI_BUILD_DIR }   else { Join-Path $repositoryDir "cmake_build_dir" }
 $installDir = if ($env:SOFL_CI_INSTALL_DIR) { $env:SOFL_CI_INSTALL_DIR } else { Join-Path $repositoryDir "cmake_install_dir" }
+$smokeDir   = if ($env:SOFL_CI_SMOKE_DIR)   { $env:SOFL_CI_SMOKE_DIR }   else { Join-Path $repositoryDir "installed-package-smoke" }
 
 $coinDir = Get-RequiredEnv "SOFL_CI_COIN_DIR"
 $fltkDir = Get-RequiredEnv "SOFL_CI_FLTK_DIR"
@@ -71,3 +73,15 @@ if ($Tests -eq "ON") {
     Invoke-Checked ctest @("--test-dir", $buildDir, "-C", "Release", "--output-on-failure", "--no-tests=error", "--timeout", "300")
     Write-Host "::endgroup::"
 }
+
+# A consumer finds the installed package with find_package(SoFl) and links
+# the exported SoFl::SoFl target.
+Write-Host "::group::Installed package smoke test"
+Invoke-Checked cmake @(
+    "-S", (Join-Path $repositoryDir "testsuite/installed-package-smoke"),
+    "-B", $smokeDir,
+    "-A", "x64",
+    "-DCMAKE_PREFIX_PATH=$installDir;$coinDir;$fltkDir"
+)
+Invoke-Checked cmake @("--build", $smokeDir, "--config", "Release", "--parallel")
+Write-Host "::endgroup::"

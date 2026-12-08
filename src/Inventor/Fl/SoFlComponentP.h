@@ -35,6 +35,7 @@
 #include "Inventor/Fl/SoGuiComponentP.h"
 #include "Inventor/Fl/SoFlComponent.h"
 #include <Inventor/Fl/SoFlCursor.h>
+#include <FL/Fl.H>
 #include <FL/Fl_Window.H>
 #include <FL/Enumerations.H>
 
@@ -45,6 +46,16 @@
 #include <vector>
 
 class Fl_RGB_Image;
+
+// The top-level window built by a component without parent. It tells the
+// component when it is deleted.
+class ShellWindow : public Fl_Window {
+public:
+    ShellWindow(int w, int h, class SoFlComponentP * owner)
+        : Fl_Window(w, h), owner(owner) {}
+    ~ShellWindow() override;
+    class SoFlComponentP * owner;
+};
 
 class SoFlComponentP : public SoGuiComponentP {
 public:
@@ -69,14 +80,29 @@ public:
     bool fillsTopLevelParent() const;
 
     void widgetClosed();
+    // The own shell has been deleted (by the application, or by FLTK
+    // with its parent): the component has no window anymore.
+    void shellDestroyed();
+    // Sets windowCloseCB as callback of the shell window.
+    void installCloseCallback(Fl_Window * shell);
     void invokeVisibilityCallbacks(SbBool visible);
 
     // Variables.
     Fl_Window * parent{};
     Fl_Window * widget{};
+    // Tells whether the base widget is still alive: it is deleted with the
+    // component, unless the application has already deleted it (e.g.
+    // with the window that contains it).
+    std::unique_ptr<Fl_Widget_Tracker> widgettracker;
     // Shell window built by the component itself (when no parent was
-    // given); deleted with the component.
-    Fl_Window * ownshell{};
+    // given); deleted with the component, unless the application has
+    // already deleted it (then shellDestroyed() resets it).
+    class ShellWindow * ownshell{};
+    // Window whose callback was set to windowCloseCB by
+    // setWindowCloseCallback(): reset when the component is deleted, so
+    // that a window of the application does not call a deleted component.
+    Fl_Window * closecbwindow{};
+    std::unique_ptr<Fl_Widget_Tracker> closecbtracker;
     SbBool embedded{}, shelled{};
     std::string classname, widgetname, icontitle;
     SoFlComponentCB * closeCB{};

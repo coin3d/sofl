@@ -52,8 +52,14 @@ SoFlGLArea::SoFlGLArea(Fl_Window *parent,
     // nothing else must be added to the GL window.
     this->end();
     mode(attributes);
-    if (parent)
+    if (parent) {
         SoFlInternal::addToParent(parent, this);
+        // Built outside of any group (the application has already ended
+        // its window), the window was created as a hidden top-level
+        // window: as a subwindow it must be visible to be shown together
+        // with its parent.
+        this->set_visible();
+    }
 }
 
 SoFlGLArea::~SoFlGLArea()
@@ -80,7 +86,7 @@ SoFlGLArea::draw()
         this->initGL();
     }
 
-    widget_p->concreteRedraw();
+    if (widget_p) widget_p->concreteRedraw();
 
     // FLTK widgets placed inside the GL window are drawn over the scene.
     if (this->children() > 0)
@@ -92,7 +98,7 @@ SoFlGLArea::resize(int x, int y, int w, int h)
 {
     const bool sized = (w != this->w() || h != this->h());
     Fl_Gl_Window::resize(x, y, w, h);
-    widget_p->reshape();
+    if (widget_p) widget_p->reshape();
     if (sized) {
         // On Wayland a subwindow gets no expose event after a resize, so
         // redraw explicitly (on X11 the server sends the expose event).
@@ -129,20 +135,20 @@ SoFlGLArea::handle(int event)
         break;
     case FL_KEYDOWN:
     case FL_KEYUP:
-        widget_p->onKey(event);
+        if (widget_p) widget_p->onKey(event);
         ret = 1;
         break;
     case FL_PUSH:
         if (Fl::focus() != this)
             this->take_focus();
-        widget_p->onMouse(event);
+        if (widget_p) widget_p->onMouse(event);
         ret = 1;
         break;
     case FL_RELEASE:
     case FL_DRAG:
     case FL_MOVE:
     case FL_MOUSEWHEEL:
-        widget_p->onMouse(event);
+        if (widget_p) widget_p->onMouse(event);
         ret = 1;
         break;
     case FL_ENTER:
@@ -163,7 +169,7 @@ SoFlGLArea::initGL()
     this->make_current();
     if (!is_gl_initialized || !context_valid()) {
         is_gl_initialized = true;
-        widget_p->initGL();
+        if (widget_p) widget_p->initGL();
     }
 }
 

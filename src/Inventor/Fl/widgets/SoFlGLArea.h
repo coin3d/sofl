@@ -48,6 +48,9 @@ public:
     ~SoFlGLArea() override;
 
     void makeCurrent();
+    // The GL widget is being deleted: the area no longer calls it (it is
+    // deleted by the component later, see ~SoFlComponent).
+    void detach() { widget_p = nullptr; }
 
     static bool isGLFeatureAvailable(const Fl_Mode & format,
                                      Fl_Mode feature);

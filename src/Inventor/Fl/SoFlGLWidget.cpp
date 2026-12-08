@@ -75,6 +75,8 @@ SoFlGLWidget::~SoFlGLWidget()
     if (PRIVATE(this)->currentglwidget) {
         SoAny::si()->unregisterGLContext((void *) this);
     }
+    if (PRIVATE(this)->currentglarea && !PRIVATE(this)->glareatracker->deleted())
+        PRIVATE(this)->currentglarea->detach();
 
     delete PRIVATE(this);
 }
