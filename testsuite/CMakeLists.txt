@@ -42,7 +42,9 @@ if( Boost_UNIT_TEST_FRAMEWORK_FOUND OR Boost_FOUND)
     add_subdirectory(viewers)
 
     set(TEST_NAME test_sofl)
-    add_executable(${TEST_NAME} TestSuiteMain.cpp TestSoFl.cpp TestSoFlComponent.cpp)
+    add_executable(${TEST_NAME} TestSuiteMain.cpp TestSoFl.cpp TestSoFlComponent.cpp
+                              TestSoFlOffscreen.cpp)
+    target_compile_definitions(${TEST_NAME} PRIVATE -DSOFL_INTERNAL=1)
     target_link_libraries(${TEST_NAME}  SoFl )
 
     add_test(NAME ${TEST_NAME} COMMAND ${TEST_NAME})

@@ -34,7 +34,41 @@
 #include "Inventor/Fl/SoFlInternal.h"
 #include <Inventor/errors/SoDebugError.h>
 
+#include <algorithm>
 #include <cassert>
+
+namespace {
+    std::vector<SoFlGLArea *> & areas() {
+        static std::vector<SoFlGLArea *> list;
+        return list;
+    }
+    SoFlGLArea * currentarea = nullptr;
+}
+
+const std::vector<SoFlGLArea *> &
+SoFlGLArea::instances()
+{
+    return areas();
+}
+
+SoFlGLArea *
+SoFlGLArea::currentArea()
+{
+    return currentarea;
+}
+
+void
+SoFlGLArea::setCurrentArea(SoFlGLArea * area)
+{
+    currentarea = area;
+}
+
+bool
+SoFlGLArea::isRealized() const
+{
+    auto * self = const_cast<SoFlGLArea *>(this);
+    return self->shown() && self->visible_r() && this->w() > 0 && this->h() > 0;
+}
 
 #include "sofldefs.h"
 
@@ -52,6 +86,7 @@ SoFlGLArea::SoFlGLArea(Fl_Window *parent,
     // nothing else must be added to the GL window.
     this->end();
     mode(attributes);
+    areas().push_back(this);
     if (parent) {
         SoFlInternal::addToParent(parent, this);
         // Built outside of any group (the application has already ended
@@ -65,6 +100,9 @@ SoFlGLArea::SoFlGLArea(Fl_Window *parent,
 SoFlGLArea::~SoFlGLArea()
 {
     Fl::remove_timeout(SoFlGLArea::deferredRedrawCB, this);
+    auto & list = areas();
+    list.erase(std::remove(list.begin(), list.end(), this), list.end());
+    if (currentarea == this) currentarea = nullptr;
 }
 
 bool
@@ -82,6 +120,8 @@ SoFlGLArea::areEqual(const Fl_Mode & format1, const Fl_Mode & format2)
 void
 SoFlGLArea::draw()
 {
+    // Fl_Gl_Window::flush() has made the context current.
+    currentarea = this;
     if (!valid() || !context_valid()) {
         this->initGL();
     }
@@ -177,4 +217,5 @@ void
 SoFlGLArea::makeCurrent()
 {
     this->make_current();
+    currentarea = this;
 }

@@ -5,11 +5,6 @@ NOTE: please report bugs at https://github.com/coin3d/sofl/issues
 Known issues
 ------------
 
-* Material editor (test-code/materialeditor, Mentor 16.3.AttachEditor):
-  Coin warns "glxglue_context_create_software(): Couldn't create GLX
-  context" and "SceneTexture2::render_cb(): render buffer is null" when
-  it renders the preview sphere offscreen. Seen on Wayland and Xvfb.
-
 * Memory leak in the material editor: each SoFlMaterialEditor that is
   destroyed loses 7 objects (120 bytes each) allocated by the
   SoGuiMaterialEditor constructor (generated from the common submodule,

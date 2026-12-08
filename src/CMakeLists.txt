@@ -12,6 +12,7 @@ set(HDRS
   Inventor/${Gui}/So${Gui}ComponentP.h
   Inventor/${Gui}/So${Gui}GLWidgetP.h
   Inventor/${Gui}/So${Gui}Internal.h
+  Inventor/${Gui}/So${Gui}Offscreen.h
   Inventor/${Gui}/So${Gui}P.h
   Inventor/${Gui}/devices/So${Gui}DeviceP.h
   Inventor/${Gui}/devices/So${Gui}KeyboardP.h
@@ -33,6 +34,7 @@ set(SRCS
   Inventor/${Gui}/So${Gui}GLWidget.cpp
   Inventor/${Gui}/So${Gui}GLWidgetP.cpp
   Inventor/${Gui}/So${Gui}Internal.cpp
+  Inventor/${Gui}/So${Gui}Offscreen.cpp
   # Not implemented yet: SoFlDirectionalLightEditor, SoFlMaterialList,
   # SoFlGraphEditor, the slider sets, the 6DOF/spacenav/joystick devices.
   Inventor/${Gui}/devices/So${Gui}Device.cpp

@@ -41,6 +41,8 @@
 
 #include <cassert>
 
+#include "Inventor/Fl/SoFlOffscreen.h"
+
 #include "sofldefs.h"
 
 // The sensor manager callback is registered from SoFl::init() and
@@ -76,6 +78,8 @@ SoFlP::initCommon(Fl_Window* mainwindow)
     // Initialize Coin, the nodekits, the interaction nodes and the
     // SoFl classes (implemented in the common code).
     SoFlP::commonInit();
+    // offscreen GL contexts for Coin made with the GL areas of SoFl
+    SoFlOffscreen::install();
 
     if (mainwindow)
         this->setMainWindow(mainwindow);
