@@ -5,6 +5,17 @@ configure_file(config.h.cmake.in config.h)
 add_subdirectory(Inventor/${Gui}/common)
 
 # The common sources are generated under Inventor/ in the binary dir.
+# SoFlMaterialList: the generated sources are picked up by the globs below
+# (COMMON_HDRS, COMMON_SRCS); the fl part is SoFlMaterialList.cpp.
+configure_file(${CMAKE_CURRENT_SOURCE_DIR}/Inventor/${Gui}/common/SoAnyMaterialList.cpp.in
+               ${CMAKE_CURRENT_BINARY_DIR}/Inventor/${Gui}/SoAnyMaterialList.cpp)
+configure_file(${CMAKE_CURRENT_SOURCE_DIR}/Inventor/${Gui}/common/SoAnyMaterialList.h.in
+               ${CMAKE_CURRENT_BINARY_DIR}/Inventor/${Gui}/SoAnyMaterialList.h)
+configure_file(${CMAKE_CURRENT_SOURCE_DIR}/Inventor/${Gui}/common/SoGuiMaterialList.h.in
+               ${CMAKE_CURRENT_BINARY_DIR}/Inventor/${Gui}/So${Gui}MaterialList.h)
+configure_file(${CMAKE_CURRENT_SOURCE_DIR}/Inventor/${Gui}/common/SoAnyMaterialListBuiltins.cpp.in
+               ${CMAKE_CURRENT_BINARY_DIR}/Inventor/${Gui}/SoAnyMaterialListBuiltins.cpp)
+
 file(GLOB_RECURSE COMMON_HDRS CONFIGURE_DEPENDS ${CMAKE_CURRENT_BINARY_DIR}/Inventor/*.h)
 file(GLOB_RECURSE COMMON_SRCS CONFIGURE_DEPENDS ${CMAKE_CURRENT_BINARY_DIR}/Inventor/*.cpp)
 
@@ -23,6 +34,20 @@ set(HDRS
   Inventor/${Gui}/widgets/So${Gui}GLArea.h
   Inventor/${Gui}/widgets/${Gui}NativePopupMenu.h
   Inventor/${Gui}/widgets/So${Gui}ThumbWheel.h
+  # Ported from SoWx
+  Inventor/${Gui}/So${Gui}Offscreen.h
+  Inventor/${Gui}/So${Gui}Clipboard.h
+  Inventor/${Gui}/So${Gui}PrintDialog.h
+  Inventor/${Gui}/So${Gui}GraphEditor.h
+  Inventor/${Gui}/So${Gui}Slider.h
+  Inventor/${Gui}/So${Gui}SliderSet.h
+  Inventor/${Gui}/So${Gui}SliderSetBase.h
+  Inventor/${Gui}/So${Gui}LightSliderSet.h
+  Inventor/${Gui}/So${Gui}MaterialSliderSet.h
+  Inventor/${Gui}/So${Gui}TransformSliderSet.h
+  Inventor/${Gui}/devices/6DOFEvents.h
+  Inventor/${Gui}/devices/So${Gui}SpacenavDevice.h
+  Inventor/${Gui}/viewers/So${Gui}WalkViewer.h
 )
 
 set(SRCS
@@ -33,8 +58,18 @@ set(SRCS
   Inventor/${Gui}/So${Gui}GLWidget.cpp
   Inventor/${Gui}/So${Gui}GLWidgetP.cpp
   Inventor/${Gui}/So${Gui}Internal.cpp
-  # Not implemented yet: SoFlDirectionalLightEditor, SoFlMaterialList,
-  # SoFlGraphEditor, the slider sets, the 6DOF/spacenav/joystick devices.
+  # Ported from SoWx (Offscreen, Clipboard, PrintDialog, Slider, GraphEditor,
+  # WalkViewer, SpacenavDevice). Pending: SoFlSliderSet.cpp (agent running),
+  # SoFlMaterialList.cpp (needs common template registration).
+  Inventor/${Gui}/So${Gui}Offscreen.cpp
+  Inventor/${Gui}/So${Gui}Clipboard.cpp
+  Inventor/${Gui}/So${Gui}PrintDialog.cpp
+  Inventor/${Gui}/So${Gui}Slider.cpp
+  Inventor/${Gui}/So${Gui}SliderSet.cpp
+  Inventor/${Gui}/So${Gui}GraphEditor.cpp
+  Inventor/${Gui}/So${Gui}MaterialList.cpp
+  Inventor/${Gui}/viewers/So${Gui}WalkViewer.cpp
+  Inventor/${Gui}/devices/So${Gui}SpacenavDevice.cpp
   Inventor/${Gui}/devices/So${Gui}Device.cpp
   Inventor/${Gui}/devices/So${Gui}InputFocus.cpp
   Inventor/${Gui}/devices/So${Gui}Keyboard.cpp
@@ -122,6 +157,7 @@ target_include_directories(${PROJECT_NAME}
   PRIVATE
     $<BUILD_INTERFACE:${CMAKE_CURRENT_BINARY_DIR}>
     $<BUILD_INTERFACE:${CMAKE_CURRENT_SOURCE_DIR}>
+    $<BUILD_INTERFACE:${CMAKE_BINARY_DIR}/data>   # materials/materials.h
   PUBLIC
     ${fltk_INCLUDE_DIRS}
 )
@@ -309,7 +345,7 @@ set(INST_VIEWERS_HDRS
   "${CMAKE_CURRENT_BINARY_DIR}/Inventor/${Gui}/viewers/So${Gui}FullViewer.h"
   "${CMAKE_CURRENT_BINARY_DIR}/Inventor/${Gui}/viewers/So${Gui}PlaneViewer.h"
   "${CMAKE_CURRENT_BINARY_DIR}/Inventor/${Gui}/viewers/So${Gui}Viewer.h"
-  #"${CMAKE_CURRENT_BINARY_DIR}/Inventor/${Gui}/viewers/So${Gui}WalkViewer.h"
+  "${CMAKE_CURRENT_BINARY_DIR}/Inventor/${Gui}/viewers/So${Gui}WalkViewer.h"
 )
 
 set(INST_WIDGETS_HDRS

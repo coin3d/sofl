@@ -11,3 +11,5 @@ executable(allviewer SOURCES allviewer.cpp LIBS SoFl)
 
 executable(background_canvas SOURCES background_canvas.cpp LIBS SoFl OpenGL::GL)
 
+
+executable(walkviewer SOURCES walkviewer.cpp LIBS SoFl)

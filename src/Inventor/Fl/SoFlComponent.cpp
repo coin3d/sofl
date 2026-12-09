@@ -35,6 +35,8 @@
 #include "Inventor/Fl/SoFlGLWidget.h"
 #include "Inventor/Fl/SoFlRenderArea.h"
 #include "Inventor/Fl/SoFlCursor.h"
+#include "Inventor/Fl/SoFlGraphEditor.h"
+#include "Inventor/Fl/SoFlPrintDialog.h"
 
 #include "Inventor/Fl/viewers/SoFlViewer.h"
 #include "Inventor/Fl/viewers/SoFlFullViewer.h"
@@ -126,6 +128,9 @@ SoFlComponent::initClasses()
     SoFlComponent::initClass();
     SoFlGLWidget::initClass();
     SoFlRenderArea::initClass();
+    // Ported from SoWx
+    SoFlGraphEditor::initClass();
+    SoFlPrintDialog::initClass();
     SoFlViewer::initClass();
     SoFlExaminerViewer::initClass();
     SoFlPlaneViewer::initClass();
