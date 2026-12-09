@@ -181,13 +181,14 @@ SoFlGraphEditor::~SoFlGraphEditor(void) {
     if (this->treeCtrl) this->treeCtrl->callback((Fl_Callback *) NULL, NULL);
     if (this->fieldvalue) this->fieldvalue->callback((Fl_Callback *) NULL, NULL);
 
+    // Drop the references of the tree items before the tree goes away:
+    // the widgets still exist unless FLTK destroyed them with their
+    // window (the component then has no widget). The path still uses
+    // the field sensor, so it must outlive it.
+    if (this->getWidget() && this->treeCtrl) this->clearSceneGraphTree();
     this->fieldsensor->detach();
     delete this->fieldsensor;
     if (this->selectednode) this->selectednode->unref();
-    // Drop the references of the tree items before the tree goes away:
-    // the widgets still exist unless FLTK destroyed them with their
-    // window (the component then has no widget).
-    if (this->getWidget() && this->treeCtrl) this->clearSceneGraphTree();
     if (this->scenegraph) this->scenegraph->unref();
 }
 

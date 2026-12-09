@@ -16,5 +16,7 @@ executable(printdialog SOURCES printdialog.cpp LIBS SoFl)
 
 executable(graphed SOURCES graphed.cpp LIBS SoFl)
 
+executable(clipboardsync SOURCES clipboardsync.cpp LIBS SoFl)
+
 # slidersets.cpp needs SoFlLightSliderSet and friends: enabled when their
 # example is written (the classes are provided by the library now).

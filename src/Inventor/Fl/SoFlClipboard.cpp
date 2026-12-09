@@ -279,6 +279,9 @@ SoFlClipboard::SoFlClipboard(Fl_Widget * /* w */) {
   Destructor. The data copied stays on the clipboard.
 */
 SoFlClipboard::~SoFlClipboard() {
+    // detach the FL_PASTE receiver from the event flow before the FLTK
+    // display goes away (destruction order at exit)
+    this->pimpl->receiver.reset(NULL);
     delete this->pimpl;
 }
 

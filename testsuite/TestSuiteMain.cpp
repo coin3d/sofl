@@ -38,11 +38,16 @@
 namespace utf = boost::unit_test;
 
 #include <Inventor/Fl/SoFl.h>
+#include <FL/Fl_Window.H>
 
 
 int main(int argc, char* argv[])
 {
-    SoFl::init("SoFlTest");
+    Fl_Window * window = SoFl::init("SoFlTest");
+    // the clipboard of the system needs a window on the display: the
+    // clipboard tests then exercise the real channels (and stay on the
+    // clipboard of the program when there is no display)
+    if (window) window->show();
 
     int rc = utf::unit_test_main(init_unit_test, argc, argv);
 
