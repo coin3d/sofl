@@ -94,6 +94,13 @@ else()
   add_library(${PROJECT_NAME} STATIC ${HDRS} ${COMMON_HDRS} ${SRCS} ${COMMON_SRCS} ${COMMON_RESOURCES})
 endif()
 
+if(MINGW)
+  # The unit tests that poke internal classes (SOFL_INTERNAL) link against
+  # the DLL: on MinGW, decorated (dllexport) symbols switch ld to "export
+  # decorated only", so force the full export table instead.
+  target_link_options(${PROJECT_NAME} PRIVATE -Wl,--export-all-symbols)
+endif()
+
 if(WIN32 AND NOT MINGW)
   set_target_properties(${PROJECT_NAME} PROPERTIES VERSION ${PROJECT_VERSION} SOVERSION ${SO${GUI}_SO_VERSION})
 else()
