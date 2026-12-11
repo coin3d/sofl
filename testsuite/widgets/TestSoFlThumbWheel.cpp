@@ -163,6 +163,40 @@ BOOST_AUTO_TEST_CASE(test_wheels_getPosition_horizontal)
 
 
 
+namespace
+{
+    // The value of wheel after a mouse wheel step (dx, dy) over it.
+    float valueAfterScroll(SoFlThumbWheel::Orientation orientation, int dx, int dy)
+    {
+        auto wheel = new SoFlThumbWheel(orientation, SbVec2s(0, 0));
+        Fl::e_dx = dx;
+        Fl::e_dy = dy;
+        wheel->handle(FL_MOUSEWHEEL);
+        Fl::e_dx = Fl::e_dy = 0;
+        const float value = wheel->value();
+        delete wheel;
+        return value;
+    }
+}
+
+// A common mouse has only the vertical scroll: it turns the horizontal
+// wheels too (RotY of the examiner viewer), up increasing the value.
+BOOST_AUTO_TEST_CASE(test_wheels_vertical_scroll_turns_every_wheel)
+{
+    BOOST_CHECK_GT(valueAfterScroll(SoFlThumbWheel::Vertical, 0, -1), 0.0f);
+    BOOST_CHECK_LT(valueAfterScroll(SoFlThumbWheel::Vertical, 0, 1), 0.0f);
+    BOOST_CHECK_GT(valueAfterScroll(SoFlThumbWheel::Horizontal, 0, -1), 0.0f);
+    BOOST_CHECK_LT(valueAfterScroll(SoFlThumbWheel::Horizontal, 0, 1), 0.0f);
+}
+
+// The horizontal scroll turns a horizontal wheel, right increasing it, and
+// wins over the vertical scroll.
+BOOST_AUTO_TEST_CASE(test_wheels_horizontal_scroll_turns_horizontal_wheel)
+{
+    BOOST_CHECK_GT(valueAfterScroll(SoFlThumbWheel::Horizontal, 1, 0), 0.0f);
+    BOOST_CHECK_LT(valueAfterScroll(SoFlThumbWheel::Horizontal, -1, 0), 0.0f);
+    BOOST_CHECK_GT(valueAfterScroll(SoFlThumbWheel::Horizontal, 1, 1), 0.0f);
+}
 BOOST_AUTO_TEST_CASE(test_wheels_pixels_are_opaque_gray)
 {
     // FLTK reads RGBA bytes: the wheel bitmap must be gray (R == G == B)

@@ -482,6 +482,12 @@ else()
   check_include_files(GL/glu.h HAVE_GL_GLU_H)
 endif()
 
+check_include_files(dirent.h HAVE_DIRENT_H)  # SoFlMaterialList: palettes on disk
+# MSVC ships no <dirent.h>: the palette scan uses the minimal one in src/win32
+if(MSVC AND NOT HAVE_DIRENT_H)
+  set(HAVE_DIRENT_H 1)
+  set(SO${GUI}_DIRENT_DIR ${CMAKE_CURRENT_SOURCE_DIR}/src/win32)
+endif()
 check_include_files(dlfcn.h HAVE_DLFCN_H)
 check_include_files(inttypes.h HAVE_INTTYPES_H)
 check_include_files(memory.h HAVE_MEMORY_H)

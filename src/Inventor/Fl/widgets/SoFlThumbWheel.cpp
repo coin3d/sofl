@@ -247,15 +247,18 @@ SoFlThumbWheel::mouseWheelEvent(int /*event*/)
 {
     if (this->state != Idle)
         return;
-    if (this->orient == Vertical) {
-        if (Fl::event_dy() == 0) return;
-    } else {
-        if (Fl::event_dx() == 0) return;
-    }
 
-    // One step is a drag of a few pixels. The wheel scrolls down (positive
-    // dy) when the value decreases, as a mouse drag towards the middle.
-    const int steps = this->orient == Vertical ? -Fl::event_dy() : Fl::event_dx();
+    // One step is a drag of a few pixels. The scroll along the wheel is
+    // used first; a common mouse has only the vertical scroll, which also
+    // turns a horizontal wheel (RotY of the examiner viewer). Scrolling up
+    // (negative dy) or right (positive dx) increases the value.
+    const int dx = Fl::event_dx();
+    const int dy = Fl::event_dy();
+    int steps;
+    if (this->orient == Vertical)
+        steps = dy != 0 ? -dy : dx;
+    else
+        steps = dx != 0 ? dx : -dy;
     if (steps == 0)
         return;
     const int pixelsperstep = 4;

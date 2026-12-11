@@ -246,6 +246,17 @@ static void run(void*) {
         check(!sameRot(r0, cam->orientation.getValue()) ||
               !samePos(p0, cam->position.getValue()) || h0 != h1,
               wname[i], "moves the camera");
+
+        // the vertical scroll of a common mouse turns every wheel
+        r0 = cam->orientation.getValue();
+        p0 = cam->position.getValue();
+        h0 = h1;
+        wheel(w, mx, my, -3);
+        h1 = cam->isOfType(SoOrthographicCamera::getClassTypeId())
+             ? static_cast<SoOrthographicCamera*>(cam)->height.getValue() : 0;
+        check(!sameRot(r0, cam->orientation.getValue()) ||
+              !samePos(p0, cam->position.getValue()) || h0 != h1,
+              wname[i], "moves the camera with the mouse wheel");
     }
 
     // Home / set home / view all.

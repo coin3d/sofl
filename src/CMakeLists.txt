@@ -180,6 +180,7 @@ target_include_directories(${PROJECT_NAME}
     $<BUILD_INTERFACE:${CMAKE_CURRENT_BINARY_DIR}>
     $<BUILD_INTERFACE:${CMAKE_CURRENT_SOURCE_DIR}>
     $<BUILD_INTERFACE:${CMAKE_BINARY_DIR}/data>   # materials/materials.h
+    $<$<BOOL:${SO${GUI}_DIRENT_DIR}>:${SO${GUI}_DIRENT_DIR}>   # MSVC: <dirent.h>
   PUBLIC
     ${fltk_INCLUDE_DIRS}
 )

@@ -190,6 +190,7 @@ namespace {
     typedef void (* PaletteTrampoline)(Fl_Window*, void *, void *);
 
     PaletteTrampoline palette_trampoline = NULL;
+    PaletteTrampoline selection_trampoline = NULL;
 
     // FLTK callback of the palette control (exact FLTK signature): the
     // widget pointer is carried as-is and decoded by the component.
@@ -198,6 +199,16 @@ namespace {
         if (palette_trampoline)
             palette_trampoline(reinterpret_cast<Fl_Window *>(w),
                                closure, NULL);
+    }
+
+    // FLTK callback of the materials list: the selected line (1-based,
+    // 0 when nothing is selected) becomes the index of the material.
+    void
+    selection_flcb(Fl_Widget * w, void * closure) {
+        const int line = static_cast<Fl_Browser *>(w)->value();
+        if (line > 0 && selection_trampoline)
+            selection_trampoline(reinterpret_cast<Fl_Window *>(w), closure,
+                                 reinterpret_cast<void *>(static_cast<intptr_t>(line - 1)));
     }
 
 } // namespace
@@ -220,7 +231,8 @@ SoFlMaterialList::buildWidget(Fl_Window* parent) {
     // top-level window: as a subwindow it must be visible to be shown
     // together with its parent.
     root->set_visible();
-    Fl_Group::current(current);
+    // the widgets below are children of root
+    root->begin();
 
     root->label("SoFlMaterialList");
 
@@ -234,14 +246,17 @@ SoFlMaterialList::buildWidget(Fl_Window* parent) {
     label->align(FL_ALIGN_LEFT | FL_ALIGN_INSIDE);
     label->tooltip("The palette of materials shown in the list");
     top->end();
-    // buildPulldownMenu() adds its Fl_Choice to the parent group itself;
-    // the static trampoline below keeps the exact signature of the header.
+    // buildPulldownMenu() adds its Fl_Choice to the group it is given.
     this->buildPulldownMenu(reinterpret_cast<Fl_Window *>(top));
 
     // The materials of the current palette.
     auto * list = new Fl_Browser(4, 33, 192, 263);
     list->type(FL_HOLD_BROWSER);   // single selection
     list->tooltip("The materials of the palette: click one to apply it");
+    // a click or the arrow keys select a material (selection_flcb)
+    list->when(FL_WHEN_CHANGED);
+    selection_trampoline = &SoFlMaterialList::selection_cb;
+    list->callback(selection_flcb, this);
     this->listwidget =
         reinterpret_cast<Fl_Window *>(static_cast<Fl_Widget *>(list));
     if (dir && dir->numGroups > 0)
@@ -249,6 +264,7 @@ SoFlMaterialList::buildWidget(Fl_Window* parent) {
 
     root->end();
     root->resizable(list);
+    Fl_Group::current(current);
 
     return static_cast<Fl_Window*>(root);
 }
@@ -259,7 +275,12 @@ SoFlMaterialList::buildWidget(Fl_Window* parent) {
 */
 Fl_Window*
 SoFlMaterialList::buildPulldownMenu(Fl_Window* parent) {
+    // parent is the group of the palette row (see buildWidget())
+    Fl_Group * current = Fl_Group::current();
+    Fl_Group::current(NULL);
     Fl_Choice * choice = new Fl_Choice(60, 4, 136, 25);
+    if (parent) reinterpret_cast<Fl_Group *>(parent)->add(choice);
+    Fl_Group::current(current);
     choice->tooltip("The palette of materials shown in the list");
     SoFlMaterialDirectory * dir = this->common->getMaterialDirectory();
     if (dir) {
@@ -283,7 +304,11 @@ SoFlMaterialList::buildPulldownMenu(Fl_Window* parent) {
 
 void
 SoFlMaterialList::paletteMenuCallback(Fl_Window* w) {
-    Fl_Choice * choice = dynamic_cast<Fl_Choice *>(w);
+    // the Fl_Window pointers of the generated header carry Fl_Widgets
+    // (reinterpret_cast): go back through Fl_Widget, a dynamic_cast from
+    // Fl_Window would not find them
+    Fl_Choice * choice =
+        dynamic_cast<Fl_Choice *>(reinterpret_cast<Fl_Widget *>(w));
     SoFlMaterialDirectory * dir = this->common->getMaterialDirectory();
     if (choice == NULL || dir == NULL) return;
     const int i = choice->value();
@@ -293,7 +318,8 @@ SoFlMaterialList::paletteMenuCallback(Fl_Window* w) {
         return;
     }
     dir->current = (short) i;
-    Fl_Browser * list = dynamic_cast<Fl_Browser *>(this->listwidget);
+    Fl_Browser * list =
+        dynamic_cast<Fl_Browser *>(reinterpret_cast<Fl_Widget *>(this->listwidget));
     if (list) fillList(list, dir->groups[i]);
 }
 

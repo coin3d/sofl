@@ -15,6 +15,10 @@ SoFl 0.10.1 (unreleased):
   - The titled frames of the slider groups were never drawn and leaked
   - The walk viewer header was not installed (cmake --install failed)
   - Docker image: the tests hung, xvfb-run waited forever as PID 1
+  - Material list: the palettes on disk were never read (dirent.h not
+    detected), the window was empty, selecting a material and choosing
+    a palette did nothing
+  - The mouse wheel did not turn the horizontal thumbwheels (RotY)
 
 SoFl 0.10.0 (2026-12-07):
 * new:

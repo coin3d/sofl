@@ -51,28 +51,13 @@
 
 #include <cstring>
 
+#include "TestWidgets.h"
+
 // SoFl is initialized once, in TestSuiteMain.cpp.
 
-namespace {
+using namespace testwidgets;
 
-// The first widget of type T under group whose tooltip starts with tip.
-template <class T>
-T *
-findWidget(Fl_Group * group, const char * tip) {
-    if (group == NULL) return NULL;
-    for (int i = 0; i < group->children(); i++) {
-        Fl_Widget * w = group->child(i);
-        T * t = dynamic_cast<T *>(w);
-        if (t && (tip == NULL ||
-                  (w->tooltip() && !strncmp(w->tooltip(), tip, strlen(tip)))))
-            return t;
-        // a spinner is a group: do not look inside the widget found
-        if (Fl_Group * inner = w->as_group()) {
-            if (T * found = findWidget<T>(inner, tip)) return found;
-        }
-    }
-    return NULL;
-}
+namespace {
 
 template <class T>
 T *
@@ -88,29 +73,6 @@ const char * const EMISSIVE = "Intensity of the emissive";
 const char * const SHININESS = "Shininess";
 const char * const TRANSPARENCY = "Transparency";
 const char * const AMBIENT = "Intensity of the ambient";
-
-// a user move of a slider (0..1000) or a value typed in a field
-void
-moveSlider(Fl_Hor_Slider * slider, int position) {
-    slider->value(position / 1000.0);
-    slider->do_callback();
-}
-
-void
-typeValue(Fl_Spinner * spin, double value) {
-    spin->value(value);
-    spin->do_callback();
-}
-
-int
-sliderPosition(Fl_Hor_Slider * slider) {
-    return static_cast<int>(slider->value() * 1000.0 + 0.5);
-}
-
-bool
-sameColor(const SbColor & a, const SbColor & b) {
-    return (a - b).length() < 2e-3f;
-}
 
 struct CallbackCount {
     int calls = 0;

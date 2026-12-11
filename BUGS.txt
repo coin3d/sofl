@@ -5,10 +5,12 @@ NOTE: please report bugs at https://github.com/coin3d/sofl/issues
 Known issues
 ------------
 
-* Memory leak in the material editor node of sogui: the SoGuiMaterialEditor
+* Memory leak in the editor nodes of sogui: the SoGuiMaterialEditor
   node (common submodule, nodes/MaterialEditor.cpp.in) loses 7 objects
-  (120 bytes each) allocated by its constructor when it is deleted.
-  SoFlMaterialEditor creates the node only when getEditor() is called.
+  (120 bytes each) allocated by its constructor when it is deleted, the
+  SoGuiColorEditor node (nodes/ColorEditor.cpp.in) its color sensor.
+  SoFlMaterialEditor and SoFlColorEditor create these nodes only when
+  getEditor() is called.
   Found with -DSOFL_SANITIZE_ADDRESS=ON; to be fixed upstream in
   coin3d/sogui.
 

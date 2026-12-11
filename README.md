@@ -244,9 +244,9 @@ cpack --config build/cpack.d/debian.cmake
 
 - **Overlay planes** are not supported: the overlay methods of the viewers are no-ops.
 - **Not implemented yet:** directional light editor and Linux joystick (see [TODO](./TODO)).
-- **Material editor node:** `SoFlMaterialEditor::getEditor()` creates the `SoGuiMaterialEditor`
-  node of the `common` submodule, which leaks some objects when it is deleted
-  (see [BUGS.txt](./BUGS.txt)).
+- **Editor nodes:** `getEditor()` of `SoFlMaterialEditor` and `SoFlColorEditor` creates the
+  `SoGuiMaterialEditor` / `SoGuiColorEditor` node of the `common` submodule, which leaks some
+  objects when it is deleted (see [BUGS.txt](./BUGS.txt)).
 - **Scrolling:** a render area must not be moved to scroll it (e.g. inside an `Fl_Scroll`),
   because GL areas are native subwindows that are not clipped to their parent. Move the Coin
   viewport instead, as [test-code/components/scrollview.cpp](test-code/components/scrollview.cpp) does.

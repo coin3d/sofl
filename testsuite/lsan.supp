@@ -43,6 +43,11 @@ leak:cc_glglue_instance
 # of SoGuiSceneTexture2 does not delete its private data (40 bytes per
 # node). To be fixed upstream in coin3d/sogui.
 leak:SoGuiSceneTexture2::SoGuiSceneTexture2
+# sogui (src/Inventor/Fl/common/nodes/ColorEditor.cpp.in): the private part
+# of SoGuiColorEditor does not delete its color sensor. The native
+# SoFlColorEditor creates the node only for getEditor(). To be fixed
+# upstream in coin3d/sogui.
+leak:SoGuiColorEditor::SoGuiColorEditor
 # sogui (src/Inventor/Fl/common/nodes/MaterialEditor.cpp.in): the private
 # part of SoGuiMaterialEditor deletes only one of its sensors. The native
 # SoFlMaterialEditor creates the node only for getEditor(). To be fixed
