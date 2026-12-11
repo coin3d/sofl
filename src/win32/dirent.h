@@ -3,13 +3,21 @@
 
 /* Minimal POSIX <dirent.h> for MSVC, which ships none: opendir(), readdir()
  * and closedir() over FindFirstFileA()/FindNextFileA(). Only the members the
- * SoFl material palette scan (SoAnyMaterialList) uses are provided (d_name). Used only when the
- * compiler lacks <dirent.h>, see the top-level CMakeLists.txt. */
+ * SoFl material palette scan (SoAnyMaterialList) uses are provided
+ * (d_name). Used only when the compiler lacks <dirent.h>, see the
+ * top-level CMakeLists.txt. */
 
 #include <windows.h>
 #include <stdlib.h>
 #include <string.h>
 #include <sys/stat.h>
+
+/* FLTK declares its own "struct dirent { char d_name[1]; }" with MSVC
+ * (FL/platform_types.h, for fl_filename_list()). Include it first, then
+ * call ours sofl_dirent: the code using struct dirent after this header
+ * gets the one below, and FLTK keeps its own. */
+#include <FL/platform_types.h>
+#define dirent sofl_dirent
 
 #ifndef S_ISREG
 #define S_ISREG(m) (((m) & S_IFMT) == S_IFREG)
