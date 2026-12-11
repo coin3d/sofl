@@ -52,7 +52,9 @@ if( Boost_UNIT_TEST_FRAMEWORK_FOUND OR Boost_FOUND)
     add_test(NAME ${TEST_NAME} COMMAND ${TEST_NAME})
     sofl_test_environment(${TEST_NAME})
 else()
-    message(WARNING "Boost Unit Test Framework not found: only the interactive tests are built.")
+    message(WARNING "Boost Unit Test Framework not found: only the interactive tests are built. "
+                    "Install it (Debian/Ubuntu: libboost-test-dev) to build test_sofl, "
+                    "test_sofl_devices, test_sofl_widgets and test_sofl_viewers.")
 endif()
 
 # Interactive viewer checks: they drive the examiner and plane viewers with
@@ -61,19 +63,69 @@ endif()
 # on Linux, the runner desktop on Windows (with Mesa llvmpipe) and macOS.
 add_executable(test_sofl_interactive interactive/InteractiveViewerCheck.cpp)
 target_link_libraries(test_sofl_interactive SoFl)
+
+# On Linux every interactive test runs on its own Xvfb server (xvfb-run):
+# on the desktop session the checks are not reliable (on Wayland the EGL
+# flush can block waiting for a compositor event, on XWayland the modal
+# popup menu keeps the grab). Xvfb has no GPU: Mesa renders in software.
+set(SOFL_INTERACTIVE_LAUNCHER "")
+set(SOFL_INTERACTIVE_ENVIRONMENT "")
+if(UNIX AND NOT APPLE)
+    find_program(SOFL_XVFB_RUN_EXECUTABLE xvfb-run)
+    find_program(SOFL_XVFB_EXECUTABLE Xvfb)
+    find_program(SOFL_XAUTH_EXECUTABLE xauth)
+    find_file(SOFL_MESA_SWRAST_DRIVER swrast_dri.so
+              PATHS /usr/lib/${CMAKE_LIBRARY_ARCHITECTURE}/dri /usr/lib64/dri /usr/lib/dri
+              NO_DEFAULT_PATH)
+    mark_as_advanced(SOFL_XVFB_RUN_EXECUTABLE SOFL_XVFB_EXECUTABLE
+                     SOFL_XAUTH_EXECUTABLE SOFL_MESA_SWRAST_DRIVER)
+
+    set(missing "")
+    if(NOT SOFL_XVFB_RUN_EXECUTABLE OR NOT SOFL_XVFB_EXECUTABLE)
+        list(APPEND missing "xvfb-run/Xvfb (Debian/Ubuntu: xvfb)")
+    endif()
+    if(NOT SOFL_XAUTH_EXECUTABLE)
+        list(APPEND missing "xauth (Debian/Ubuntu: xauth)")
+    endif()
+    if(NOT SOFL_MESA_SWRAST_DRIVER)
+        list(APPEND missing "Mesa software OpenGL driver swrast_dri.so (Debian/Ubuntu: libgl1-mesa-dri)")
+    endif()
+
+    if(missing)
+        list(JOIN missing ", " missing)
+        message(WARNING "Interactive tests: missing ${missing}. They run on the "
+                        "current display instead of Xvfb and can fail or hang, "
+                        "above all in a Wayland session.")
+    else()
+        set(SOFL_INTERACTIVE_LAUNCHER
+            ${SOFL_XVFB_RUN_EXECUTABLE} -a
+            "--server-args=-screen 0 1280x1024x24 -nolisten tcp")
+        list(APPEND SOFL_INTERACTIVE_ENVIRONMENT "LIBGL_ALWAYS_SOFTWARE=1")
+    endif()
+    # X11 also when Xvfb is not available (XWayland), as CI does.
+    list(APPEND SOFL_INTERACTIVE_ENVIRONMENT "FLTK_BACKEND=x11" "WAYLAND_DISPLAY=")
+endif()
+
+function(sofl_interactive_test name viewer)
+    add_test(NAME ${name}
+             COMMAND ${SOFL_INTERACTIVE_LAUNCHER}
+                     $<TARGET_FILE:test_sofl_interactive> ${viewer})
+    set_tests_properties(${name} PROPERTIES TIMEOUT 120)
+    if(SOFL_INTERACTIVE_ENVIRONMENT)
+        set_property(TEST ${name} APPEND PROPERTY
+                     ENVIRONMENT "${SOFL_INTERACTIVE_ENVIRONMENT}")
+    endif()
+    sofl_test_environment(${name})
+endfunction()
+
 foreach(viewer examiner plane examiner-shell)
-    add_test(NAME test_sofl_interactive_${viewer}
-             COMMAND test_sofl_interactive ${viewer})
-    set_tests_properties(test_sofl_interactive_${viewer} PROPERTIES TIMEOUT 120)
-    sofl_test_environment(test_sofl_interactive_${viewer})
+    sofl_interactive_test(test_sofl_interactive_${viewer} ${viewer})
 endforeach()
 if(UNIX AND NOT APPLE)
     # HiDPI: FLTK scale factor 2 (on Xvfb the screen is large enough).
-    add_test(NAME test_sofl_interactive_examiner_scale2
-             COMMAND test_sofl_interactive examiner)
-    set_tests_properties(test_sofl_interactive_examiner_scale2 PROPERTIES
-                         TIMEOUT 120 ENVIRONMENT "FLTK_SCALING_FACTOR=2")
-    sofl_test_environment(test_sofl_interactive_examiner_scale2)
+    sofl_interactive_test(test_sofl_interactive_examiner_scale2 examiner)
+    set_property(TEST test_sofl_interactive_examiner_scale2 APPEND PROPERTY
+                 ENVIRONMENT "FLTK_SCALING_FACTOR=2")
 endif()
 
 
