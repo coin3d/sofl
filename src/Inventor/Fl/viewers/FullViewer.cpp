@@ -211,6 +211,10 @@ SoFlFullViewer::~SoFlFullViewer()
         container->viewer = nullptr;
     for (Fl_Window* wheel : {this->leftWheel, this->bottomWheel, this->rightWheel})
         if (wheel) wheel->user_data(nullptr);
+    // The viewer buttons also belong to the container: their callback
+    // closures point at the private data deleted below.
+    for (int i = 0; i < PRIVATE(this)->viewerbuttons.getLength(); ++i)
+        static_cast<Fl_Button *>(PRIVATE(this)->viewerbuttons[i])->callback(static_cast<Fl_Callback *>(nullptr));
 
     delete [] this->rightWheelStr;
     delete [] this->leftWheelStr;

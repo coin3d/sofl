@@ -48,6 +48,11 @@ SoFlExaminerViewerP::SoFlExaminerViewerP(SoFlExaminerViewer *publ)
 }
 
 SoFlExaminerViewerP::~SoFlExaminerViewerP() {
+    // The camera-toggle button belongs to the viewer container, which
+    // outlives the viewer: drop its reference to the P's heap pixmaps
+    // before they are deleted below (use-after-free on the next draw).
+    if (this->cameratogglebutton)
+        this->cameratogglebutton->image(nullptr);
     this->genericDestructor();
     delete this->orthopixmap;
     delete this->perspectivepixmap;

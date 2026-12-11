@@ -76,6 +76,13 @@ SoFlGLWidget::~SoFlGLWidget()
         SoAny::si()->unregisterGLContext((void *) this);
     }
 
+    // Detach the GL window from this object before the private part
+    // goes away: FLTK may keep the GL window alive (it is owned by its
+    // parent window) and dispatch draw()/resize()/events afterwards.
+    if (PRIVATE(this)->currentglarea) {
+        PRIVATE(this)->currentglarea->detachWidget();
+    }
+
     delete PRIVATE(this);
 }
 

@@ -75,11 +75,20 @@ SoFlComponent::~SoFlComponent()
         shell->iconlabel(nullptr);
 
     Fl_Window* ownshell = PRIVATE(this)->ownshell;
+    Fl_Window* widget = PRIVATE(this)->widget;
     delete PRIVATE(this);
     if (ownshell) {
         ownshell->hide();
         // Deferred: the event loop could still reference the window.
         Fl::delete_widget(ownshell);
+    }
+    else if (widget) {
+        // The base widget (viewer container, GL area, ...) is a child of
+        // the application's window and must not outlive the component:
+        // schedule its deletion so the subtree does not leak into the
+        // parent window. The derived destructors ran first, so every
+        // child is already detached from the (now deleted) private data.
+        Fl::delete_widget(widget);
     }
 }
 
@@ -325,6 +334,13 @@ SoFlComponent::isVisible()
     return (w && w->visible_r()) ? TRUE : FALSE;
 }
 
+// TRUE once show() has run for the component (see isRealized()).
+SbBool
+SoFlComponent::isRealized() const
+{
+    return PRIVATE(this)->realized;
+}
+
 SbBool
 SoFlComponent::isTopLevelShell() const
 {
@@ -385,9 +401,15 @@ SoFlComponent::setSize(const SbVec2s size)
     this->sizeChanged(size);
 }
 
+// The actual size of the base widget once built (it follows the layout
+// and the user resizing the window); before, the size set with setSize().
 SbVec2s
 SoFlComponent::getSize() const
 {
+    const Fl_Window* widget = this->getBaseWidget();
+    if (widget != NULL)
+        return SbVec2s(static_cast<short>(widget->w()),
+                       static_cast<short>(widget->h()));
     return (PRIVATE(this)->storesize);
 }
 

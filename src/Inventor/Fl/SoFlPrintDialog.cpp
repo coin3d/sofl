@@ -160,13 +160,18 @@ namespace {
 
     // Widget geometry, in FLTK units.
     const int DIALOG_WIDTH = 380;
-    const int DIALOG_HEIGHT = 430;
     const int MARGIN = 8;
     const int ROW_H = 25;
     const int PREVIEW_H = 120;
     const int LABEL_W = 110;
     const int BUTTON_W = 80;
     const int FIELD_W = DIALOG_WIDTH - MARGIN - LABEL_W - MARGIN;
+    // Six control rows, the preview, the buttons and the status line,
+    // each followed by a margin: no empty space under the last row.
+    const int DIALOG_HEIGHT = MARGIN + 6 * (ROW_H + MARGIN)
+                              + PREVIEW_H + MARGIN
+                              + ROW_H + MARGIN
+                              + ROW_H + MARGIN;
 
     // File formats for the Browse chooser.
     const char FILE_PATTERNS[] =
@@ -248,7 +253,7 @@ public:
         // image frees copy. Set explicitly for older FLTK versions too.
         this->image = new Fl_RGB_Image(copy,
                                        size_t(w_) * h_ * 3,
-                                       w_, h_, w_ * 3);
+                                       w_, h_, 3, w_ * 3);
         this->image->alloc_array = 1;
         this->redraw();
     }
@@ -362,9 +367,9 @@ SoFlPrintDialogP::build(void) {
     int y = MARGIN;
 
     // Destination: printer or file.
-    this->destination = new Fl_Choice(x, y, DIALOG_WIDTH - 2 * MARGIN, ROW_H,
+    this->destination = new Fl_Choice(x + LABEL_W, y, FIELD_W, ROW_H,
                                       "Print to:");
-    this->destination->align(FL_ALIGN_TOP_LEFT);
+    this->destination->align(FL_ALIGN_LEFT);
     this->destination->add("Printer", 0, onDestinationCB, this);
     this->destination->add("File", 0, onDestinationCB, this);
     this->destination->tooltip("Print on a printer of the system, or write a file");
@@ -385,9 +390,9 @@ SoFlPrintDialogP::build(void) {
     y += ROW_H + MARGIN;
 
     // Orientation: portrait or landscape.
-    this->orientation = new Fl_Choice(x, y, DIALOG_WIDTH - 2 * MARGIN, ROW_H,
+    this->orientation = new Fl_Choice(x + LABEL_W, y, FIELD_W, ROW_H,
                                       "Orientation:");
-    this->orientation->align(FL_ALIGN_TOP_LEFT);
+    this->orientation->align(FL_ALIGN_LEFT);
     this->orientation->add("Portrait", 0, onOrientationCB, this);
     this->orientation->add("Landscape", 0, onOrientationCB, this);
     this->orientation->tooltip("Orientation of the page on the printer");
@@ -833,10 +838,12 @@ SoFlPrintDialog::setPrintSize(const SbVec2f & inches) {
 /*!
   Sets the size of the printed scene from a size in pixels, as the size of
   a render area: the size it has on the screen
-  (SoOffscreenRenderer::getScreenPixelsPerInch()).
+  (SoOffscreenRenderer::getScreenPixelsPerInch()). A size not set
+  (<= 0) keeps the current print size.
 */
 void
 SoFlPrintDialog::setPrintSize(const SbVec2s & pixels) {
+    if (pixels[0] <= 0 || pixels[1] <= 0) return;
     const float ppi = SoOffscreenRenderer::getScreenPixelsPerInch();
     this->setPrintSize(SbVec2f(pixels[0] / ppi, pixels[1] / ppi));
 }

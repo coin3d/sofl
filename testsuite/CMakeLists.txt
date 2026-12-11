@@ -29,7 +29,7 @@ if( Boost_UNIT_TEST_FRAMEWORK_FOUND OR Boost_FOUND)
     add_executable(${TEST_NAME} TestSuiteMain.cpp TestSoFl.cpp
                    TestSoFlClipboard.cpp TestSoFlOffscreen.cpp
                    TestSoFlPrintDialog.cpp TestSoFlGraphEditor.cpp
-                   TestSoFlSliderSet.cpp)
+                   TestSoFlSliderSet.cpp TestSoFlComponent.cpp)
     target_link_libraries(${TEST_NAME}  SoFl )
 
     add_test(NAME ${TEST_NAME} COMMAND ${TEST_NAME})

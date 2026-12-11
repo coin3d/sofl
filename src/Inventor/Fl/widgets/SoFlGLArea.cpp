@@ -61,6 +61,17 @@ SoFlGLArea::~SoFlGLArea()
     Fl::remove_timeout(SoFlGLArea::deferredRedrawCB, this);
 }
 
+void
+SoFlGLArea::detachWidget()
+{
+    // The SoFlGLWidgetP (the private part of the viewer) is going away:
+    // drop every link this window has to it. FLTK keeps this window
+    // alive until its parent window is destroyed, so draw(), resize()
+    // and handle() may still run after the viewer is gone.
+    Fl::remove_timeout(SoFlGLArea::deferredRedrawCB, this);
+    this->widget_p = nullptr;
+}
+
 bool
 SoFlGLArea::isGLFeatureAvailable(const Fl_Mode & format, Fl_Mode feature)
 {
@@ -76,6 +87,13 @@ SoFlGLArea::areEqual(const Fl_Mode & format1, const Fl_Mode & format2)
 void
 SoFlGLArea::draw()
 {
+    if (!this->widget_p) {
+        // The viewer is gone: nothing sensible to render. Draw the box
+        // (and any FLTK children) without touching the detached object.
+        Fl_Gl_Window::draw();
+        return;
+    }
+
     if (!valid() || !context_valid()) {
         this->initGL();
     }
@@ -92,6 +110,7 @@ SoFlGLArea::resize(int x, int y, int w, int h)
 {
     const bool sized = (w != this->w() || h != this->h());
     Fl_Gl_Window::resize(x, y, w, h);
+    if (!widget_p) return; // viewer detached: no reshape possible
     widget_p->reshape();
     if (sized) {
         // On Wayland a subwindow gets no expose event after a resize, so
@@ -119,6 +138,11 @@ SoFlGLArea::deferredRedrawCB(void * closure)
 int
 SoFlGLArea::handle(int event)
 {
+    if (!this->widget_p) {
+        // The viewer is gone: only the base FLTK handling remains.
+        return Fl_Gl_Window::handle(event);
+    }
+
     SoFlInternal::setEventWindow(this);
     int ret = 0;
     switch (event) {
