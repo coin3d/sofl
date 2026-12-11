@@ -31,6 +31,7 @@
 \**************************************************************************/
 #include "Inventor/Fl/SoFlGLWidgetP.h"
 #include "Inventor/Fl/SoFlGLWidget.h"
+#include "Inventor/Fl/SoFlComponentP.h"
 #include "Inventor/Fl/SoFlInternal.h"
 #include "Inventor/Fl/widgets/SoFlGLArea.h"
 #include "Inventor/Fl/SoAny.h"
@@ -75,7 +76,7 @@ SoFlGLWidgetP::initGL()
     // a base-class pointer (protected members are not accessible via a
     // base pointer even inside a friend of the derived class).
     SoFlGLWidget * widget = this->pub;
-    if (widget != nullptr && widget->isRealized()) {
+    if (widget != nullptr && SoFlComponentP::isRealized(widget)) {
         widget->afterRealizeHook();
     }
 }

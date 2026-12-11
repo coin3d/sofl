@@ -365,11 +365,10 @@ SoFlComponent::isVisible()
     return (w && w->visible_r()) ? TRUE : FALSE;
 }
 
-// TRUE once show() has run for the component (see isRealized()).
 SbBool
-SoFlComponent::isRealized() const
+SoFlComponentP::isRealized(const SoFlComponent * component)
 {
-    return PRIVATE(this)->realized;
+    return PRIVATE(component)->realized;
 }
 
 SbBool

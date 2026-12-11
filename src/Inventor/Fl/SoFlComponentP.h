@@ -67,6 +67,8 @@ public:
     static Fl_RGB_Image * getNativeCursor(const SoFlCursor::CustomCursor * cc);
 
     static void windowCloseCB(Fl_Widget * w, void * closure);
+    // TRUE once show() has run for the component.
+    static SbBool isRealized(const SoFlComponent * component);
 
     // TRUE when the base widget is the only child of the window given by
     // the application (as embedded widget, or with the window as shell
