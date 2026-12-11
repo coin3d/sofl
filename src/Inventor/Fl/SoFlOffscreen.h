@@ -35,29 +35,32 @@
 #define SOFL_SOFLOFFSCREEN_H
 
 // Offscreen GL contexts for Coin (SoOffscreenRenderer, and through it the
-// SceneTexture2 previews of the material and color editors), made with
-// FLTK instead of the native GLX/AGL code of Coin.
-
+// SceneTexture2 previews of the common editors and the print dialog),
+// made with the GL of SoFl instead of the native GLX/EGL code of Coin.
+//
 // Coin creates its offscreen contexts with an X pixmap / pbuffer
 // ("software" GLX context). That fails on many current systems (Mesa
-// without GLX pixmap support, XWayland, EGL builds): the material editor
-// then shows no sphere and Coin warns "render buffer is null". With
+// without GLX pixmap support, XWayland, Wayland): Coin then warns
+// "Couldn't create GLX context" and "render buffer is null". With
 // install(), Coin asks SoFl for the offscreen contexts
-// (cc_glglue_context_set_offscreen_cb_functions): SoFl makes current a
-// hidden internal Fl_Gl_Window subclass and renders into a framebuffer
-// object of the requested size.
+// (cc_glglue_context_set_offscreen_cb_functions): SoFl makes current the
+// context of a SoFlGLArea shown on screen, saves its GL state and renders
+// into a framebuffer object of the requested size. FLTK makes no GL
+// context of its own for this, but it shares the display lists of all its
+// GL windows, so the context of any area will do.
 //
-// When no Fl_Gl_Window can be made current yet, or the GL driver has no
-// framebuffer objects, the native Coin code is used, as before.
+// When no SoFlGLArea is shown yet, or the GL driver has no framebuffer
+// objects, the native Coin code is used, as before (not with a Coin built
+// with EGL: its native offscreen context crashes, see SoFlOffscreen.cpp).
 // Not installed on Windows: there Coin creates its offscreen contexts with
 // WGL directly, without the callbacks.
 // Set SOFL_OFFSCREEN=native in the environment to always use the Coin code.
 
 class SoFlOffscreen {
 public:
-    static void install(void);
-    static void uninstall(void);
-    static bool isInstalled(void);
+    static void install();
+    static void uninstall();
+    static bool isInstalled();
 };
 
 #endif // SOFL_SOFLOFFSCREEN_H

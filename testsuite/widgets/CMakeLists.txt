@@ -8,3 +8,4 @@ target_compile_definitions(${TEST_NAME} PRIVATE -DSOFL_INTERNAL=1)
 target_link_libraries(${TEST_NAME}  PRIVATE SoFl)
 
 add_test(NAME ${TEST_NAME} COMMAND ${TEST_NAME})
+sofl_test_environment(${TEST_NAME})

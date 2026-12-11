@@ -49,7 +49,8 @@ On Ubuntu the other build and test dependencies can be installed with:
 ```sh
 sudo apt-get install libboost-test-dev freeglut3-dev \
      libx11-dev libxext-dev libxft-dev libxinerama-dev libxcursor-dev \
-     libxfixes-dev libxrender-dev libfontconfig-dev
+     libxfixes-dev libxrender-dev libfontconfig-dev \
+     xvfb xauth libgl1-mesa-dri    # to run the tests on a virtual framebuffer
 ```
 
 ## Quick start
@@ -181,9 +182,10 @@ Example programs live in [test-code/](test-code/) and are built with `-DSOFL_BUI
 |-----------|----------|
 | `Mentor/` | Examples ported from *The Inventor Mentor* |
 | `viewers/` | Examiner, plane, full and embedded viewers, thumbwheel trims, background canvas |
-| `components/` | Render area, color and material editors, graph editor, decorations, scroll view, multi-view layouts |
+| `components/` | Render area, color and material editors, graph editor, clipboard, print dialog, decorations, scroll view, multi-view layouts |
 | `widgets/` | Thumbwheel |
 | `fltk/` | Plain FLTK experiments (buttons with images, `Fl_Flex`, OpenGL 3 window) |
+| `assertdbg/` | Debugging aids: a crash, viewers created and destroyed under AddressSanitizer, a GL scene held open for screenshots |
 | `data/` | Scenes read by the examples (run them from this directory) and `xvfb_runner.sh` |
 
 Tests live in [testsuite/](testsuite/): Boost.Test unit tests (`test_sofl`, `test_sofl_devices`,
@@ -191,7 +193,8 @@ Tests live in [testsuite/](testsuite/): Boost.Test unit tests (`test_sofl`, `tes
 run for the examiner, plane and stand-alone examiner viewers, and on Linux also with an FLTK scale
 factor of 2), which drive the viewers with synthetic FLTK events and check the camera. The
 interactive checks use only the public API and need no Boost, so they are built even when Boost
-is not found.
+is not found. On Linux, `test_sofl_nodisplay_*` check that SoFl stops cleanly when there is no
+display.
 
 ```sh
 cmake -S . -B build -DSOFL_BUILD_TESTS=ON -DSOFL_BUILD_UNIT_TESTS=ON
@@ -199,8 +202,10 @@ cmake --build build
 ctest --test-dir build --output-on-failure
 ```
 
-The tests open FLTK windows and need OpenGL, so they need a display. On a headless Linux
-machine run them on a virtual framebuffer with the X11 backend:
+The tests open FLTK windows and need OpenGL, so they need a display. On Linux each interactive
+check starts its own Xvfb server when `xvfb-run`, `Xvfb`, `xauth` and the Mesa software driver
+are installed (CMake warns when one is missing). The unit tests use the current display; on a
+headless Linux machine run them on a virtual framebuffer with the X11 backend:
 
 ```sh
 FLTK_BACKEND=x11 xvfb-run -a ctest --test-dir build --output-on-failure
@@ -238,10 +243,10 @@ cpack --config build/cpack.d/debian.cmake
 ## Known limitations
 
 - **Overlay planes** are not supported: the overlay methods of the viewers are no-ops.
-- **Not implemented yet:** scene graph editor, material list, directional light editor and
-  slider sets (see [TODO](./TODO)).
-- **Material editor:** Coin cannot create its offscreen GL context to render the preview
-  sphere (seen on Wayland and Xvfb), and each destroyed `SoFlMaterialEditor` leaks a few objects.
+- **Not implemented yet:** directional light editor and Linux joystick (see [TODO](./TODO)).
+- **Material editor node:** `SoFlMaterialEditor::getEditor()` creates the `SoGuiMaterialEditor`
+  node of the `common` submodule, which leaks some objects when it is deleted
+  (see [BUGS.txt](./BUGS.txt)).
 - **Scrolling:** a render area must not be moved to scroll it (e.g. inside an `Fl_Scroll`),
   because GL areas are native subwindows that are not clipped to their parent. Move the Coin
   viewport instead, as [test-code/components/scrollview.cpp](test-code/components/scrollview.cpp) does.

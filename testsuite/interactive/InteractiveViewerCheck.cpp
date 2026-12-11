@@ -389,6 +389,7 @@ int main(int argc, char** argv) {
     // Close: mainLoop returned, now destroy everything.
     if (ex) delete ex; else delete pl;
     root->unref();
+    SoFl::done();
     printf("%s  close and destroy without crash\n", "OK  ");
     printf("RESULT %s: %d failures\n", mode, failures);
     return failures ? 1 : 0;

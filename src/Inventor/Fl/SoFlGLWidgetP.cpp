@@ -31,6 +31,7 @@
 \**************************************************************************/
 #include "Inventor/Fl/SoFlGLWidgetP.h"
 #include "Inventor/Fl/SoFlGLWidget.h"
+#include "Inventor/Fl/SoFlComponentP.h"
 #include "Inventor/Fl/SoFlInternal.h"
 #include "Inventor/Fl/widgets/SoFlGLArea.h"
 #include "Inventor/Fl/SoAny.h"
@@ -75,7 +76,7 @@ SoFlGLWidgetP::initGL()
     // a base-class pointer (protected members are not accessible via a
     // base pointer even inside a friend of the derived class).
     SoFlGLWidget * widget = this->pub;
-    if (widget != nullptr && widget->isRealized()) {
+    if (widget != nullptr && SoFlComponentP::isRealized(widget)) {
         widget->afterRealizeHook();
     }
 }
@@ -166,6 +167,7 @@ SoFlGLWidgetP::buildGLWidget()
 
     this->currentglarea = new SoFlGLArea(this->glparent, this, this->gl_attributes);
     this->currentglwidget = this->currentglarea;
+    this->glareatracker.reset(new Fl_Widget_Tracker(this->currentglarea));
     SoAny::si()->registerGLContext(PUBLIC(this), nullptr, nullptr);
 
     if (!Fl_Gl_Window::can_do(this->gl_attributes)) {

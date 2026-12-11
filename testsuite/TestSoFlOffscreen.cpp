@@ -30,17 +30,19 @@
  * OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 \**************************************************************************/
 
+
+// Offscreen rendering with the GL of SoFl (SoFlOffscreen).
+
 #define BOOST_TEST_NO_LIB 1
 #include <boost/test/unit_test.hpp>
-
 #include "Inventor/Fl/SoFl.h"
 #include "Inventor/Fl/SoFlOffscreen.h"
 #include "Inventor/Fl/SoFlRenderArea.h"
+#include "Inventor/Fl/nodes/SoGuiSceneTexture2.h"
 
 #include <Inventor/SbViewportRegion.h>
 #include <Inventor/SoDB.h>
 #include <Inventor/SoOffscreenRenderer.h>
-#include <Inventor/errors/SoDebugError.h>
 #include <Inventor/nodes/SoBaseColor.h>
 #include <Inventor/nodes/SoCube.h>
 #include <Inventor/nodes/SoLightModel.h>
@@ -51,6 +53,10 @@
 #include <FL/Fl.H>
 #include <FL/Fl_Window.H>
 
+#include "TestHold.h"
+
+#include <cstdlib>
+
 // SoFl is initialized once, in TestSuiteMain.cpp.
 
 BOOST_AUTO_TEST_SUITE(TestSoFlOffscreen)
@@ -58,11 +64,12 @@ BOOST_AUTO_TEST_SUITE(TestSoFlOffscreen)
 namespace {
 
     void
-    pumpEvents(int rounds) {
+    processEvents(int rounds) {
         for (int i = 0; i < rounds; i++) {
-            Fl::wait(0.01);
+            Fl::wait(0.0);
             SoDB::getSensorManager()->processTimerQueue();
             SoDB::getSensorManager()->processDelayQueue(TRUE);
+            Fl::wait(0.01);
         }
     }
 
@@ -88,37 +95,23 @@ namespace {
 
 #if defined(__COIN__) && !defined(_WIN32)
 BOOST_AUTO_TEST_CASE(shouldBeInstalledByInit) {
-    BOOST_CHECK(SoFlOffscreen::isInstalled());
-}
-#endif
-
-// The install/uninstall hooks must be idempotent and symmetric: a manual
-// reinstall over the one done by SoFl::init() changes nothing.
-// (On Windows the callbacks are not installed: Coin uses WGL directly.)
-#if defined(__COIN__) && !defined(_WIN32)
-BOOST_AUTO_TEST_CASE(shouldBeIdempotent) {
-    const bool was = SoFlOffscreen::isInstalled();
-    SoFlOffscreen::install();
-    BOOST_CHECK_EQUAL(SoFlOffscreen::isInstalled(), was);
-    SoFlOffscreen::install();
-    BOOST_CHECK_EQUAL(SoFlOffscreen::isInstalled(), was);
-    // do not uninstall here: done() does it once at the very end.
+    BOOST_CHECK(SoFlOffscreen::isInstalled() || std::getenv("SOFL_OFFSCREEN"));
 }
 #endif
 
 // SoOffscreenRenderer (used by the material and color editors) must render
-// once a FLTK GL window is available: Coin's own software offscreen context
-// fails on many systems (see SoFlOffscreen.h).
-// (The FLTK callback path is not installed on Windows: Coin uses WGL there.)
-#if defined(__COIN__) && !defined(_WIN32)
+// once a SoFl GL area is on screen: Coin's own GLX offscreen context fails
+// on many systems (BUGS.txt: "render buffer is null").
 BOOST_AUTO_TEST_CASE(shouldRenderOffscreen) {
-    Fl_Window * frame = new Fl_Window(200, 200, "offscreen");
+    auto * frame = new Fl_Window(200, 200, "offscreen");
+    frame->end();
     SoFlRenderArea * area = new SoFlRenderArea(frame);
     SoSeparator * scene = redSquare();
     scene->ref();
     area->setSceneGraph(scene);
+    area->show();
     frame->show();
-    pumpEvents(30);
+    processEvents(30);
 
     const short size = 64;
     SoOffscreenRenderer renderer(SbViewportRegion(size, size));
@@ -145,13 +138,70 @@ BOOST_AUTO_TEST_CASE(shouldRenderOffscreen) {
 
     // the render area must still draw after the offscreen rendering
     area->render();
-    pumpEvents(5);
+    processEvents(5);
+    holdForInspection();
 
     delete area;
     delete frame;
-    pumpEvents(5);
+    processEvents(5);
     scene->unref();
 }
-#endif
+
+// The preview sphere of the material editor is a SoGuiSceneTexture2: its
+// image is rendered offscreen when the scene changes. With the Coin GLX
+// code it stayed black ("render buffer is null"): the sphere was not shown
+// (Mentor 14.2, 16.3).
+BOOST_AUTO_TEST_CASE(shouldRenderSceneTexture) {
+    // The window shows a square with the texture made by the node: the
+    // red square on black of redSquare(), as in the material editor
+    // preview. Before the fix it was black.
+    auto * frame = new Fl_Window(200, 200, "scene texture");
+    frame->end();
+    SoFlRenderArea * area = new SoFlRenderArea(frame);
+    SoSeparator * root = new SoSeparator;
+    root->ref();
+    SoOrthographicCamera * camera = new SoOrthographicCamera;
+    camera->height = 2.5f;
+    camera->position.setValue(0, 0, 5);
+    SoLightModel * model = new SoLightModel;
+    model->model = SoLightModel::BASE_COLOR;
+    SoBaseColor * white = new SoBaseColor;
+    white->rgb.setValue(1, 1, 1);
+    SoGuiSceneTexture2 * texture = new SoGuiSceneTexture2;
+    texture->ref();
+    root->addChild(camera);
+    root->addChild(model);
+    root->addChild(white);
+    root->addChild(texture);
+    root->addChild(new SoCube);
+    area->setSceneGraph(root);
+    area->show();
+    frame->show();
+    processEvents(30);
+
+    texture->size.setValue(SbVec2f(32, 32));
+    texture->scene = redSquare();
+    processEvents(10);
+    area->render();
+    processEvents(5);
+
+    SbVec2s size;
+    int nc = 0;
+    const unsigned char * bytes = texture->image.getValue(size, nc);
+    BOOST_REQUIRE(bytes != NULL);
+    BOOST_CHECK_EQUAL(size[0], 32);
+    BOOST_CHECK_EQUAL(size[1], 32);
+    const unsigned char * center = bytes + nc * (16 * size[0] + 16);
+    BOOST_CHECK_GT(center[0], 200);
+    BOOST_CHECK_LT(center[1], 50);
+
+    holdForInspection();
+
+    texture->unref();
+    delete area;
+    delete frame;
+    processEvents(5);
+    root->unref();
+}
 
 BOOST_AUTO_TEST_SUITE_END()

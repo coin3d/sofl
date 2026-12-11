@@ -43,6 +43,7 @@
 
 #include "Inventor/Fl/SoFlP.h"
 #include "Inventor/Fl/SoFlInternal.h"
+#include "Inventor/Fl/SoFlOffscreen.h"
 #include "sofldefs.h"
 
 /*!
@@ -313,6 +314,7 @@ SoFl::done()
 {
     SoFlOffscreen::uninstall();
     SoFlP::finish();
+    SoFlOffscreen::uninstall();
     SoDB::finish();
 }
 

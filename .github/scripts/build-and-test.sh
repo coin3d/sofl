@@ -1,7 +1,8 @@
 #!/usr/bin/env bash
 #
-# Configure, build, install and test SoFl. Used by the CI on Linux and
-# macOS, and runnable locally to reproduce a CI failure.
+# Configure, build, install and test SoFl, then build a small stand-alone
+# project against the installed package. Used by the CI on Linux and macOS,
+# and runnable locally to reproduce a CI failure.
 #
 # Usage: build-and-test.sh <ON|OFF>
 #   1st argument: build shared libraries (ON) or static libraries (OFF)
@@ -10,6 +11,7 @@
 #   SOFL_CI_PREFIX_PATH  extra CMAKE_PREFIX_PATH entries (Coin and FLTK prefixes)
 #   SOFL_CI_BUILD_DIR    build directory   (default: cmake_build_dir)
 #   SOFL_CI_INSTALL_DIR  install directory (default: cmake_install_dir)
+#   SOFL_CI_SMOKE_DIR    smoke test build directory (default: installed-package-smoke)
 #   SOFL_CI_TESTS        build and run the tests (default: ON): the test-code
 #                        programs and the unit and interactive tests
 #                        (testsuite). The interactive tests need a display:
@@ -26,6 +28,7 @@ esac
 readonly repository_dir="$(cd "$(dirname "${BASH_SOURCE[0]}")/../.." && pwd)"
 readonly build_dir="${SOFL_CI_BUILD_DIR:-${repository_dir}/cmake_build_dir}"
 readonly install_dir="${SOFL_CI_INSTALL_DIR:-${repository_dir}/cmake_install_dir}"
+readonly smoke_build_dir="${SOFL_CI_SMOKE_DIR:-${repository_dir}/installed-package-smoke}"
 readonly prefix_path="${SOFL_CI_PREFIX_PATH:-}"
 readonly tests="${SOFL_CI_TESTS:-ON}"
 case "${tests}" in
@@ -71,3 +74,13 @@ if [[ "${tests}" == "ON" ]]; then
   fi
   echo "::endgroup::"
 fi
+
+# A consumer finds the installed package with find_package(SoFl) and links
+# the exported SoFl::SoFl target.
+echo "::group::Installed package smoke test"
+cmake -S "${repository_dir}/testsuite/installed-package-smoke" \
+  -B "${smoke_build_dir}" ${generator[@]+"${generator[@]}"} \
+  -DCMAKE_BUILD_TYPE=Release \
+  -DCMAKE_PREFIX_PATH="${install_dir};${prefix_path}"
+cmake --build "${smoke_build_dir}" --config Release --parallel
+echo "::endgroup::"

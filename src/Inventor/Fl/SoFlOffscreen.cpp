@@ -31,10 +31,12 @@
 \**************************************************************************/
 
 
-#include "Inventor/Fl/SoFlOffscreen.h"
+#ifdef HAVE_CONFIG_H
+#include <config.h>
+#endif
 
-#include <FL/gl.h>
-#include <FL/Fl_Gl_Window.H>
+#include "Inventor/Fl/SoFlOffscreen.h"
+#include "Inventor/Fl/widgets/SoFlGLArea.h"
 
 #include "sofldefs.h"
 
@@ -44,8 +46,7 @@
 #include <cstdlib>
 #include <cstring>
 
-/* __COIN__ is also defined by thirdparty/Inventor/C/basic.h in OIV builds */
-#if defined(__COIN__) && !defined(HAVE_OIV) && !defined(_WIN32)
+#if defined(__COIN__) && !defined(_WIN32)
 #define SOFL_HAVE_OFFSCREEN_CALLBACKS 1
 #else
 #define SOFL_HAVE_OFFSCREEN_CALLBACKS 0
@@ -59,6 +60,9 @@
 
 #ifndef GL_FRAMEBUFFER
 #define GL_FRAMEBUFFER 0x8D40
+#endif
+#ifndef GL_FRAMEBUFFER_BINDING
+#define GL_FRAMEBUFFER_BINDING 0x8CA6
 #endif
 #ifndef GL_RENDERBUFFER
 #define GL_RENDERBUFFER 0x8D41
@@ -90,14 +94,13 @@ namespace {
     bool installed = false;
     cc_glglue_offscreen_cb_functions callbacks;
 
-    // Coin (cc_glglue_context_max_dimensions() in glue/gl.cpp) reads the
-    // handle returned by create_offscreen as its own window system context
-    // data (struct glxglue_contextdata in glxglue_context_pbuffer_max(),
-    // struct wglglue_contextdata in wglglue_context_pbuffer_max()), also
+    // Coin 4.0 (cc_glglue_context_max_dimensions() in glue/gl.cpp) reads
+    // the handle returned by create_offscreen as its own GLX context data
+    // (struct glxglue_contextdata, in glxglue_context_pbuffer_max()), also
     // when the callbacks are set. The handle therefore starts with a block
     // laid out as that struct, all zero: Coin reads "not a pbuffer" and
-    // skips the window system query. The trailing padding is a safety margin.
-    struct ContextDataLayout {
+    // skips the GLX query. The trailing padding is a safety margin.
+    struct GlxContextDataLayout {
         void * visinfo;
         void * glxcontext;
         unsigned int width, height;
@@ -112,82 +115,57 @@ namespace {
         unsigned char padding[64];
     };
 
-    // An offscreen context: either made with FLTK (a hidden Fl_Gl_Window and
-    // a framebuffer object) or, as a fallback, the native one of Coin.
+    // An offscreen context: a framebuffer object in the context of a GL
+    // area of SoFl or, as a fallback, the native context of Coin.
     struct OffscreenContext {
-        ContextDataLayout coinview;  // must be the first member
+        GlxContextDataLayout coinview;  // must be the first member
         unsigned int width;
         unsigned int height;
-        void * native;             // Coin context, when used as fallback
-        Fl_Gl_Window * window;     // the drawable the context is current on
-        const cc_glglue * glue;
-        GLuint fbo;
-        GLuint color;
-        GLuint depth;
+        void * native{nullptr};          // Coin context, when used as fallback
+        SoFlGLArea * area{nullptr};      // the area whose context is used
+        SoFlGLArea * previous{nullptr};  // SoFl context current before ours
+        bool statesaved{false};
+        GLint previousfbo{0};
+        const cc_glglue * glue{nullptr};
+        GLuint fbo{0};
+        GLuint color{0};
+        GLuint depth{0};
 
-        OffscreenContext(unsigned int w, unsigned int h)
-            : width(w), height(h), native(NULL), window(NULL), glue(NULL),
-              fbo(0), color(0), depth(0) {
+        OffscreenContext(unsigned int w, unsigned int h) : width(w), height(h) {
             std::memset(&coinview, 0, sizeof(coinview));
         }
     };
-
-    // A hidden Fl_Gl_Window providing a shareable GL context for the
-    // offscreen rendering: it stands for the on-screen window a native
-    // GL context is normally made current on. All the rendering goes to
-    // the framebuffer objects of the size Coin asks for.
-    class OffscreenWindow : public Fl_Gl_Window {
-    public:
-        static Fl_Gl_Window *
-        instance(void) {
-            if (!theInstance) {
-                if (!Fl_Gl_Window::can_do(FL_RGB8 | FL_DOUBLE | FL_DEPTH)) {
-#if SOFL_DEBUG
-                    SoDebugError::postWarning("SoFlOffscreen",
-                                              "no display available: no "
-                                              "OpenGL visual for the offscreen "
-                                              "context");
-#endif
-                    return NULL;
-                }
-                // A parentless Fl_Gl_Window: show() realizes it at once with
-                // its own hidden native window / X drawable. It is kept for
-                // the whole library lifetime: destroying it would destroy a
-                // context which may still be current or shared elsewhere.
-                static OffscreenWindow window(2, 2);
-                window.show();
-                window.hide();      // realized, but never exposed on screen:
-                                    // FLTK sends no expose event to a hidden
-                                    // window, so draw() never runs and the
-                                    // buffers of Coin stay untouched.
-                theInstance = &window;
-            }
-            return theInstance;
-        }
-
-    protected:
-        ~OffscreenWindow() { theInstance = NULL; }
-
-    private:
-        OffscreenWindow(int w, int h)
-            : Fl_Gl_Window(w, h) {
-            this->end();                    // nothing goes into this group
-            this->mode(FL_RGB8 | FL_DOUBLE | FL_DEPTH);
-            this->border(0);
-        }
-
-        static Fl_Gl_Window * theInstance;
-    };
-
-    Fl_Gl_Window * OffscreenWindow::theInstance = NULL;
 
     // Calls the native Coin implementation: the callbacks are removed while
     // it runs, so that Coin uses its own code.
     class NativeScope {
     public:
-        NativeScope() { cc_glglue_context_set_offscreen_cb_functions(NULL); }
+        NativeScope() { cc_glglue_context_set_offscreen_cb_functions(nullptr); }
         ~NativeScope() { cc_glglue_context_set_offscreen_cb_functions(&callbacks); }
     };
+
+    bool
+    isAlive(SoFlGLArea * area) {
+        for (SoFlGLArea * a : SoFlGLArea::instances())
+            if (a == area) return true;
+        return false;
+    }
+
+    // A GL area shown on screen: its context is made current (the drawing
+    // goes to the framebuffer object). The current one is preferred, so
+    // that rendering offscreen in the middle of a redraw (a SceneTexture2
+    // in a scene) does not switch the context.
+    SoFlGLArea *
+    findArea(SoFlGLArea * preferred) {
+        if (preferred && isAlive(preferred) && preferred->isRealized())
+            return preferred;
+        SoFlGLArea * current = SoFlGLArea::currentArea();
+        if (current && isAlive(current) && current->isRealized())
+            return current;
+        for (SoFlGLArea * a : SoFlGLArea::instances())
+            if (a->isRealized()) return a;
+        return nullptr;
+    }
 
     void
     deleteFramebuffer(OffscreenContext * ctx) {
@@ -203,7 +181,8 @@ namespace {
         const cc_glglue * glue = ctx->glue;
         GLint maxsize = 0;
         glGetIntegerv(GL_MAX_RENDERBUFFER_SIZE, &maxsize);
-        if ((GLint) ctx->width > maxsize || (GLint) ctx->height > maxsize) {
+        if (static_cast<GLint>(ctx->width) > maxsize ||
+            static_cast<GLint>(ctx->height) > maxsize) {
             // Coin retries with smaller tiles
             return false;
         }
@@ -245,121 +224,141 @@ namespace {
         return true;
     }
 
-    // Makes the hidden shared window current (realizing it if needed).
+    // Makes the context of a GL area current and saves its GL state: Coin
+    // changes it while it renders, and the area must find it unchanged.
     bool
-    makeWindowCurrent(OffscreenContext * ctx) {
-#if defined(SOFL_COIN_HAS_EGL)
-        // No shown area and Coin built with EGL: no context. The EGL
-        // offscreen context of Coin crashes when created without a display
-        // to clone (eglglue_context_create_offscreen() reads the size from
-        // its context data before it allocates it); report no context at
-        // once: Coin then reports that it cannot render.
-#if SOFL_DEBUG
-        SoDebugError::postWarning("SoFlOffscreen::makeWindowCurrent",
-                                  "Coin built with EGL: offscreen rendering "
-                                  "needs a shown SoFl viewer");
-#endif
-        return false;
-#else /* !SOFL_COIN_HAS_EGL */
-        Fl_Gl_Window * window = OffscreenWindow::instance();
-        if (!window) return false;
-        window->make_current();
-        ctx->window = window;
+    makeContextCurrent(OffscreenContext * ctx) {
+        SoFlGLArea * area = findArea(ctx->area);
+        if (!area) return false;
+        if (area != SoFlGLArea::currentArea()) area->makeCurrent();
+        ctx->area = area;
+        SoFlGLArea::setCurrentArea(area);
+        glGetIntegerv(GL_FRAMEBUFFER_BINDING, &ctx->previousfbo);
+        glPushAttrib(GL_ALL_ATTRIB_BITS);
+        glPushClientAttrib(GL_CLIENT_ALL_ATTRIB_BITS);
+        GLenum modes[] = { GL_PROJECTION, GL_TEXTURE, GL_MODELVIEW };
+        for (GLenum mode : modes) {
+            glMatrixMode(mode);
+            glPushMatrix();
+        }
+        ctx->statesaved = true;
         return true;
-#endif /* !SOFL_COIN_HAS_EGL */
+    }
+
+    void
+    restoreState(OffscreenContext * ctx) {
+        if (!ctx->statesaved) return;
+        if (ctx->glue)
+            cc_glglue_glBindFramebuffer(ctx->glue, GL_FRAMEBUFFER,
+                                        static_cast<GLuint>(ctx->previousfbo));
+        GLenum modes[] = { GL_PROJECTION, GL_TEXTURE, GL_MODELVIEW };
+        for (GLenum mode : modes) {
+            glMatrixMode(mode);
+            glPopMatrix();
+        }
+        glPopClientAttrib();
+        glPopAttrib();
+        ctx->statesaved = false;
     }
 
     // --- callbacks for Coin -----------------------------------------------
 
     cc_glglue_offscreen_data
     create_offscreen(unsigned int width, unsigned int height) {
+        auto * ctx = new OffscreenContext(width, height);
+        if (!findArea(nullptr)) {
 #if defined(SOFL_COIN_HAS_EGL)
-        (void) width; (void) height;
-        return NULL;   // see makeWindowCurrent()
-#else /* !SOFL_COIN_HAS_EGL */
-#if SOFL_DEBUG && 0   // enable to trace the offscreen creation requests
-        SoDebugError::postInfo("SoFlOffscreen::create_offscreen",
-                               "%ux%u", width, height);
-#endif
-
-        OffscreenContext * ctx = new OffscreenContext(width, height);
-        // no realized on-screen window yet: use the native Coin context.
-        // (Coin's own software path works everywhere but it is slow.)
-        if (!OffscreenWindow::instance()) {
+            // No GL area on screen and Coin built with EGL: no context. The
+            // EGL offscreen context of Coin 4.0 crashes
+            // (eglglue_context_create_offscreen() reads the size from its
+            // context data before it allocates it); Coin then reports that
+            // it cannot render, as without a GL area on screen.
+            delete ctx;
+            return nullptr;
+#else
+            // no GL area on screen yet: the native Coin context
             NativeScope native;
             ctx->native = cc_glglue_context_create_offscreen(width, height);
             if (!ctx->native) {
                 delete ctx;
-                return NULL;
+                return nullptr;
             }
+#endif
         }
         return ctx;
-
-#endif /* !SOFL_COIN_HAS_EGL */
     }
 
     SbBool
     make_current(cc_glglue_offscreen_data data) {
-        OffscreenContext * ctx = static_cast<OffscreenContext *>(data);
+        auto * ctx = static_cast<OffscreenContext *>(data);
         if (ctx->native) {
             NativeScope native;
             return cc_glglue_context_make_current(ctx->native);
         }
 
-        if (!makeWindowCurrent(ctx)) return FALSE;
+        ctx->previous = SoFlGLArea::currentArea();
+        if (!makeContextCurrent(ctx)) return FALSE;
 
         if (!ctx->glue) {
             // The glue holds only the GL entry points: one instance for all
-            // the offscreen contexts (Coin never frees a glue instance).
+            // the offscreen contexts (Coin 4.0 never frees a glue instance).
             static uint32_t glueid = 0;
             if (glueid == 0) glueid = SoGLCacheContextElement::getUniqueCacheContext();
-            ctx->glue = cc_glglue_instance(glueid);
+            ctx->glue = cc_glglue_instance(static_cast<int>(glueid));
             if (!ctx->glue || !cc_glglue_has_framebuffer_objects(ctx->glue)) {
 #if SOFL_DEBUG
                 SoDebugError::postWarning("SoFlOffscreen::make_current",
                                           "no framebuffer objects in the GL driver");
 #endif
-                ctx->glue = NULL;
+                ctx->glue = nullptr;
+                restoreState(ctx);
                 return FALSE;
             }
         }
-        if (ctx->fbo == 0 && !createFramebuffer(ctx)) return FALSE;
+        if (ctx->fbo == 0 && !createFramebuffer(ctx)) {
+            restoreState(ctx);
+            return FALSE;
+        }
 
         cc_glglue_glBindFramebuffer(ctx->glue, GL_FRAMEBUFFER, ctx->fbo);
         glDrawBuffer(GL_COLOR_ATTACHMENT0);
         glReadBuffer(GL_COLOR_ATTACHMENT0);
-        glViewport(0, 0, ctx->width, ctx->height);
+        glViewport(0, 0, static_cast<GLsizei>(ctx->width), static_cast<GLsizei>(ctx->height));
         return TRUE;
     }
 
     void
     reinstate_previous(cc_glglue_offscreen_data data) {
-        OffscreenContext * ctx = static_cast<OffscreenContext *>(data);
+        auto * ctx = static_cast<OffscreenContext *>(data);
         if (ctx->native) {
             NativeScope native;
             cc_glglue_context_reinstate_previous(ctx->native);
             return;
         }
-        if (ctx->glue && ctx->window && ctx->window->shown()) {
-            // only unbind when the drawable still exists: the window can be
-            // destroyed between make_current() and here.
-            cc_glglue_glBindFramebuffer(ctx->glue, GL_FRAMEBUFFER, 0);
-        }
-        ctx->window = NULL;
+        restoreState(ctx);
+        // make current again the SoFl context that was current before
+        if (ctx->previous && ctx->previous != ctx->area && isAlive(ctx->previous))
+            ctx->previous->makeCurrent();
+        ctx->previous = nullptr;
     }
 
     void
     destruct(cc_glglue_offscreen_data data) {
-        OffscreenContext * ctx = static_cast<OffscreenContext *>(data);
+        auto * ctx = static_cast<OffscreenContext *>(data);
         if (ctx->native) {
             NativeScope native;
             cc_glglue_context_destruct(ctx->native);
         }
-        else if (ctx->window && ctx->window->shown()) {
-            if (ctx->fbo && makeWindowCurrent(ctx)) {
-                if (ctx->glue) cc_glglue_glBindFramebuffer(ctx->glue, GL_FRAMEBUFFER, 0);
-                deleteFramebuffer(ctx);
-            }
+        else if (ctx->fbo && ctx->area && isAlive(ctx->area) && ctx->area->isRealized()) {
+            // The framebuffer belongs to the context of the area: FLTK shares
+            // the GL objects of its contexts, but render buffers and
+            // framebuffer objects are not shared, so delete them there.
+            SoFlGLArea * previous = SoFlGLArea::currentArea();
+            if (previous != ctx->area) ctx->area->makeCurrent();
+            deleteFramebuffer(ctx);
+            if (previous && previous != ctx->area && isAlive(previous))
+                previous->makeCurrent();
+            SoFlGLArea::setCurrentArea(previous);
         }
         delete ctx;
     }
@@ -369,7 +368,8 @@ namespace {
 #endif // SOFL_HAVE_OFFSCREEN_CALLBACKS
 
 void
-SoFlOffscreen::install(void) {
+SoFlOffscreen::install()
+{
 #if SOFL_HAVE_OFFSCREEN_CALLBACKS
     if (installed) return;
     const char * env = std::getenv("SOFL_OFFSCREEN");
@@ -385,16 +385,18 @@ SoFlOffscreen::install(void) {
 }
 
 void
-SoFlOffscreen::uninstall(void) {
+SoFlOffscreen::uninstall()
+{
 #if SOFL_HAVE_OFFSCREEN_CALLBACKS
     if (!installed) return;
-    cc_glglue_context_set_offscreen_cb_functions(NULL);
+    cc_glglue_context_set_offscreen_cb_functions(nullptr);
     installed = false;
 #endif
 }
 
 bool
-SoFlOffscreen::isInstalled(void) {
+SoFlOffscreen::isInstalled()
+{
 #if SOFL_HAVE_OFFSCREEN_CALLBACKS
     return installed;
 #else

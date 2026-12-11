@@ -75,6 +75,8 @@ SoFlGLWidget::~SoFlGLWidget()
     if (PRIVATE(this)->currentglwidget) {
         SoAny::si()->unregisterGLContext((void *) this);
     }
+    if (PRIVATE(this)->currentglarea && !PRIVATE(this)->glareatracker->deleted())
+        PRIVATE(this)->currentglarea->detach();
 
     // Detach the GL window from this object before the private part
     // goes away: FLTK may keep the GL window alive (it is owned by its

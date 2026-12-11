@@ -37,7 +37,7 @@ endfunction(report_prepare)
 
 set(SO${GUI}_MAJOR_VERSION 0)
 set(SO${GUI}_MINOR_VERSION 10)
-set(SO${GUI}_MICRO_VERSION 0)
+set(SO${GUI}_MICRO_VERSION 1)
 set(SO${GUI}_BETA_VERSION)
 set(SO${GUI}_VERSION ${SO${GUI}_MAJOR_VERSION}.${SO${GUI}_MINOR_VERSION}.${SO${GUI}_MICRO_VERSION}${SO${GUI}_BETA_VERSION})
 
@@ -187,6 +187,25 @@ find_package(Coin)
 if(NOT Coin_FOUND)
   MESSAGE(FATAL_ERROR "Coin not found: add its install prefix to CMAKE_PREFIX_PATH")
 endif()
+
+# Coin chooses between its GLX and EGL code at run time, from the current
+# context, if it was built with EGL (COIN_BUILD_EGL, Coin >= 4.0.1): it then
+# exports the eglglue_* functions. FLTK uses EGL on Wayland.
+# SoFlOffscreen: the native offscreen context of a Coin built with EGL
+# cannot be used (see src/Inventor/Fl/SoFlOffscreen.cpp).
+set(SO${GUI}_COIN_HAS_EGL OFF)
+if(UNIX AND NOT APPLE)
+  set(CMAKE_REQUIRED_LIBRARIES Coin::Coin)
+  check_cxx_source_compiles("
+    extern \"C\" void eglglue_cleanup(void);
+    int main() { void (*f)(void) = &eglglue_cleanup; return f ? 0 : 1; }"
+    SO${GUI}_COIN_EGLGLUE)
+  unset(CMAKE_REQUIRED_LIBRARIES)
+  if(SO${GUI}_COIN_EGLGLUE)
+    set(SO${GUI}_COIN_HAS_EGL ON)
+  endif()
+endif()
+message(STATUS "Coin built with EGL: ${SO${GUI}_COIN_HAS_EGL}")
 
 # ############################################################################
 # Dependencies of the pkg-config file SoFl.pc

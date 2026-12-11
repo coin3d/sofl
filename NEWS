@@ -1,3 +1,21 @@
+SoFl 0.10.1 (unreleased):
+* new:
+  - Components ported from SoWx: scene graph editor, material list,
+    light, material and transform slider sets, clipboard (also with the
+    system clipboard), print dialog, walk viewer, Space Navigator device
+  - Color and material editors made of native FLTK widgets, as in SoWx;
+    the material editor previews the material in a render area
+  - Offscreen rendering with the GL of SoFl (SoFlOffscreen)
+  - The mouse wheel over a thumbwheel turns it
+  - Tests: unit tests aligned with SoWx, interactive tests on their own
+    Xvfb server, checks without display, LeakSanitizer suppressions
+* bugfixes:
+  - Deleting a component removes its widgets from the application
+    window; a window close callback no longer outlives the component
+  - The titled frames of the slider groups were never drawn and leaked
+  - The walk viewer header was not installed (cmake --install failed)
+  - Docker image: the tests hung, xvfb-run waited forever as PID 1
+
 SoFl 0.10.0 (2026-12-07):
 * new:
   - FLTK widgets placed inside a GL area are drawn over the scene

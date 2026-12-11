@@ -239,7 +239,8 @@ public:
     SliderGroupBox(int x, int y, int w)
         : Fl_Group(x, y, w, frametop() + kRowH)
     {
-        Fl_Group::current(NULL);
+        // Fl_Group's constructor made this group current: the frame is its
+        // first child, so it is drawn below the rows and deleted with them.
         framebox = new Fl_Box(FL_UP_FRAME,
                               x + kFrameBorder,
                               y + frametop() / 2 - 2,
@@ -262,6 +263,7 @@ public:
         Fl_Group::add(row);
         ++rows;
         size(w(), frametop() + rows * kRowH + 6);
+        framebox->size(framebox->w(), h() - frametop() / 2 + 2);
     }
 
 private:

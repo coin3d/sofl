@@ -4,6 +4,17 @@ configure_file(config.h.cmake.in config.h)
 # This is pulled from the subrepo SoGui.
 add_subdirectory(Inventor/${Gui}/common)
 
+# SoFlColorEditor and SoFlMaterialEditor: the native FLTK editors
+# (editors/SoFl{Color,Material}Editor.*) replace the ones generated from
+# sogui. The generated files are removed so that the globs below skip them
+# and the include path (binary dir first) finds the headers of the source
+# dir.
+file(REMOVE
+  ${CMAKE_CURRENT_BINARY_DIR}/Inventor/${Gui}/editors/So${Gui}ColorEditor.cpp
+  ${CMAKE_CURRENT_BINARY_DIR}/Inventor/${Gui}/editors/So${Gui}ColorEditor.h
+  ${CMAKE_CURRENT_BINARY_DIR}/Inventor/${Gui}/editors/So${Gui}MaterialEditor.cpp
+  ${CMAKE_CURRENT_BINARY_DIR}/Inventor/${Gui}/editors/So${Gui}MaterialEditor.h)
+
 # The common sources are generated under Inventor/ in the binary dir.
 # SoFlMaterialList: the generated sources are picked up by the globs below
 # (COMMON_HDRS, COMMON_SRCS); the fl part is SoFlMaterialList.cpp.
@@ -23,6 +34,7 @@ set(HDRS
   Inventor/${Gui}/So${Gui}ComponentP.h
   Inventor/${Gui}/So${Gui}GLWidgetP.h
   Inventor/${Gui}/So${Gui}Internal.h
+  Inventor/${Gui}/So${Gui}Offscreen.h
   Inventor/${Gui}/So${Gui}P.h
   Inventor/${Gui}/devices/So${Gui}DeviceP.h
   Inventor/${Gui}/devices/So${Gui}KeyboardP.h
@@ -48,6 +60,8 @@ set(HDRS
   Inventor/${Gui}/devices/6DOFEvents.h
   Inventor/${Gui}/devices/So${Gui}SpacenavDevice.h
   Inventor/${Gui}/viewers/So${Gui}WalkViewer.h
+  Inventor/${Gui}/editors/So${Gui}ColorEditor.h
+  Inventor/${Gui}/editors/So${Gui}MaterialEditor.h
 )
 
 set(SRCS
@@ -59,8 +73,7 @@ set(SRCS
   Inventor/${Gui}/So${Gui}GLWidgetP.cpp
   Inventor/${Gui}/So${Gui}Internal.cpp
   # Ported from SoWx (Offscreen, Clipboard, PrintDialog, Slider, GraphEditor,
-  # WalkViewer, SpacenavDevice). Pending: SoFlSliderSet.cpp (agent running),
-  # SoFlMaterialList.cpp (needs common template registration).
+  # MaterialList, WalkViewer, SpacenavDevice).
   Inventor/${Gui}/So${Gui}Offscreen.cpp
   Inventor/${Gui}/So${Gui}Clipboard.cpp
   Inventor/${Gui}/So${Gui}PrintDialog.cpp
@@ -69,6 +82,8 @@ set(SRCS
   Inventor/${Gui}/So${Gui}GraphEditor.cpp
   Inventor/${Gui}/So${Gui}MaterialList.cpp
   Inventor/${Gui}/viewers/So${Gui}WalkViewer.cpp
+  Inventor/${Gui}/editors/So${Gui}ColorEditor.cpp
+  Inventor/${Gui}/editors/So${Gui}MaterialEditor.cpp
   Inventor/${Gui}/devices/So${Gui}SpacenavDevice.cpp
   Inventor/${Gui}/devices/So${Gui}Device.cpp
   Inventor/${Gui}/devices/So${Gui}InputFocus.cpp
@@ -336,8 +351,8 @@ set(INST_DEVICES_HDRS
 
 
 set(INST_EDITORS_HDRS
-  "${CMAKE_CURRENT_BINARY_DIR}/Inventor/${Gui}/editors/So${Gui}ColorEditor.h"
-  "${CMAKE_CURRENT_BINARY_DIR}/Inventor/${Gui}/editors/So${Gui}MaterialEditor.h"
+  "${CMAKE_CURRENT_SOURCE_DIR}/Inventor/${Gui}/editors/So${Gui}ColorEditor.h"
+  "${CMAKE_CURRENT_SOURCE_DIR}/Inventor/${Gui}/editors/So${Gui}MaterialEditor.h"
 )
 
 set(INST_NODES_HDRS
@@ -352,7 +367,7 @@ set(INST_VIEWERS_HDRS
   "${CMAKE_CURRENT_BINARY_DIR}/Inventor/${Gui}/viewers/So${Gui}FullViewer.h"
   "${CMAKE_CURRENT_BINARY_DIR}/Inventor/${Gui}/viewers/So${Gui}PlaneViewer.h"
   "${CMAKE_CURRENT_BINARY_DIR}/Inventor/${Gui}/viewers/So${Gui}Viewer.h"
-  "${CMAKE_CURRENT_BINARY_DIR}/Inventor/${Gui}/viewers/So${Gui}WalkViewer.h"
+  "${CMAKE_CURRENT_SOURCE_DIR}/Inventor/${Gui}/viewers/So${Gui}WalkViewer.h"
 )
 
 set(INST_WIDGETS_HDRS

@@ -33,6 +33,7 @@ RUN apt-get update && apt-get install -y --no-install-recommends \
     xvfb \
     xauth \
     libgl1-mesa-dri \
+    tini \
     && rm -rf /var/lib/apt/lists/*
 
 ARG COIN_VERSION=4.0.9
@@ -67,5 +68,8 @@ RUN SOFL_CI_TESTS=OFF .github/scripts/build-and-test.sh ON \
     && cmake --build cmake_build_dir --parallel
 
 ENV LIBGL_ALWAYS_SOFTWARE=1 FLTK_BACKEND=x11
+# xvfb-run waits forever for Xvfb to be ready when it runs as PID 1: tini
+# is PID 1 instead.
+ENTRYPOINT ["/usr/bin/tini", "--"]
 CMD ["xvfb-run", "-a", "--server-args=-screen 0 1280x1024x24 -nolisten tcp", \
      "ctest", "--test-dir", "cmake_build_dir", "--output-on-failure", "--timeout", "300"]
