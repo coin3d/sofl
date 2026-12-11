@@ -37,6 +37,8 @@
 #include "Inventor/Fl/SoFlCursor.h"
 #include "Inventor/Fl/SoFlColorEditor.h"
 #include "Inventor/Fl/SoFlMaterialEditor.h"
+#include "Inventor/Fl/SoFlGraphEditor.h"
+#include "Inventor/Fl/SoFlPrintDialog.h"
 
 #include "Inventor/Fl/viewers/SoFlViewer.h"
 #include "Inventor/Fl/viewers/SoFlFullViewer.h"
@@ -166,6 +168,8 @@ SoFlComponent::initClasses()
     SoFlRenderArea::initClass();
     SoFlColorEditor::initClass();
     SoFlMaterialEditor::initClass();
+    SoFlGraphEditor::initClass();
+    SoFlPrintDialog::initClass();
     SoFlViewer::initClass();
     SoFlFullViewer::initClass();
     SoFlExaminerViewer::initClass();
@@ -361,6 +365,13 @@ SoFlComponent::isVisible()
     return (w && w->visible_r()) ? TRUE : FALSE;
 }
 
+// TRUE once show() has run for the component (see isRealized()).
+SbBool
+SoFlComponent::isRealized() const
+{
+    return PRIVATE(this)->realized;
+}
+
 SbBool
 SoFlComponent::isTopLevelShell() const
 {
@@ -421,9 +432,15 @@ SoFlComponent::setSize(const SbVec2s size)
     this->sizeChanged(size);
 }
 
+// The actual size of the base widget once built (it follows the layout
+// and the user resizing the window); before, the size set with setSize().
 SbVec2s
 SoFlComponent::getSize() const
 {
+    const Fl_Window* widget = this->getBaseWidget();
+    if (widget != NULL)
+        return SbVec2s(static_cast<short>(widget->w()),
+                       static_cast<short>(widget->h()));
     return (PRIVATE(this)->storesize);
 }
 

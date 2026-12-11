@@ -10,5 +10,13 @@ executable(tripleview SOURCES tripleview.cpp LIBS SoFl)
 
 executable(decoration SOURCES decoration.cpp LIBS SoFl)
 
-# graphed.cpp needs SoFlGraphEditor, which SoFl does not provide yet
-# (backlog B.01 in PIANO_REVIEW_SRC.txt).
+executable(clipboard SOURCES clipboard.cpp LIBS SoFl)
+
+executable(printdialog SOURCES printdialog.cpp LIBS SoFl)
+
+executable(graphed SOURCES graphed.cpp LIBS SoFl)
+
+executable(clipboardsync SOURCES clipboardsync.cpp LIBS SoFl)
+
+# slidersets.cpp needs SoFlLightSliderSet and friends: enabled when their
+# example is written (the classes are provided by the library now).

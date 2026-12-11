@@ -36,6 +36,9 @@
 /* define if the GL header should be included as GL/gl.h */
 #cmakedefine HAVE_GL_GL_H 1
 
+/* Define to enable Space Navigator support */
+#cmakedefine HAVE_SPACENAV_SUPPORT 1
+
 /* Define to enable Linux Joystick driver support */
 #cmakedefine HAVE_JOYSTICK_LINUX 1
 

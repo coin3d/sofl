@@ -32,6 +32,8 @@
 
 #include "Inventor/Fl/SoFl.h"
 
+#include "Inventor/Fl/SoFlOffscreen.h"
+
 #include <FL/Fl.H>
 #include <FL/Fl_Window.H>
 #include <FL/fl_ask.H>
@@ -246,6 +248,9 @@ SoFl::init(int& argc,
     }
 
     p->initCommon(mainwindow);
+    // offscreen GL contexts for Coin made with FLTK
+    SoFlOffscreen::install();
+
 #if SOFL_DEBUG
     SoDebugError::postInfo("SoFl::init",
                            "%s",
@@ -271,6 +276,9 @@ SoFl::init(Fl_Window* toplevelwidget)
         toplevelwidget = Fl::first_window();
 
     p->initCommon(toplevelwidget);
+    // offscreen GL contexts for Coin made with FLTK
+    SoFlOffscreen::install();
+
 #if SOFL_DEBUG
     SoDebugError::postInfo("SoFl::init",
                            "%s",
@@ -304,6 +312,7 @@ SoFl::exitMainLoop()
 void
 SoFl::done()
 {
+    SoFlOffscreen::uninstall();
     SoFlP::finish();
     SoFlOffscreen::uninstall();
     SoDB::finish();

@@ -60,6 +60,24 @@ SoFlGLWidgetP::initGL()
     SoDebugError::postInfo("SoFlGLWidgetP::initGL", "invoked");
 #endif
     PUBLIC(this)->initGraphic();
+
+    // The GL context of the component is now real: the context is made
+    // current and the graphics initialized. Invoke the after-realize
+    // hook when the component window is realized (shown). Devices
+    // registered in the hook (e.g. the Space Navigator, see
+    // SoFlRenderArea::afterRealizeHook()) then join the event flow.
+    // initGL() runs again when FLTK recreates the context (mode
+    // change, new visual): the hook follows the same lifecycle and is
+    // invoked again for the new context, as with the other SoGui
+    // toolkits.
+    // SoFlGLWidgetP is a friend of SoFlGLWidget: the protected hook of
+    // the component part is reachable through the widget, not through
+    // a base-class pointer (protected members are not accessible via a
+    // base pointer even inside a friend of the derived class).
+    SoFlGLWidget * widget = this->pub;
+    if (widget != nullptr && widget->isRealized()) {
+        widget->afterRealizeHook();
+    }
 }
 
 // Invoked when the GL window has been resized.

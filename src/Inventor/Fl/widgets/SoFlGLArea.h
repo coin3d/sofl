@@ -72,7 +72,10 @@ public:
                          const Fl_Mode & format2);
 
     void resize(int x, int y, int w, int h) override;
-    // Redraw scheduled after a resize (see resize()).
+    // Detaches the GL area from its SoFlGLWidgetP before the private
+    // object goes away: a draw or event dispatched later by FLTK finds
+    // no widget_p and returns without touching the dead viewer.
+    void detachWidget();
     static void deferredRedrawCB(void * closure);
 
 protected:
@@ -83,7 +86,7 @@ protected:
 private:
     void initGL();
 
-    SoFlGLWidgetP* widget_p;
+    SoFlGLWidgetP* widget_p; // nulled by detachWidget()
     bool is_gl_initialized;
 };
 

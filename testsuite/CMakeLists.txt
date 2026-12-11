@@ -43,7 +43,9 @@ if( Boost_UNIT_TEST_FRAMEWORK_FOUND OR Boost_FOUND)
 
     set(TEST_NAME test_sofl)
     add_executable(${TEST_NAME} TestSuiteMain.cpp TestSoFl.cpp TestSoFlComponent.cpp
-                              TestSoFlOffscreen.cpp)
+                   TestSoFlOffscreen.cpp TestSoFlClipboard.cpp
+                   TestSoFlPrintDialog.cpp TestSoFlGraphEditor.cpp
+                   TestSoFlSliderSet.cpp)
     target_compile_definitions(${TEST_NAME} PRIVATE -DSOFL_INTERNAL=1)
     target_link_libraries(${TEST_NAME}  SoFl )
 
