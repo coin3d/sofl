@@ -149,14 +149,15 @@ SoFlComponentP::installCloseCallback(Fl_Window * shell)
 bool
 SoFlComponentP::fillsParent() const
 {
-    return this->parent && this->widget &&
-           this->parent != this->widget &&
-           this->parent->children() == 1 &&
-           this->parent->child(0) == this->widget;
+    Fl_Window * parent = this->parentWindow();
+    return parent && this->widget &&
+           parent != this->widget &&
+           parent->children() == 1 &&
+           parent->child(0) == this->widget;
 }
 
 bool
 SoFlComponentP::fillsTopLevelParent() const
 {
-    return this->fillsParent() && this->parent->parent() == nullptr;
+    return this->fillsParent() && this->parentWindow()->parent() == nullptr;
 }

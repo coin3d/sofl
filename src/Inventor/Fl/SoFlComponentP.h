@@ -91,6 +91,13 @@ public:
 
     // Variables.
     Fl_Window * parent{};
+    // Tells whether the window given by the application is still alive.
+    std::unique_ptr<Fl_Widget_Tracker> parenttracker;
+    // The window of the application, or its own shell; nullptr once the
+    // application has deleted it.
+    Fl_Window * parentWindow() const {
+        return (parent && parenttracker && parenttracker->deleted()) ? nullptr : parent;
+    }
     Fl_Window * widget{};
     // Tells whether the base widget is still alive: it is deleted with the
     // component, unless the application has already deleted it (e.g.
