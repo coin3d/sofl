@@ -33,26 +33,30 @@ leak:libLLVM
 # Coin: the bookkeeping of the display lists of a render cache is freed
 # only when its GL context is current again, which never happens after
 # the GL area is destroyed (the GL objects themselves are freed by the
-# driver with the context).
+# driver with the context). 40 bytes for each destroyed GL area.
 leak:SoGLRenderCache::open
 # Coin 4.0: the per-context GL glue (cc_glglue_instance) is never freed,
 # SoContextHandler::destructingContext() only removes it from its
-# dictionary.
+# dictionary (BUGS.txt). With the offscreen rendering of SoFl
+# (SoFlOffscreen.cpp) one more instance per SoOffscreenRenderer context.
 leak:cc_glglue_instance
 # sogui (src/Inventor/Fl/common/nodes/SceneTexture2.cpp.in): the destructor
 # of SoGuiSceneTexture2 does not delete its private data (40 bytes per
 # node). To be fixed upstream in coin3d/sogui.
 leak:SoGuiSceneTexture2::SoGuiSceneTexture2
 # sogui (src/Inventor/Fl/common/nodes/ColorEditor.cpp.in): the private part
-# of SoGuiColorEditor does not delete its color sensor. The native
-# SoFlColorEditor creates the node only for getEditor(). To be fixed
-# upstream in coin3d/sogui.
+# of SoGuiColorEditor does not unref its scene (sliders, textures, sensors).
+# SoFlColorEditor creates the node only for getEditor() (material editor).
+# To be fixed upstream in coin3d/sogui.
 leak:SoGuiColorEditor::SoGuiColorEditor
 # sogui (src/Inventor/Fl/common/nodes/MaterialEditor.cpp.in): the private
-# part of SoGuiMaterialEditor deletes only one of its sensors. The native
+# part of SoGuiMaterialEditor deletes only one of its sensors (the others
+# stay allocated, and a scheduled one would run on the deleted node:
+# SoFlMaterialEditor processes the delay queue before it unrefs the node).
 # SoFlMaterialEditor creates the node only for getEditor(). To be fixed
 # upstream in coin3d/sogui.
 leak:SoGuiMaterialEditor::SoGuiMaterialEditor
 # Coin 4.0: the display list of a texture (SoGLImage) is freed only when
-# its GL context is destroyed, which Coin never sees for an FLTK context.
+# its GL context is destroyed, which Coin never sees for a context of
+# FLTK (TestSoFlOffscreen draws a SoGuiSceneTexture2 on screen).
 leak:SoGLImageP::createGLDisplayList
