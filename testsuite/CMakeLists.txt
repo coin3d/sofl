@@ -53,7 +53,8 @@ if(Boost_FOUND)
                    TestSoFlOffscreen.cpp TestSoFlClipboard.cpp
                    TestSoFlPrintDialog.cpp TestSoFlGraphEditor.cpp
                    TestSoFlSliderSet.cpp TestSoFlMaterialEditor.cpp
-                   TestSoFlColorEditor.cpp TestSoFlMaterialList.cpp)
+                   TestSoFlColorEditor.cpp TestSoFlMaterialList.cpp
+                   TestSoFlDirectionalLightEditor.cpp)
     target_compile_definitions(${TEST_NAME} PRIVATE -DSOFL_INTERNAL=1)
     target_link_libraries(${TEST_NAME} ${SOFL_INTERNAL_LIBRARY})
 

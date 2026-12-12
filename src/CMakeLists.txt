@@ -32,6 +32,7 @@ file(GLOB_RECURSE COMMON_SRCS CONFIGURE_DEPENDS ${CMAKE_CURRENT_BINARY_DIR}/Inve
 
 set(HDRS
   Inventor/${Gui}/So${Gui}ComponentP.h
+  Inventor/${Gui}/So${Gui}DirectionalLightEditor.h
   Inventor/${Gui}/So${Gui}GLWidgetP.h
   Inventor/${Gui}/So${Gui}Internal.h
   Inventor/${Gui}/So${Gui}Offscreen.h
@@ -69,6 +70,7 @@ set(SRCS
   Inventor/${Gui}/So${Gui}P.cpp
   Inventor/${Gui}/So${Gui}Component.cpp
   Inventor/${Gui}/So${Gui}ComponentP.cpp
+  Inventor/${Gui}/So${Gui}DirectionalLightEditor.cpp
   Inventor/${Gui}/So${Gui}GLWidget.cpp
   Inventor/${Gui}/So${Gui}GLWidgetP.cpp
   Inventor/${Gui}/So${Gui}Internal.cpp
@@ -361,8 +363,19 @@ set(INST_HDRS
   "${CMAKE_CURRENT_BINARY_DIR}/Inventor/${Gui}/So${Gui}Cursor.h"
   "${CMAKE_CURRENT_BINARY_DIR}/Inventor/${Gui}/So${Gui}GLWidget.h"
   "${CMAKE_CURRENT_BINARY_DIR}/Inventor/${Gui}/So${Gui}MaterialEditor.h"
+  "${CMAKE_CURRENT_BINARY_DIR}/Inventor/${Gui}/So${Gui}MaterialList.h"
   "${CMAKE_CURRENT_BINARY_DIR}/Inventor/${Gui}/So${Gui}Object.h"
   "${CMAKE_CURRENT_BINARY_DIR}/Inventor/${Gui}/So${Gui}RenderArea.h"
+  Inventor/${Gui}/So${Gui}Clipboard.h
+  Inventor/${Gui}/So${Gui}DirectionalLightEditor.h
+  Inventor/${Gui}/So${Gui}GraphEditor.h
+  Inventor/${Gui}/So${Gui}PrintDialog.h
+  Inventor/${Gui}/So${Gui}Slider.h
+  Inventor/${Gui}/So${Gui}SliderSetBase.h
+  Inventor/${Gui}/So${Gui}SliderSet.h
+  Inventor/${Gui}/So${Gui}LightSliderSet.h
+  Inventor/${Gui}/So${Gui}MaterialSliderSet.h
+  Inventor/${Gui}/So${Gui}TransformSliderSet.h
 )
 
 set(INST_DEVICES_HDRS

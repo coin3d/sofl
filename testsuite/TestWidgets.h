@@ -38,15 +38,40 @@
 // the callback of the widget).
 
 #include <Inventor/SbColor.h>
+#include <Inventor/SoDB.h>
+#include <Inventor/sensors/SoSensorManager.h>
 
+#include <FL/Fl.H>
 #include <FL/Fl_Group.H>
 #include <FL/Fl_Spinner.H>
 #include <FL/Fl_Valuator.H>
+#include <FL/Fl_Window.H>
 
 #include <cmath>
 #include <cstring>
 
 namespace testwidgets {
+
+// The FLTK event loop and the sensors of Coin: what happens between the
+// actions of the user.
+inline void
+processEvents(int rounds = 5, double sleepSeconds = 0.0) {
+    for (int i = 0; i < rounds; i++) {
+        Fl::wait(sleepSeconds);
+        SoDB::getSensorManager()->processTimerQueue();
+        SoDB::getSensorManager()->processDelayQueue(TRUE);
+    }
+}
+
+// The first window of the application (FLTK list of windows) with this
+// label, or NULL.
+inline Fl_Window *
+findWindow(const char * label) {
+    for (Fl_Window * w = Fl::first_window(); w; w = Fl::next_window(w)) {
+        if (w->label() && !std::strcmp(w->label(), label)) return w;
+    }
+    return NULL;
+}
 
 // The first widget of type T under group whose tooltip starts with tip
 // (any tooltip with tip NULL).

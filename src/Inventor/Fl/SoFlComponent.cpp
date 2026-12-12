@@ -37,8 +37,14 @@
 #include "Inventor/Fl/SoFlCursor.h"
 #include "Inventor/Fl/SoFlColorEditor.h"
 #include "Inventor/Fl/SoFlMaterialEditor.h"
+#include "Inventor/Fl/SoFlDirectionalLightEditor.h"
 #include "Inventor/Fl/SoFlGraphEditor.h"
 #include "Inventor/Fl/SoFlPrintDialog.h"
+#include "Inventor/Fl/SoFlMaterialList.h"
+#include "Inventor/Fl/SoFlSliderSet.h"
+#include "Inventor/Fl/SoFlLightSliderSet.h"
+#include "Inventor/Fl/SoFlMaterialSliderSet.h"
+#include "Inventor/Fl/SoFlTransformSliderSet.h"
 
 #include "Inventor/Fl/viewers/SoFlViewer.h"
 #include "Inventor/Fl/viewers/SoFlFullViewer.h"
@@ -46,6 +52,7 @@
 #include "Inventor/Fl/viewers/SoFlPlaneViewer.h"
 #include "Inventor/Fl/viewers/SoFlConstrainedViewer.h"
 #include "Inventor/Fl/viewers/SoFlFlyViewer.h"
+#include "Inventor/Fl/viewers/SoFlWalkViewer.h"
 
 #include "Inventor/Fl/SoFlInternal.h"
 
@@ -168,14 +175,22 @@ SoFlComponent::initClasses()
     SoFlRenderArea::initClass();
     SoFlColorEditor::initClass();
     SoFlMaterialEditor::initClass();
+    SoFlDirectionalLightEditor::initClass();
+    SoFlMaterialList::initClass();
     SoFlGraphEditor::initClass();
     SoFlPrintDialog::initClass();
+    SoFlSliderSetBase::initClass();
+    SoFlSliderSet::initClass();
+    SoFlLightSliderSet::initClass();
+    SoFlMaterialSliderSet::initClass();
+    SoFlTransformSliderSet::initClass();
     SoFlViewer::initClass();
     SoFlFullViewer::initClass();
     SoFlExaminerViewer::initClass();
     SoFlPlaneViewer::initClass();
     SoFlConstrainedViewer::initClass();
     SoFlFlyViewer::initClass();
+    SoFlWalkViewer::initClass();
 }
 
 void
