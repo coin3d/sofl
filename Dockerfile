@@ -24,7 +24,8 @@ ENV DEBIAN_FRONTEND=noninteractive
 
 # Compiler, build tools, X11 and OpenGL development files, the Boost headers
 # (Boost.Test header-only) for the unit tests, Xvfb and Mesa software
-# rendering for the tests.
+# rendering for the tests. libsimage-dev: Coin writes the image files of
+# SoOffscreenRenderer (the print dialog test) with simage.
 RUN apt-get update && apt-get install -y --no-install-recommends \
     ca-certificates \
     git \
@@ -43,6 +44,7 @@ RUN apt-get update && apt-get install -y --no-install-recommends \
     libxfixes-dev \
     libxrender-dev \
     libfontconfig-dev \
+    libsimage-dev \
     xvfb \
     xauth \
     libgl1-mesa-dri \
@@ -60,9 +62,12 @@ RUN git clone --depth 1 --branch v${COIN_VERSION} https://github.com/coin3d/coin
          -DCMAKE_BUILD_TYPE=Release \
          -DCOIN_BUILD_TESTS=OFF \
     && cmake --build /tmp/coin/build --target install \
-    && rm -rf /tmp/coin
+    && rm -rf /tmp/coin \
+    && ldconfig
 
-# FLTK 1.4 (X11 backend, as in the CI)
+# FLTK 1.4 (X11 backend, as in the CI). ldconfig: the libraries of /usr/local/lib
+# (also the bundled libfltk_jpeg, libfltk_png of fltk_images, which the unit
+# tests link) must be found by the dynamic linker.
 RUN git clone --depth 1 --branch release-${FLTK_VERSION} https://github.com/fltk/fltk /tmp/fltk \
     && cmake -S /tmp/fltk -B /tmp/fltk/build -G Ninja \
          -DCMAKE_POLICY_VERSION_MINIMUM=3.5 \
@@ -72,7 +77,8 @@ RUN git clone --depth 1 --branch release-${FLTK_VERSION} https://github.com/fltk
          -DFLTK_BUILD_SHARED_LIBS=ON \
          -DFLTK_BACKEND_WAYLAND=OFF \
     && cmake --build /tmp/fltk/build --target install \
-    && rm -rf /tmp/fltk
+    && rm -rf /tmp/fltk \
+    && ldconfig
 
 WORKDIR /app
 COPY . .

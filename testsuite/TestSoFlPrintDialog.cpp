@@ -151,6 +151,13 @@ namespace {
         else choice->do_callback();
     }
 
+    // Coin writes the image files with simage: without it no PNG file
+    bool
+    pngSupported() {
+        SoOffscreenRenderer renderer(SbViewportRegion(1, 1));
+        return renderer.isWriteSupported("png") != FALSE;
+    }
+
     // SoOffscreenRenderer needs a SoFl GL area on screen (SoFlOffscreen)
     struct GLArea {
         Fl_Window * window;
@@ -341,6 +348,10 @@ BOOST_AUTO_TEST_CASE(shouldNotPrintWithoutScene) {
 }
 
 BOOST_AUTO_TEST_CASE(shouldWriteAnImage) {
+    if (!pngSupported()) {
+        BOOST_TEST_MESSAGE("Coin cannot write PNG files (no simage): test skipped");
+        return;
+    }
     GLArea gl;
     SoFlPrintDialog * dialog = new SoFlPrintDialog;
     Calls calls;
@@ -412,6 +423,10 @@ BOOST_AUTO_TEST_CASE(shouldWritePostScript) {
 }
 
 BOOST_AUTO_TEST_CASE(shouldUseTheGivenRenderAction) {
+    if (!pngSupported()) {
+        BOOST_TEST_MESSAGE("Coin cannot write PNG files (no simage): test skipped");
+        return;
+    }
     GLArea gl;
     const SbViewportRegion region(10, 10);
     SoGLRenderAction * action = new SoGLRenderAction(region);
