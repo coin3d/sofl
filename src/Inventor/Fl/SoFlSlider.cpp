@@ -60,6 +60,7 @@
 
 #include <algorithm>
 #include <cmath>
+#include <memory>
 #include <utility>
 #include <vector>
 
@@ -90,6 +91,12 @@ public:
         : api(NULL), title(""), value(0.0f), minimum(0.0f), maximum(1.0f),
           panel(NULL), label(NULL), slider(NULL), field(NULL) {}
 
+    // the application may delete the window of the row: the widgets are
+    // then gone and the slider keeps only its value
+    bool hasWidgets(void) const {
+        return this->panel && this->tracker && !this->tracker->deleted();
+    }
+
     SoFlSlider * api;
     SbString title;
     float value;
@@ -101,6 +108,7 @@ public:
     Fl_Box * label;
     Fl_Slider * slider;
     Fl_Value_Input * field;
+    std::unique_ptr<Fl_Widget_Tracker> tracker;
 
     int position(float v) const;
     void updateWidgets(void);
@@ -150,10 +158,11 @@ SoFlSliderP::position(float v) const {
 
 void
 SoFlSliderP::updateWidgets(void) {
-    if (!this->panel) return;
-    // Fl_Valuator::value(double) invokes no callback.
-    const int pos = this->position(this->value);
-    if ((int) this->slider->value() != pos) this->slider->value(pos);
+    if (!this->hasWidgets()) return;
+    // Fl_Valuator::value(double) invokes no callback. The slider is
+    // normalized to [0, 1] (see sliderCB()), in steps of 1/STEPS.
+    const double pos = double(this->position(this->value)) / STEPS;
+    if (std::fabs(this->slider->value() - pos) > 0.5 / STEPS) this->slider->value(pos);
     if (std::fabs(this->field->value() - this->value) > 1e-4)
         this->field->value(this->value);
 }
@@ -186,7 +195,7 @@ SoFlSliderP::fieldCB(Fl_Widget *, void * closure) {
 // LABEL_WIDTH), then the slider wide as possible and the numeric field.
 void
 SoFlSliderP::relayout(void) {
-    if (!this->panel) return;
+    if (!this->hasWidgets()) return;
     const int W = this->panel->w();
     const int H = this->panel->h();
     // fl_width() needs a font set; without a display (tests) FLTK may have
@@ -227,6 +236,13 @@ SoFlSlider::SoFlSlider(const char * const title) {
   them; they do not call back any more.
 */
 SoFlSlider::~SoFlSlider() {
+    SoFlSliderP * p = this->pimpl;
+    // the widgets must not call this object any more
+    if (p->hasWidgets()) {
+        p->panel->setPimpl(NULL);
+        p->slider->callback(static_cast<Fl_Callback *>(NULL));
+        p->field->callback(static_cast<Fl_Callback *>(NULL));
+    }
     delete this->pimpl;
 }
 
@@ -259,8 +275,10 @@ SoFlSlider::setRange(float minimum, float maximum) {
     if (maximum < minimum) { float t = minimum; minimum = maximum; maximum = t; }
     this->pimpl->minimum = minimum;
     this->pimpl->maximum = maximum;
-    if (this->pimpl->slider)
+    if (this->pimpl->hasWidgets()) {
         this->pimpl->slider->bounds(0.0f, 1.0f); // normalized: mapped in sliderCB
+        this->pimpl->updateWidgets();
+    }
 }
 
 /*!
@@ -307,6 +325,7 @@ SoFlSlider::buildWidget(Fl_Window * parentArg) {
     SliderRow * row = new SliderRow(0, 0, std::max(1, parent ? parent->w() : 300),
                                     ROW_HEIGHT);
     p->panel = row;
+    p->tracker.reset(new Fl_Widget_Tracker(row));
     p->panel->setPimpl(p);
     // the children of the row are created now: the row must be the current
     // group while they are made (it was ended in its constructor)
@@ -316,14 +335,14 @@ SoFlSlider::buildWidget(Fl_Window * parentArg) {
     p->label = new Fl_Box(0, 0, LABEL_WIDTH, ROW_HEIGHT, title);
     p->label->box(FL_FLAT_BOX);
     p->label->align(FL_ALIGN_LEFT | FL_ALIGN_INSIDE | FL_ALIGN_CLIP);
-    p->label->tooltip(title);
+    p->label->copy_tooltip(title);
 
     p->slider = new Fl_Slider(0, 0, 150, ROW_HEIGHT - MARGIN, title);
     p->slider->type(FL_HOR_NICE_SLIDER);
     p->slider->bounds(0.0, 1.0);
     p->slider->when(SLIDER_WHEN);
     p->slider->callback(SoFlSliderP::sliderCB, p);
-    p->slider->tooltip(title);
+    p->slider->copy_tooltip(title);
 
     p->field = new Fl_Value_Input(0, 0, FIELD_WIDTH, ROW_HEIGHT - MARGIN);
     p->field->bounds(-FIELD_LIMIT, FIELD_LIMIT);
@@ -332,7 +351,7 @@ SoFlSlider::buildWidget(Fl_Window * parentArg) {
     p->field->callback(SoFlSliderP::fieldCB, p);
     SbString tooltip(title);
     tooltip += ": type a value (also out of the range of the slider)";
-    p->field->tooltip(tooltip.getString());
+    p->field->copy_tooltip(tooltip.getString());
 
     // the children are all there: lay them out and be done
     row->end();
@@ -340,6 +359,7 @@ SoFlSlider::buildWidget(Fl_Window * parentArg) {
     if (parent) parent->add(row);
     else if (parentArg) { /* a plain window: the row is positioned manually */ row->position(0,0); }
     row->relayout();
+    p->updateWidgets();
     return (Fl_Window *) p->panel;
 }
 
@@ -349,7 +369,7 @@ SoFlSlider::buildWidget(Fl_Window * parentArg) {
 */
 Fl_Window *
 SoFlSlider::getWidget(void) const {
-    return (Fl_Window *) this->pimpl->panel;
+    return this->pimpl->hasWidgets() ? (Fl_Window *) this->pimpl->panel : NULL;
 }
 
 /*!

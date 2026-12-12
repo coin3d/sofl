@@ -168,24 +168,28 @@ SoFlGraphEditor::constructor(const SbBool build,
     this->setClassName("SoFlGraphEditor");
 
     if (! build) return;
-    this->setSize(SbVec2s(350, 450));
     Fl_Window* editor = this->buildWidget(this->getParentWidget());
     this->setBaseWidget(editor);
+    this->setSize(SbVec2s(350, 450));
 }
 
 /*!
   Destructor.
 */
 SoFlGraphEditor::~SoFlGraphEditor(void) {
-    // no more callbacks from the controls (they may outlive the component)
-    if (this->treeCtrl) this->treeCtrl->callback((Fl_Callback *) NULL, NULL);
-    if (this->fieldvalue) this->fieldvalue->callback((Fl_Callback *) NULL, NULL);
+    // no more callbacks from the controls (they may outlive the component,
+    // unless the application deleted them with their window)
+    if (this->getWidget()) {
+        if (this->treeCtrl) this->treeCtrl->callback((Fl_Callback *) NULL, NULL);
+        if (this->fieldvalue) this->fieldvalue->callback((Fl_Callback *) NULL, NULL);
+    }
 
     // Drop the references of the tree items before the tree goes away:
     // the widgets still exist unless FLTK destroyed them with their
     // window (the component then has no widget). The path still uses
     // the field sensor, so it must outlive it.
     if (this->getWidget() && this->treeCtrl) this->clearSceneGraphTree();
+    else this->freeItemData();
     this->fieldsensor->detach();
     delete this->fieldsensor;
     if (this->selectednode) this->selectednode->unref();
@@ -233,7 +237,9 @@ SoFlGraphEditor::buildSubGraph(Fl_Tree_Item* parent, SoNode* node) {
         parent ? this->treeCtrl->add(parent, label.c_str())
                : this->treeCtrl->add(label.c_str());
     assert(subtree != NULL);
-    subtree->user_data(new ItemData(node, NULL));
+    ItemData * nodedata = new ItemData(node, NULL);
+    this->itemdata.push_back(nodedata);
+    subtree->user_data(nodedata);
 
     SoFieldList fields;
     if (node->getFields(fields) > 0) {
@@ -244,7 +250,9 @@ SoFlGraphEditor::buildSubGraph(Fl_Tree_Item* parent, SoNode* node) {
             Fl_Tree_Item* item = this->treeCtrl->add(
                 fieldstree, fieldName(node, field).c_str());
             assert(item != NULL);
-            item->user_data(new ItemData(node, field));
+            ItemData * fielddata = new ItemData(node, field);
+            this->itemdata.push_back(fielddata);
+            item->user_data(fielddata);
         }
     }
 
@@ -257,18 +265,13 @@ SoFlGraphEditor::buildSubGraph(Fl_Tree_Item* parent, SoNode* node) {
 }
 
 /*
-  Deletes all ItemData attached to the items below \a item. The items
-  themselves are freed by Fl_Tree::clear() together with their subitems.
+  Deletes the ItemData of the tree items. The items themselves are freed by
+  Fl_Tree::clear() (or with the tree), which does not touch their data.
 */
 void
-SoFlGraphEditor::freeItemData(Fl_Tree_Item* item) {
-    if (!item) return;
-    if (item->user_data()) {
-        delete static_cast<SoFlGraphEditor::ItemData *>(item->user_data());
-        item->user_data(NULL);
-    }
-    for (int i = 0; i < item->children(); i++)
-        freeItemData(item->child(i));
+SoFlGraphEditor::freeItemData(void) {
+    for (ItemData * data : this->itemdata) delete data;
+    this->itemdata.clear();
 }
 
 /*!
@@ -278,7 +281,7 @@ SoFlGraphEditor::freeItemData(Fl_Tree_Item* item) {
 void
 SoFlGraphEditor::buildSceneGraphTree(void) {
     if (!this->treeCtrl || !this->getWidget() || !this->scenegraph) return;
-    freeItemData(this->treeCtrl->root());
+    freeItemData();
     Fl_Tree_Item* root = this->buildSubGraph(NULL, this->scenegraph);
     assert(root != NULL);
     root->open();
@@ -290,9 +293,10 @@ SoFlGraphEditor::buildSceneGraphTree(void) {
 void
 SoFlGraphEditor::clearSceneGraphTree(void) {
     this->selectField(NULL, NULL);
+    // the items refer to the data: clear the tree first
+    if (this->treeCtrl && this->getWidget()) this->treeCtrl->clear();
+    freeItemData();
     if (this->treeCtrl && this->getWidget()) {
-        freeItemData(this->treeCtrl->root());
-        this->treeCtrl->clear();
         this->treeCtrl->redraw();
     }
 }
@@ -400,6 +404,8 @@ SoFlGraphEditor::buildGraphEditorWidget(Fl_Group* parent) {
     this->treeCtrl->showroot(1);
     this->treeCtrl->callback(SoFlGraphEditor::treeSelectCB, this);
     this->treeCtrl->when(FL_WHEN_CHANGED);
+    this->treeCtrl->tooltip("The scene graph: select a node to see it in the status bar, "
+                            "a field to edit its value");
     panel->fixed(this->treeCtrl, panel->h() - kFieldRowHeight);
 
     Fl_Flex* row = new Fl_Flex(0, 0, parent->w(), kFieldRowHeight, Fl_Flex::ROW);
@@ -412,10 +418,13 @@ SoFlGraphEditor::buildGraphEditorWidget(Fl_Group* parent) {
                                     kFieldRowHeight);
     this->fieldvalue->when(FL_WHEN_ENTER_KEY_ALWAYS);
     this->fieldvalue->callback(SoFlGraphEditor::setValueCB, this);
+    this->fieldvalue->tooltip("The value of the selected field, as in an Inventor file: "
+                              "press Enter to set it");
     row->fixed(this->fieldvalue,
                parent->w() - kFieldLabelWidth - kSetButtonWidth - 10);
     Fl_Button* set = new Fl_Button(0, 0, kSetButtonWidth, kFieldRowHeight, "Set");
     set->callback(SoFlGraphEditor::setValueCB, this);
+    set->tooltip("Set the selected field to the value written on the left");
     row->fixed(set, kSetButtonWidth);
     row->end();
     panel->fixed(row, kFieldRowHeight);

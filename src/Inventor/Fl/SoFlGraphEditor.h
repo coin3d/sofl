@@ -38,6 +38,8 @@
 #include <Inventor/SbString.h>
 #include <FL/Fl_Window.H>
 
+#include <vector>
+
 class SoNode;
 class Fl_Group;
 class SoField;
@@ -130,8 +132,12 @@ private:
     // A NULL \a parent means below the hidden root of the tree.
     Fl_Tree_Item* buildSubGraph(Fl_Tree_Item* parent, SoNode* node);
 
-    // Deletes the ItemData of all items below \a item and detaches them.
-    static void freeItemData(Fl_Tree_Item* item);
+    // Deletes the ItemData of the tree items (they are owned by the editor,
+    // not by the tree: the application may delete the tree with its window).
+    void freeItemData(void);
+
+    std::vector<ItemData *> itemdata;
+
 
     SoNode * scenegraph;
 

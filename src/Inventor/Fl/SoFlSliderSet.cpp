@@ -35,6 +35,8 @@
 #include "Inventor/Fl/SoFlLightSliderSet.h"
 #include "Inventor/Fl/SoFlMaterialSliderSet.h"
 #include "Inventor/Fl/SoFlTransformSliderSet.h"
+#include "Inventor/Fl/SoFl.h"
+#include "Inventor/Fl/SoFlInternal.h"
 #include "Inventor/Fl/SoFlSlider.h"
 
 #include <Inventor/SbLinear.h>
@@ -56,6 +58,7 @@
 #include <algorithm>
 #include <cmath>
 #include <cstring>
+#include <memory>
 #include <vector>
 
 // *************************************************************************
@@ -232,6 +235,17 @@ const int kRowH = 24;           // one slider row (SoFlSlider row height)
 int frametop(void) { return 20; }
 const int kFrameBorder = 2;
 
+// Makes a group the current group of FLTK for a scope, then puts back the
+// one of the application.
+class CurrentGroup {
+public:
+    explicit CurrentGroup(Fl_Group * group) : saved(Fl_Group::current())
+    { Fl_Group::current(group); }
+    ~CurrentGroup() { Fl_Group::current(saved); }
+private:
+    Fl_Group * saved;
+};
+
 // A titled frame around a set of sliders: an FL_UP_FRAME box with the group
 // title on its border (like wxStaticBox). Rows are stacked below its top.
 class SliderGroupBox : public Fl_Group {
@@ -280,7 +294,11 @@ public:
 
     SoFlSliderSet * api;
     SbBool embedded;
-    Fl_Group * form;      // NULL when its window was destroyed
+    Fl_Group * form;      // NULL when never built
+    std::unique_ptr<Fl_Widget_Tracker> formTracker;  // the application may delete its window
+    bool hasForm(void) const {
+        return this->form && this->formTracker && !this->formTracker->deleted();
+    }
     SliderGroupBox * group;
     std::vector<SliderEntry *> entries;
     int nexty;            // where the next group box goes
@@ -394,16 +412,26 @@ SoFlSliderSet::~SoFlSliderSet() {
 Fl_Window *
 SoFlSliderSet::buildWidget(Fl_Window * parent) {
     SoFlSliderSetP * p = this->pimpl;
-    Fl_Group::current(NULL);
-    // the form: one column of group boxes, stacked by addGroup()
-    Fl_Group * form =
-        new Fl_Group(0, 0, std::max(parent ? parent->w() : 0, kMinFormWidth),
-                     std::max(parent ? parent->h() : 0, kMinFormHeight));
-    form->begin();     // children are added by updateLayout() / addGroup()
-    form->end();
+    // the form: one column of group boxes, stacked by addGroup(). A window
+    // of its own (a subwindow of the parent): the group of the application
+    // is left as it was.
+    Fl_Window * form;
+    {
+        CurrentGroup none(NULL);
+        form = new Fl_Window(0, 0, std::max(parent ? parent->w() : 0, kMinFormWidth),
+                             std::max(parent ? parent->h() : 0, kMinFormHeight));
+        form->end();     // children are added by updateLayout() / addGroup()
+    }
     p->form = form;
+    p->formTracker.reset(new Fl_Widget_Tracker(form));
+    if (parent) {
+        SoFlInternal::addToParent(parent, form);
+        // created as a hidden top-level window: as a subwindow it must be
+        // visible to be shown together with its parent
+        form->set_visible();
+    }
     this->updateLayout();
-    return (Fl_Window *) form;
+    return form;
 }
 
 /*!
@@ -424,28 +452,26 @@ SoFlSliderSet::setNode(SoNode * newNode) {
 void
 SoFlSliderSet::updateLayout(void) {
     SoFlSliderSetP * p = this->pimpl;
-    if (p == NULL || p->form == NULL) return;
+    if (p == NULL) return;
     // remove the sliders and the group boxes (they are children of form)
     for (size_t i = 0; i < p->entries.size(); i++) {
         delete p->entries[i]->slider;
         delete p->entries[i];
     }
     p->entries.clear();
-    Fl_Group::current(p->form);
-    p->form->clear();
-    Fl_Group::current(NULL);
     p->group = NULL;
+    // no form (not built, or deleted by the application): no sliders
+    if (!p->hasForm()) return;
+    p->form->clear();
     p->nexty = kFormMargin;
 
     SoNode * node = this->getNode();
     int width = kMinFormWidth, height = kFormMargin;
     if (node == NULL) {
-        Fl_Group::current(p->form);
+        CurrentGroup inForm(p->form);
         Fl_Box * none =
             new Fl_Box(0, p->nexty, width, kNoNodeHeight, "No node to edit");
         none->align(FL_ALIGN_LEFT | FL_ALIGN_INSIDE);
-        none->label("noNode");
-        Fl_Group::current(NULL);
         height += kNoNodeHeight + kFormMargin;
     } else {
         this->buildSliders(node);
@@ -454,6 +480,9 @@ SoFlSliderSet::updateLayout(void) {
         height = p->nexty + kFormMargin;
     }
     this->setLayoutSize(width, height);
+    // an own window fits the sliders
+    if (!p->embedded && this->getParentWidget())
+        SoFl::setWidgetSize(this->getParentWidget(), SbVec2s(short(width), short(height)));
 }
 
 /*!
@@ -468,11 +497,12 @@ SoFlSliderSet::updateLayout(void) {
 void
 SoFlSliderSet::addGroup(const char * title) {
     SoFlSliderSetP * p = this->pimpl;
-    if (p == NULL || p->form == NULL) return;
-    Fl_Group::current(p->form);
-    p->group = new SliderGroupBox(kFormMargin, p->nexty,
-                                  std::max(p->width, kMinFormWidth) - 2 * kFormMargin);
-    Fl_Group::current(NULL);
+    if (p == NULL || !p->hasForm()) return;
+    {
+        CurrentGroup inForm(p->form);
+        p->group = new SliderGroupBox(kFormMargin, p->nexty,
+                                      std::max(p->width, kMinFormWidth) - 2 * kFormMargin);
+    }
     p->group->setTitle(title);
     p->nexty += kGroupSpacing; // group grows when rows are added to it
 }
@@ -488,8 +518,10 @@ SoFlSliderSet::addSlider(const char * title, float minimum, float maximum,
                          SoFlSliderSetGetFunc * get, SoFlSliderSetSetFunc * set,
                          int which) {
     SoFlSliderSetP * p = this->pimpl;
-    if (p == NULL || p->form == NULL) return NULL;
+    if (p == NULL || !p->hasForm()) return NULL;
     if (p->group == NULL) this->addGroup(this->getTitle());
+    // the row is added to the group box below, not to a group of the application
+    CurrentGroup none(NULL);
     SliderEntry * e = new SliderEntry;
     e->set = this;
     e->slider = new SoFlSlider(title);

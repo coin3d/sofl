@@ -130,10 +130,10 @@ SoFlMaterialList::constructor(const char * const dir,
     this->common = new SoAnyMaterialList(dir);
     this->listwidget = NULL;
     this->setClassName("SoFlMaterialList");
-    this->setSize(SbVec2s(200, 300));
     if (!build) return;
     Fl_Window* w = this->buildWidget(this->getParentWidget());
     this->setBaseWidget(w);
+    this->setSize(SbVec2s(200, 300));
 }
 
 /*!

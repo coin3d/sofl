@@ -147,6 +147,7 @@
 #include <cmath>
 #include <cstdio>
 #include <cstring>
+#include <memory>
 #include <string>
 #include <vector>
 
@@ -166,9 +167,10 @@ namespace {
     const int LABEL_W = 110;
     const int BUTTON_W = 80;
     const int FIELD_W = DIALOG_WIDTH - MARGIN - LABEL_W - MARGIN;
-    // Six control rows, the preview, the buttons and the status line,
-    // each followed by a margin: no empty space under the last row.
-    const int DIALOG_HEIGHT = MARGIN + 6 * (ROW_H + MARGIN)
+    // Seven control rows (the last one shows the size of the image), the
+    // preview, the buttons and the status line, each followed by a margin:
+    // no empty space under the last row.
+    const int DIALOG_HEIGHT = MARGIN + 7 * (ROW_H + MARGIN)
                               + PREVIEW_H + MARGIN
                               + ROW_H + MARGIN
                               + ROW_H + MARGIN;
@@ -214,6 +216,12 @@ namespace {
         const bool ok = !ferror(fp);
         return fclose(fp) == 0 && ok;
     }
+
+    // The sides of the image are limited so that the sizes of the controls
+    // (36000 x 36000 pixels at 30 inches and 1200 dpi) neither overflow the
+    // short of SbVec2s nor the allocations of a render:
+    // 16384 x 16384 x 3 bytes = 805 MB, still huge but representable.
+    const float MAX_SIDE = 16384.0f;
 
     // Lowercase extension of filename (without the dot), or "".
     SbString
@@ -314,6 +322,8 @@ public:
     void * afterData;
 
     Fl_Window * form;
+    // the application may delete the window of an embedded dialog
+    std::unique_ptr<Fl_Widget_Tracker> formTracker;
     Fl_Choice * destination;
     Fl_Input * fileField;
     Fl_Button * browse;
@@ -321,6 +331,7 @@ public:
     Fl_Spinner * widthField;
     Fl_Spinner * heightField;
     Fl_Spinner * dpiField;
+    Fl_Box * pixels;
     SoFlPreviewBox * previewCanvas;
     Fl_Box * status;
 
@@ -334,7 +345,11 @@ public:
     static void onPrintCB(Fl_Widget *, void *);
     static void onCloseCB(Fl_Widget *, void *);
 
+    bool hasWidgets(void) const {
+        return this->form && this->formTracker && !this->formTracker->deleted();
+    }
     void build(void);
+    void releaseWidgets(void);
     void updateWidgets(void);
     void setStatus(const char * text);
     SbVec2s pixelSize(void) const;
@@ -348,7 +363,7 @@ SoFlPrintDialogP::SoFlPrintDialogP(SoFlPrintDialog * api_)
           beforeCB(NULL), beforeData(NULL), afterCB(NULL), afterData(NULL),
           form(NULL), destination(NULL), fileField(NULL), browse(NULL),
           orientation(NULL), widthField(NULL), heightField(NULL),
-          dpiField(NULL), previewCanvas(NULL), status(NULL) {
+          dpiField(NULL), pixels(NULL), previewCanvas(NULL), status(NULL) {
 }
 
 // Builds the controls of the dialog. The widgets are created before
@@ -362,6 +377,7 @@ SoFlPrintDialogP::build(void) {
     // embedded, SoFlComponent::setBaseWidget() handles the rest.
     Fl_Window * form = new Fl_Window(0, 0, DIALOG_WIDTH, DIALOG_HEIGHT);
     this->form = form;
+    this->formTracker.reset(new Fl_Widget_Tracker(form));
 
     const int x = MARGIN;
     int y = MARGIN;
@@ -440,6 +456,11 @@ SoFlPrintDialogP::build(void) {
     this->dpiField->tooltip("Dots per inch of the rendered image");
     y += ROW_H + MARGIN;
 
+    // The size of the image that is rendered.
+    this->pixels = new Fl_Box(FL_NO_BOX, x + LABEL_W, y, FIELD_W, ROW_H, "");
+    this->pixels->align(FL_ALIGN_LEFT | FL_ALIGN_INSIDE);
+    y += ROW_H + MARGIN;
+
     // The preview canvas: shows the rendered image scaled to fit.
     this->previewCanvas = new SoFlPreviewBox(x, y,
                                              DIALOG_WIDTH - 2 * MARGIN,
@@ -477,7 +498,7 @@ SoFlPrintDialogP::build(void) {
 // events while called here.
 void
 SoFlPrintDialogP::updateWidgets(void) {
-    if (this->form == NULL) return;
+    if (!this->hasWidgets()) return;
     this->destination->value(this->toFile ? 1 : 0);
     this->fileField->value(this->fileName.getString());
     const SbBool file = (this->toFile != FALSE);
@@ -489,11 +510,33 @@ SoFlPrintDialogP::updateWidgets(void) {
     this->widthField->value(double(this->inches[0]));
     this->heightField->value(double(this->inches[1]));
     this->dpiField->value(double(this->dpi));
+    const SbVec2s px = this->pixelSize();
+    char text[64];
+    snprintf(text, sizeof(text), "Image: %d x %d pixels", px[0], px[1]);
+    this->pixels->copy_label(text);
+}
+
+// The widgets may outlive the dialog (they belong to the window of the
+// application until FLTK deletes them): they must not call it any more.
+void
+SoFlPrintDialogP::releaseWidgets(void) {
+    if (!this->hasWidgets()) return;
+    this->destination->clear();     // its items call this object
+    this->orientation->clear();
+    Fl_Widget * controls[] = {
+        this->fileField, this->browse, this->widthField, this->heightField,
+        this->dpiField
+    };
+    for (Fl_Widget * w : controls) w->callback(static_cast<Fl_Callback *>(NULL));
+    for (int i = 0; i < this->form->children(); i++) {
+        if (Fl_Button * b = dynamic_cast<Fl_Button *>(this->form->child(i)))
+            b->callback(static_cast<Fl_Callback *>(NULL));
+    }
 }
 
 void
 SoFlPrintDialogP::setStatus(const char * text) {
-    if (this->status) {
+    if (this->status && this->hasWidgets()) {
         this->status->label(text);
         this->status->redraw();
     }
@@ -512,6 +555,10 @@ SoFlPrintDialogP::pixelSize(void) const {
         w *= fit;
         h *= fit;
     }
+    // also too big for the short of SbVec2s and for the allocations
+    const float fit = std::min(1.0f, std::min(MAX_SIDE / w, MAX_SIDE / h));
+    w *= fit;
+    h *= fit;
     return SbVec2s(short(std::max(1.0f, std::floor(w + 0.5f))),
                    short(std::max(1.0f, std::floor(h + 0.5f))));
 }
@@ -739,6 +786,7 @@ SoFlPrintDialog::constructor(SbBool build) {
 */
 SoFlPrintDialog::~SoFlPrintDialog() {
     SoFlPrintDialogP * p = PRIVATE(this);
+    p->releaseWidgets();
     if (p->root) p->root->unref();
     if (p->path) p->path->unref();
     delete p;

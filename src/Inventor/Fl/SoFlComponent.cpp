@@ -401,6 +401,10 @@ SoFlComponent::getWidget() const
 Fl_Window*
 SoFlComponent::getBaseWidget() const
 {
+    // The application may have deleted the widget (with its window): it is
+    // gone, as when the component never had one.
+    if (PRIVATE(this)->widget && PRIVATE(this)->widgettracker->deleted())
+        return nullptr;
     return PRIVATE(this)->widget;
 }
 
