@@ -30,6 +30,7 @@
  * OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 \**************************************************************************/
 
+#define BOOST_TEST_NO_LIB 1
 #include <boost/test/unit_test.hpp>
 #include "Inventor/Fl/SoFl.h"
 #include "Inventor/Fl/SoFlClipboard.h"

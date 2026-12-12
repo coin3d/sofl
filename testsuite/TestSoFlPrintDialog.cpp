@@ -34,6 +34,7 @@
 // dialog builds and destroys cleanly and that an offscreen render of a
 // page gives non-null pixels.
 
+#define BOOST_TEST_NO_LIB 1
 #include <boost/test/unit_test.hpp>
 
 #include <Inventor/Fl/SoFl.h>

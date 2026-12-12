@@ -109,13 +109,6 @@ else()
   add_library(${PROJECT_NAME} STATIC ${HDRS} ${COMMON_HDRS} ${SRCS} ${COMMON_SRCS} ${COMMON_RESOURCES})
 endif()
 
-if(MINGW)
-  # The unit tests that poke internal classes (SOFL_INTERNAL) link against
-  # the DLL: on MinGW, decorated (dllexport) symbols switch ld to "export
-  # decorated only", so force the full export table instead.
-  target_link_options(${PROJECT_NAME} PRIVATE -Wl,--export-all-symbols)
-endif()
-
 if(WIN32 AND NOT MINGW)
   set_target_properties(${PROJECT_NAME} PROPERTIES VERSION ${PROJECT_VERSION} SOVERSION ${SO${GUI}_SO_VERSION})
 else()
@@ -190,6 +183,35 @@ endif()
 
 #target_link_libraries(${PROJECT_NAME} Coin::Coin ${SOFL_OPENGL_LIBRARIES} ${fltk_LIBRARIES})
 target_link_libraries(${PROJECT_NAME} PUBLIC Coin::Coin ${SO${GUI}_FLTK_GL_LIBRARIES} ${SO${GUI}_FLTK_LIBRARIES} OpenGL::GL)
+
+# The unit tests use SoFl internals (SOFL_INTERNAL). A shared SoFl does not
+# export them, and the tests compile without dllimport, so the tests that
+# need internals link this static copy of the same sources instead.
+if(SO${GUI}_BUILD_SHARED_LIBS AND (SO${GUI}_BUILD_TESTS OR SO${GUI}_BUILD_UNIT_TESTS))
+  add_library(SoFlInternal STATIC ${HDRS} ${COMMON_HDRS} ${SRCS} ${COMMON_SRCS} ${COMMON_RESOURCES})
+  target_compile_definitions(SoFlInternal PRIVATE HAVE_CONFIG_H SO${GUI}_INTERNAL SO${GUI}_DEBUG=$<CONFIG:Debug>)
+  target_compile_options(SoFlInternal PRIVATE
+    $<$<CXX_COMPILER_ID:GNU,Clang,AppleClang>:-Wall -Wextra>
+    $<$<CXX_COMPILER_ID:MSVC>:/W4>
+  )
+  target_include_directories(SoFlInternal
+    PRIVATE
+      $<BUILD_INTERFACE:${CMAKE_CURRENT_BINARY_DIR}>
+      $<BUILD_INTERFACE:${CMAKE_CURRENT_SOURCE_DIR}>
+      $<BUILD_INTERFACE:${CMAKE_BINARY_DIR}/data>
+      $<$<BOOL:${SO${GUI}_DIRENT_DIR}>:${SO${GUI}_DIRENT_DIR}>
+    PUBLIC
+      ${fltk_INCLUDE_DIRS}
+  )
+  if(WIN32)
+    # a static library: no dllexport/dllimport
+    target_compile_definitions(SoFlInternal PUBLIC SO${GUI}_NOT_DLL)
+    if(MSVC)
+      target_compile_definitions(SoFlInternal PRIVATE _CRT_NONSTDC_NO_DEPRECATE _CRT_SECURE_NO_DEPRECATE _CRT_SECURE_NO_WARNINGS _USE_MATH_DEFINES)
+    endif()
+  endif()
+  target_link_libraries(SoFlInternal PUBLIC Coin::Coin ${SO${GUI}_FLTK_GL_LIBRARIES} ${SO${GUI}_FLTK_LIBRARIES} OpenGL::GL)
+endif()
 
 # Add a target to generate API documentation with Doxygen
 if(SO${GUI}_BUILD_DOCUMENTATION)

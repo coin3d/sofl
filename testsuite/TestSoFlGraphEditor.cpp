@@ -35,6 +35,7 @@
 // Inventor file output is verified. SoFl is initialized once in
 // TestSuiteMain.cpp.
 
+#define BOOST_TEST_NO_LIB 1
 #include <boost/test/unit_test.hpp>
 
 #include <Inventor/Fl/SoFlComponent.h>

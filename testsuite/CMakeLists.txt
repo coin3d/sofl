@@ -1,16 +1,22 @@
-# Set CMP0167 to NEW to use Boost Config Mode and suppress deprecation warnings
+# Tests of internals link SoFlInternal (static, src/CMakeLists.txt) when SoFl
+# is a shared library; a static SoFl already provides the internals.
+if(SO${GUI}_BUILD_SHARED_LIBS)
+    set(SOFL_INTERNAL_LIBRARY SoFlInternal)
+else()
+    set(SOFL_INTERNAL_LIBRARY SoFl)
+endif()
+
+# The tests use the header-only variant of Boost.Test
+# (boost/test/included/unit_test.hpp and BOOST_TEST_NO_LIB), so only the
+# Boost headers are required, not the compiled unit_test_framework library.
+# CMP0167 OLD: keep the FindBoost module of CMake. It still uses the
+# BoostConfig.cmake of Boost when there is one, and it also finds the
+# Boost headers without CMake files (Boost older than 1.70), which the NEW
+# behavior would not.
 if(POLICY CMP0167)
-    cmake_policy(SET CMP0167 NEW)
+    cmake_policy(SET CMP0167 OLD)
 endif()
-
-# Find Boost using Config Mode
-find_package(Boost COMPONENTS unit_test_framework CONFIG)
-
-# Fallback to module mode if Config Mode fails
-if(NOT Boost_FOUND)
-    find_package(Boost COMPONENTS unit_test_framework)
-endif()
-
+find_package(Boost 1.48)
 
 # With AddressSanitizer, LeakSanitizer reports also the memory that the
 # system libraries (fontconfig, X11, OpenGL drivers) never free: suppress
@@ -33,9 +39,10 @@ include_directories(
         $<BUILD_INTERFACE:${CMAKE_SOURCE_DIR}/src>
         ${CMAKE_CURRENT_SOURCE_DIR}
         ${fltk_INCLUDE_DIRS}
+        ${Boost_INCLUDE_DIRS}
 )
 
-if( Boost_UNIT_TEST_FRAMEWORK_FOUND OR Boost_FOUND)
+if(Boost_FOUND)
 
     add_subdirectory(devices)
     add_subdirectory(widgets)
@@ -48,13 +55,13 @@ if( Boost_UNIT_TEST_FRAMEWORK_FOUND OR Boost_FOUND)
                    TestSoFlSliderSet.cpp TestSoFlMaterialEditor.cpp
                    TestSoFlColorEditor.cpp TestSoFlMaterialList.cpp)
     target_compile_definitions(${TEST_NAME} PRIVATE -DSOFL_INTERNAL=1)
-    target_link_libraries(${TEST_NAME}  SoFl )
+    target_link_libraries(${TEST_NAME} ${SOFL_INTERNAL_LIBRARY})
 
     add_test(NAME ${TEST_NAME} COMMAND ${TEST_NAME})
     sofl_test_environment(${TEST_NAME})
 else()
-    message(WARNING "Boost Unit Test Framework not found: only the interactive tests are built. "
-                    "Install it (Debian/Ubuntu: libboost-test-dev) to build test_sofl, "
+    message(WARNING "Boost headers not found: only the interactive tests are built. "
+                    "Install them (Debian/Ubuntu: libboost-dev) to build test_sofl, "
                     "test_sofl_devices, test_sofl_widgets and test_sofl_viewers.")
 endif()
 
