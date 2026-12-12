@@ -65,6 +65,7 @@ int main(int argc, char** argv) {
 
     viewer = new SoFlExaminerViewer(top);
     root = new SoSeparator;
+    root->ref();
     root->addChild(new SoCone);
     viewer->setSceneGraph(root);
 

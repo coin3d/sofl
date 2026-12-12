@@ -73,6 +73,7 @@ static void run(void*) {
     for (int i = 0; i < CYCLES; ++i) {
         SoFlExaminerViewer* viewer = new SoFlExaminerViewer(top);
         SoSeparator* root = new SoSeparator;
+        root->ref();
         root->addChild(new SoCone);
         viewer->setSceneGraph(root);
         viewer->show();
@@ -88,6 +89,7 @@ static void run(void*) {
     for (int i = 0; i < CYCLES; ++i) {
         SoFlRenderArea* area = new SoFlRenderArea(top);
         SoSeparator* root = new SoSeparator;
+        root->ref();
         root->addChild(new SoCone);
         area->setSceneGraph(root);
         area->show();
@@ -104,6 +106,7 @@ static void run(void*) {
     for (int i = 0; i < CYCLES; ++i) {
         SoFlExaminerViewer* viewer = new SoFlExaminerViewer(top);
         SoSeparator* root = new SoSeparator;
+        root->ref();
         root->addChild(new SoCone);
         viewer->setSceneGraph(root);
         viewer->show();
