@@ -128,6 +128,19 @@ function(sofl_interactive_test name viewer)
     sofl_test_environment(${name})
 endfunction()
 
+# The documentation example of SoFlClipboard (test-code/docexamples) checks
+# itself: copy, paste, exit status 0. Same display as the interactive tests.
+if(TARGET doc_clipboard)
+    add_test(NAME test_code_doc_clipboard
+             COMMAND ${SOFL_INTERACTIVE_LAUNCHER} $<TARGET_FILE:doc_clipboard>)
+    set_tests_properties(test_code_doc_clipboard PROPERTIES TIMEOUT 120)
+    if(SOFL_INTERACTIVE_ENVIRONMENT)
+        set_property(TEST test_code_doc_clipboard APPEND PROPERTY
+                     ENVIRONMENT "${SOFL_INTERACTIVE_ENVIRONMENT}")
+    endif()
+    sofl_test_environment(test_code_doc_clipboard)
+endif()
+
 foreach(viewer examiner plane examiner-shell)
     sofl_interactive_test(test_sofl_interactive_${viewer} ${viewer})
 endforeach()
