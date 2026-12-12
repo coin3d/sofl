@@ -36,7 +36,7 @@
 // Copy and paste of 3D data, with the API of SoXtClipboard of SGI Open
 // Inventor. The X event time of the SGI API (copy(..., Time),
 // paste(Time, ...)) is not needed with FLTK either, and the data types are
-// clipboard format names (strings), as in the wxWidgets version.
+// clipboard format names (strings), as in SoWx.
 
 #include <Inventor/Fl/SoFlBasic.h>
 #include <Inventor/SbBasic.h>

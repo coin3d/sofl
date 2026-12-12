@@ -77,7 +77,7 @@ public:
 };
 
 /*!
-  \class SoFlSliderSetBase Inventor/Wx/SoFlSliderSetBase.h
+  \class SoFlSliderSetBase Inventor/Fl/SoFlSliderSetBase.h
   \brief The SoFlSliderSetBase class is the base of the components that
   edit the fields of a node.
   \ingroup components
@@ -247,7 +247,7 @@ private:
 };
 
 // A titled frame around a set of sliders: an FL_UP_FRAME box with the group
-// title on its border (like wxStaticBox). Rows are stacked below its top.
+// title on its border (a titled frame). Rows are stacked below its top.
 class SliderGroupBox : public Fl_Group {
 public:
     SliderGroupBox(int x, int y, int w)
@@ -345,20 +345,20 @@ SoFlSliderSetP::sliderCB(void * closure, const char *, float value) {
 }
 
 /*!
-  \class SoFlSliderSet Inventor/Wx/SoFlSliderSet.h
+  \class SoFlSliderSet Inventor/Fl/SoFlSliderSet.h
   \brief The SoFlSliderSet class is a slider set: one SoFlSlider for each
   value of the edited node, in groups.
   \ingroup components
 
   As SoXtSliderSet of SGI Open Inventor. For each node the derived class
-  adds the groups (addGroup(), a wxStaticBox) and the sliders (addSlider()),
+  adds the groups (addGroup(), a titled frame) and the sliders (addSlider()),
   each one with a function that reads its value from the node and one that
   writes it. Moving a slider, or typing a value, changes the node at once;
   a change of the node made elsewhere moves the sliders.
 
-  With a parent and embed TRUE the slider set is a panel inside the parent
-  (if the parent has no sizer, the slider set sets one that fills it);
-  otherwise it opens in its own window, which fits the sliders.
+  With a parent and embed TRUE the slider set is a subwindow of the parent
+  (it fills the parent when it is its only child); otherwise it opens in
+  its own window, which fits the sliders.
 
   getNumSliders(), getSlider() and findSlider() are SoFl extensions.
 
@@ -782,7 +782,7 @@ SoFl##kind##SliderSet::getDefaultIconTitle(void) const {                      \
 // SoFlLightSliderSet
 
 /*!
-  \class SoFlLightSliderSet Inventor/Wx/SoFlLightSliderSet.h
+  \class SoFlLightSliderSet Inventor/Fl/SoFlLightSliderSet.h
   \brief The SoFlLightSliderSet class is a slider set for a light.
   \ingroup components
 
@@ -798,9 +798,9 @@ SoFl##kind##SliderSet::getDefaultIconTitle(void) const {                      \
   \code
   // SoFlLightSliderSet: sliders for the light of the scene: intensity, color and location.
 
-  #include <Inventor/Wx/SoFl.h>
-  #include <Inventor/Wx/SoFlLightSliderSet.h>
-  #include <Inventor/Wx/viewers/SoFlExaminerViewer.h>
+  #include <Inventor/Fl/SoFl.h>
+  #include <Inventor/Fl/SoFlLightSliderSet.h>
+  #include <Inventor/Fl/viewers/SoFlExaminerViewer.h>
   #include <Inventor/nodes/SoSphere.h>
   #include <Inventor/nodes/SoPointLight.h>
   #include <Inventor/nodes/SoSeparator.h>
@@ -809,7 +809,6 @@ SoFl##kind##SliderSet::getDefaultIconTitle(void) const {                      \
   main(int, char ** argv)
   {
       Fl_Window * window = SoFl::init(argv[0]);
-      if (window == NULL) return 1;
 
       SoSeparator * root = new SoSeparator;
       root->ref();
@@ -900,7 +899,7 @@ SoFlLightSliderSet::buildSliders(SoNode * node) {
 // SoFlMaterialSliderSet
 
 /*!
-  \class SoFlMaterialSliderSet Inventor/Wx/SoFlMaterialSliderSet.h
+  \class SoFlMaterialSliderSet Inventor/Fl/SoFlMaterialSliderSet.h
   \brief The SoFlMaterialSliderSet class is a slider set for a material.
   \ingroup components
 
@@ -914,9 +913,9 @@ SoFlLightSliderSet::buildSliders(SoNode * node) {
   \code
   // SoFlMaterialSliderSet: sliders for the material of a sphere: colors, shininess and transparency.
 
-  #include <Inventor/Wx/SoFl.h>
-  #include <Inventor/Wx/SoFlMaterialSliderSet.h>
-  #include <Inventor/Wx/viewers/SoFlExaminerViewer.h>
+  #include <Inventor/Fl/SoFl.h>
+  #include <Inventor/Fl/SoFlMaterialSliderSet.h>
+  #include <Inventor/Fl/viewers/SoFlExaminerViewer.h>
   #include <Inventor/nodes/SoSphere.h>
   #include <Inventor/nodes/SoMaterial.h>
   #include <Inventor/nodes/SoSeparator.h>
@@ -925,7 +924,6 @@ SoFlLightSliderSet::buildSliders(SoNode * node) {
   main(int, char ** argv)
   {
       Fl_Window * window = SoFl::init(argv[0]);
-      if (window == NULL) return 1;
 
       SoSeparator * root = new SoSeparator;
       root->ref();
@@ -1001,7 +999,7 @@ SoFlMaterialSliderSet::buildSliders(SoNode *) {
 // SoFlTransformSliderSet
 
 /*!
-  \class SoFlTransformSliderSet Inventor/Wx/SoFlTransformSliderSet.h
+  \class SoFlTransformSliderSet Inventor/Fl/SoFlTransformSliderSet.h
   \brief The SoFlTransformSliderSet class is a slider set for a transform.
   \ingroup components
 
@@ -1018,9 +1016,9 @@ SoFlMaterialSliderSet::buildSliders(SoNode *) {
   \code
   // SoFlTransformSliderSet: sliders for the transform of a cube: translation, rotation, scale and center.
 
-  #include <Inventor/Wx/SoFl.h>
-  #include <Inventor/Wx/SoFlTransformSliderSet.h>
-  #include <Inventor/Wx/viewers/SoFlExaminerViewer.h>
+  #include <Inventor/Fl/SoFl.h>
+  #include <Inventor/Fl/SoFlTransformSliderSet.h>
+  #include <Inventor/Fl/viewers/SoFlExaminerViewer.h>
   #include <Inventor/nodes/SoCube.h>
   #include <Inventor/nodes/SoTransform.h>
   #include <Inventor/nodes/SoSeparator.h>
@@ -1029,7 +1027,6 @@ SoFlMaterialSliderSet::buildSliders(SoNode *) {
   main(int, char ** argv)
   {
       Fl_Window * window = SoFl::init(argv[0]);
-      if (window == NULL) return 1;
 
       SoSeparator * root = new SoSeparator;
       root->ref();

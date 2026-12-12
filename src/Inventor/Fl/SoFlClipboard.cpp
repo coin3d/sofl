@@ -30,6 +30,79 @@
  * OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 \**************************************************************************/
 
+/*!
+  \class SoFlClipboard Inventor/Fl/SoFlClipboard.h
+  \brief The SoFlClipboard class copies and pastes 3D data through the
+  clipboard of the system.
+  \ingroup misc
+
+  The API of SoXtClipboard of SGI Open Inventor, without the X event time.
+  copy() puts on the clipboard an Inventor 2.1 ASCII file with the copied
+  objects, in two formats: INVENTOR_DATA_TYPE ("INVENTOR_2_1", the target
+  of SGI Open Inventor on X11) and text, so that it can be pasted in a text
+  editor and a text with an Inventor file can be pasted in the scene.
+  paste() reads them back: one path for each object at the top level.
+
+  Other data types: copy(dataType, data, numBytes) puts raw data with a
+  format of the application, addPasteInterest() tells paste() how to
+  convert such data into paths.
+
+  Here is a simple, self-contained example (test-code/docexamples/clipboard.cpp):
+
+  \code
+  // SoFlClipboard: copies a node to the clipboard of the system and pastes
+  // it back. Runs without user interaction: the exit status is 0 when the
+  // pasted node is a copy of the copied one.
+
+  #include <Inventor/Fl/SoFl.h>
+  #include <Inventor/Fl/SoFlClipboard.h>
+  #include <Inventor/SoPath.h>
+  #include <Inventor/SoLists.h>
+  #include <Inventor/nodes/SoCube.h>
+  #include <FL/Fl_Window.H>
+  #include <cstdio>
+
+  static void
+  pasteDone(void * userData, SoPathList * pathList)
+  {
+      SoNode ** pasted = (SoNode **) userData;
+      if (pathList->getLength() > 0) {
+          *pasted = (*pathList)[0]->getTail();
+          (*pasted)->ref();
+      }
+      delete pathList;   // the list belongs to the callback
+  }
+
+  int
+  main(int, char ** argv)
+  {
+      Fl_Window * window = SoFl::init(argv[0]);
+
+      SoCube * cube = new SoCube;
+      cube->ref();
+      cube->width = 3.0f;
+
+      SoFlClipboard clipboard(window);
+      clipboard.copy(cube);   // also as text: paste it in a text editor
+
+      SoNode * pasted = NULL;
+      clipboard.paste(pasteDone, &pasted);   // the callback runs before paste() returns
+
+      int status = 1;
+      if (pasted && pasted->isOfType(SoCube::getClassTypeId())) {
+          printf("pasted a cube %g wide\n", ((SoCube *) pasted)->width.getValue());
+          status = ((SoCube *) pasted)->width.getValue() == 3.0f ? 0 : 1;
+      } else {
+          printf("nothing pasted (no clipboard?)\n");
+      }
+      if (pasted) pasted->unref();
+      cube->unref();
+      SoFl::done();
+      return status;
+  }
+  \endcode
+*/
+
 #include "Inventor/Fl/SoFlClipboard.h"
 
 #include <Inventor/SoDB.h>

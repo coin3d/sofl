@@ -58,6 +58,70 @@
   forward and backward) and "Height" (above Tilt, moves the eye along the
   up direction). The speeds follow the size of the scene.
 
+
+  Here is a simple, self-contained example (test-code/docexamples/walkviewer.cpp):
+
+  \code
+  // SoFlWalkViewer: walk among the columns of a courtyard. Keep the left
+  // button pressed and move the mouse up and down to walk, left and right to
+  // turn; the "Height" wheel moves the eye up and down.
+
+  #include <Inventor/Fl/SoFl.h>
+  #include <Inventor/Fl/viewers/SoFlWalkViewer.h>
+  #include <Inventor/nodes/SoCube.h>
+  #include <Inventor/nodes/SoCylinder.h>
+  #include <Inventor/nodes/SoMaterial.h>
+  #include <Inventor/nodes/SoSeparator.h>
+  #include <Inventor/nodes/SoTranslation.h>
+
+  int
+  main(int, char ** argv)
+  {
+      Fl_Window * window = SoFl::init(argv[0]);
+
+      SoSeparator * root = new SoSeparator;
+      root->ref();
+      // the floor, at y = 0
+      SoSeparator * floor = new SoSeparator;
+      SoTranslation * down = new SoTranslation;
+      down->translation.setValue(0.0f, -0.05f, 0.0f);
+      SoCube * slab = new SoCube;
+      slab->width = 20.0f;
+      slab->height = 0.1f;
+      slab->depth = 20.0f;
+      floor->addChild(down);
+      floor->addChild(slab);
+      root->addChild(floor);
+      // two rows of columns, 3 high
+      SoMaterial * stone = new SoMaterial;
+      stone->diffuseColor.setValue(0.8f, 0.7f, 0.5f);
+      root->addChild(stone);
+      for (int i = 0; i < 8; i++) {
+          SoSeparator * column = new SoSeparator;
+          SoTranslation * place = new SoTranslation;
+          place->translation.setValue(i % 2 ? 3.0f : -3.0f, 1.5f, -8.0f + 2.0f * (i / 2) * 2.0f);
+          SoCylinder * shaft = new SoCylinder;
+          shaft->radius = 0.3f;
+          shaft->height = 3.0f;
+          column->addChild(place);
+          column->addChild(shaft);
+          root->addChild(column);
+      }
+
+      SoFlWalkViewer * viewer = new SoFlWalkViewer(window);
+      viewer->setSceneGraph(root);
+      viewer->setTitle("Walk Viewer");
+      viewer->show();
+      SoFl::show(window);
+
+      SoFl::mainLoop();
+
+      delete viewer;
+      root->unref();
+      return 0;
+  }
+  \endcode
+
   \sa SoFlFlyViewer, SoFlConstrainedViewer
 */
 

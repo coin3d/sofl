@@ -65,6 +65,50 @@
   material and does not invoke the callbacks, as setColor() of
   SoFlColorEditor.
 
+
+  Here is a simple, self-contained example (test-code/docexamples/materialeditor.cpp):
+
+  \code
+  // SoFlMaterialEditor: edits the material of a sphere, in its own window.
+  // The sphere in the viewer changes while the sliders move.
+
+  #include <Inventor/Fl/SoFl.h>
+  #include <Inventor/Fl/editors/SoFlMaterialEditor.h>
+  #include <Inventor/Fl/viewers/SoFlExaminerViewer.h>
+  #include <Inventor/nodes/SoMaterial.h>
+  #include <Inventor/nodes/SoSeparator.h>
+  #include <Inventor/nodes/SoSphere.h>
+
+  int
+  main(int, char ** argv)
+  {
+      Fl_Window * window = SoFl::init(argv[0]);
+
+      SoSeparator * root = new SoSeparator;
+      root->ref();
+      SoMaterial * material = new SoMaterial;
+      material->diffuseColor.setValue(0.2f, 0.4f, 0.8f);
+      root->addChild(material);
+      root->addChild(new SoSphere);
+
+      SoFlExaminerViewer * viewer = new SoFlExaminerViewer(window);
+      viewer->setSceneGraph(root);
+      viewer->show();
+      SoFl::show(window);
+
+      SoFlMaterialEditor * editor = new SoFlMaterialEditor;
+      editor->attach(material);   // CONTINUOUS: every change goes to the sphere
+      editor->show();
+
+      SoFl::mainLoop();
+
+      delete editor;
+      delete viewer;
+      root->unref();
+      return 0;
+  }
+  \endcode
+
   \sa SoFlMaterialSliderSet, SoFlColorEditor, SoFlMaterialList
 */
 

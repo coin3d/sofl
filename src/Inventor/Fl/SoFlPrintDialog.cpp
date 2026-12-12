@@ -62,7 +62,7 @@
   functions are SoFl extensions, to set the dialog and print from the
   program. Its title is "Print Dialog".
 
-  Here is a simple, self-contained example (test-code/components/printdialog.cpp):
+  Here is a simple, self-contained example (test-code/docexamples/printdialog.cpp):
 
   \code
   // SoFlPrintDialog: writes the scene to a file with print(), then shows the
@@ -76,10 +76,9 @@
   #include <cstdio>
 
   int
-  main(int argc, char ** argv)
+  main(int, char ** argv)
   {
-      Fl_Window * window = SoFl::init(argc, argv, "printdialog");
-      if (window == NULL) return 1;
+      Fl_Window * window = SoFl::init(argv[0]);
 
       SoSeparator * root = new SoSeparator;
       root->ref();
