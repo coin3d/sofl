@@ -42,6 +42,15 @@
 
 #include <Inventor/Fl/SoFlColorEditor.h>
 #include <Inventor/Fl/SoFlMaterialEditor.h>
+#include <Inventor/Fl/SoFlDirectionalLightEditor.h>
+#include <Inventor/Fl/SoFlGraphEditor.h>
+#include <Inventor/Fl/SoFlLightSliderSet.h>
+#include <Inventor/Fl/SoFlMaterialList.h>
+#include <Inventor/Fl/SoFlMaterialSliderSet.h>
+#include <Inventor/Fl/SoFlPrintDialog.h>
+#include <Inventor/Fl/SoFlSliderSet.h>
+#include <Inventor/Fl/SoFlTransformSliderSet.h>
+#include <Inventor/Fl/viewers/SoFlWalkViewer.h>
 #include <Inventor/Fl/SoFlRenderArea.h>
 #include <Inventor/Fl/viewers/SoFlExaminerViewer.h>
 #include <Inventor/Fl/viewers/SoFlFlyViewer.h>
@@ -286,8 +295,18 @@ BOOST_AUTO_TEST_CASE(shouldRegisterTheComponentClasses) {
         SoFlExaminerViewer::getClassTypeId(),
         SoFlPlaneViewer::getClassTypeId(),
         SoFlFlyViewer::getClassTypeId(),
+        SoFlWalkViewer::getClassTypeId(),
         SoFlColorEditor::getClassTypeId(),
         SoFlMaterialEditor::getClassTypeId(),
+        SoFlDirectionalLightEditor::getClassTypeId(),
+        SoFlMaterialList::getClassTypeId(),
+        SoFlGraphEditor::getClassTypeId(),
+        SoFlPrintDialog::getClassTypeId(),
+        SoFlSliderSetBase::getClassTypeId(),
+        SoFlSliderSet::getClassTypeId(),
+        SoFlLightSliderSet::getClassTypeId(),
+        SoFlMaterialSliderSet::getClassTypeId(),
+        SoFlTransformSliderSet::getClassTypeId(),
     };
     for (const SoType & type : types) {
         BOOST_CHECK(type != SoType::badType());

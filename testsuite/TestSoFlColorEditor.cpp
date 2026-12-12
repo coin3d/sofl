@@ -36,12 +36,15 @@
 
 #include "Inventor/Fl/SoFl.h"
 #include "Inventor/Fl/editors/SoFlColorEditor.h"
+#include "Inventor/Fl/viewers/SoFlExaminerViewer.h"
 
 #include <Inventor/SbColor.h>
 #include <Inventor/fields/SoMFColor.h>
 #include <Inventor/fields/SoMFUInt32.h>
 #include <Inventor/fields/SoSFColor.h>
 #include <Inventor/nodes/SoBaseColor.h>
+#include <Inventor/nodes/SoCube.h>
+#include <Inventor/nodes/SoSeparator.h>
 #include <Inventor/nodes/SoMaterial.h>
 #include <Inventor/nodes/SoPackedColor.h>
 
@@ -50,15 +53,30 @@
 #include <FL/Fl_Choice.H>
 #include <FL/Fl_Hor_Slider.H>
 #include <FL/Fl_Spinner.H>
+#include <FL/Fl_Box.H>
 #include <FL/Fl_Window.H>
 
+#include "TestHold.h"
 #include "TestWidgets.h"
+
+#include <vector>
 
 // SoFl is initialized once, in TestSuiteMain.cpp.
 
 using namespace testwidgets;
 
 namespace {
+
+// R, G, B, H, S, V: the sliders in the order of the form
+std::vector<Fl_Hor_Slider *>
+sliders(Fl_Group * form) {
+    std::vector<Fl_Hor_Slider *> list;
+    for (int i = 0; i < form->children(); i++) {
+        Fl_Hor_Slider * slider = dynamic_cast<Fl_Hor_Slider *>(form->child(i));
+        if (slider) list.push_back(slider);
+    }
+    return list;
+}
 
 template <class T>
 T *
@@ -98,6 +116,156 @@ struct Refed {
 } // namespace
 
 BOOST_AUTO_TEST_SUITE(TestSoFlColorEditor);
+
+// Without parent the editor opens in its own window.
+BOOST_AUTO_TEST_CASE(shouldBuildInOwnWindow) {
+    SoFlColorEditor * editor = new SoFlColorEditor;
+    BOOST_REQUIRE(editor->getWidget() != NULL);
+    BOOST_CHECK_EQUAL(editor->getUpdateFrequency(), SoFlColorEditor::CONTINUOUS);
+    BOOST_CHECK(editor->isTopLevelShell());
+    BOOST_CHECK(editor->isOfType(SoFlComponent::getClassTypeId()));
+    BOOST_CHECK_EQUAL(sliders(editor->getWidget()).size(), 6u);
+    BOOST_CHECK(!editor->isAttached());
+    editor->show();
+    processEvents();
+    BOOST_CHECK(editor->isVisible());
+    holdForInspection();
+    delete editor;
+}
+
+// Regression: the user changes the editor embedded next to a viewer (slider,
+// numeric field, slider set, WYSIWYG, Continuous) and closes the window;
+// then the application deletes the editor and the viewer.
+BOOST_AUTO_TEST_CASE(shouldSurviveWindowClosedByUser) {
+    Fl_Window * window = new Fl_Window(800, 400, "Closed by the user");
+    window->end();
+    Refed<SoSeparator> root;
+    SoBaseColor * color = new SoBaseColor;
+    root.node->addChild(color);
+    root.node->addChild(new SoCube);
+    SoFlExaminerViewer * viewer = new SoFlExaminerViewer(window);
+    viewer->setSceneGraph(root.node);
+    SoFlColorEditor * editor = new SoFlColorEditor(window);
+    editor->attach(&color->rgb, 0);
+    CallbackCount count;
+    editor->addColorChangedCallback(colorChangedCB, &count);
+    window->show();
+    viewer->show();
+    editor->show();
+    processEvents();
+
+    Fl_Window * form = editor->getBaseWidget();
+    BOOST_REQUIRE(form != NULL);
+    moveSlider(sliders(form)[0], 400);
+    Fl_Choice * choice = find<Fl_Choice>(editor, "The sliders shown");
+    for (int set = 0; set <= SoFlColorEditor::RGB_HSV; set++) {
+        choice->value(set);
+        choice->do_callback();
+        processEvents();
+    }
+    Fl_Check_Button * wysiwyg = find<Fl_Check_Button>(editor, "On: the bar");
+    Fl_Check_Button * continuous = find<Fl_Check_Button>(editor, "On: the color");
+    for (int value = 0; value < 2; value++) {
+        wysiwyg->value(value == 0 ? !wysiwyg->value() : 1);
+        wysiwyg->do_callback();
+        continuous->value(value == 0 ? !continuous->value() : 1);
+        continuous->do_callback();
+    }
+    BOOST_CHECK_EQUAL(editor->getCurrentSliders(), SoFlColorEditor::RGB_HSV);
+    BOOST_CHECK(editor->isWYSIWYG());
+    BOOST_CHECK_EQUAL(editor->getUpdateFrequency(), SoFlColorEditor::CONTINUOUS);
+    typeValue(find<Fl_Spinner>(editor, RED), 0.5);
+    BOOST_CHECK_CLOSE(color->rgb[0][0], 0.5f, 1e-3);
+    const int calls = count.calls;
+    BOOST_CHECK(calls >= 2);
+
+    // the user closes the window: the application deletes it
+    delete window;
+    processEvents();
+    BOOST_CHECK(editor->getWidget() == NULL);
+
+    // the field still changes: the editor follows it without widgets
+    color->rgb.setValue(0.1f, 0.2f, 0.3f);
+    BOOST_CHECK(sameColor(editor->getColor(), SbColor(0.1f, 0.2f, 0.3f)));
+    editor->setColor(SbColor(1, 1, 1));
+    BOOST_CHECK_EQUAL(count.calls, calls);
+
+    delete editor;
+    delete viewer;
+    processEvents();
+}
+
+// Regression: the same with the editor in its own window, closed by the
+// user (e.g. the color editor of the directional light editor).
+BOOST_AUTO_TEST_CASE(shouldSurviveOwnWindowClosedByUser) {
+    Refed<SoMaterial> material;
+    SoFlColorEditor * editor = new SoFlColorEditor;
+    editor->attach(&material.node->diffuseColor);
+    editor->show();
+    processEvents();
+    Fl_Window * shell = editor->getShellWidget();
+    BOOST_REQUIRE(shell != NULL);
+    // the user closes the window (FLTK hides it) ...
+    shell->do_callback();
+    processEvents();
+    BOOST_CHECK(!shell->visible());
+    // ... and the application deletes it
+    delete shell;
+    processEvents();
+    BOOST_CHECK(editor->getWidget() == NULL);
+
+    material.node->diffuseColor.setValue(0.3f, 0.6f, 0.9f);
+    BOOST_CHECK(sameColor(editor->getColor(), SbColor(0.3f, 0.6f, 0.9f)));
+    editor->setCurrentSliders(SoFlColorEditor::HSV);
+    editor->setWYSIWYG(TRUE);
+    delete editor;
+}
+
+// A parent with its own layout: the size of the window and its resizable
+// widget are left to the application.
+BOOST_AUTO_TEST_CASE(shouldLeaveParentSizerToApplication) {
+    Fl_Window * window = new Fl_Window(500, 300, "Layout");
+    Fl_Box * canvas = new Fl_Box(0, 0, 300, 300, "canvas");
+    window->resizable(canvas);
+    window->end();
+    SoFlColorEditor * editor = new SoFlColorEditor(window);
+    BOOST_CHECK(window->resizable() == canvas);
+    BOOST_CHECK_EQUAL(window->w(), 500);
+    BOOST_CHECK_EQUAL(window->h(), 300);
+    BOOST_CHECK(editor->getWidget()->parent() == window);
+    BOOST_CHECK_EQUAL(window->children(), 2);
+    // the application places the editor
+    editor->getWidget()->resize(300, 0, 200, 300);
+    BOOST_CHECK_EQUAL(editor->getWidget()->x(), 300);
+    delete editor;
+    BOOST_CHECK_EQUAL(window->children(), 1);
+    BOOST_CHECK(window->resizable() == canvas);
+    delete window;
+    processEvents();
+}
+
+BOOST_AUTO_TEST_CASE(shouldChangeFieldAndInvokeCallbacksFromSlider) {
+    Refed<SoMaterial> material;
+    material.node->diffuseColor.setValue(0, 0, 0);
+    SoFlColorEditor * editor = new SoFlColorEditor;
+    editor->attach(&material.node->diffuseColor);
+    CallbackCount count;
+    editor->addColorChangedCallback(colorChangedCB, &count);
+
+    std::vector<Fl_Hor_Slider *> list = sliders(editor->getWidget());
+    moveSlider(list[2], 750);   // blue
+    BOOST_CHECK(sameColor(material.node->diffuseColor[0], SbColor(0, 0, 0.75f)));
+    BOOST_CHECK_EQUAL(count.calls, 1);
+    BOOST_CHECK(sameColor(count.color, SbColor(0, 0, 0.75f)));
+    // the V slider follows
+    BOOST_CHECK_EQUAL(sliderPosition(list[5]), 750);
+
+    editor->removeColorChangedCallback(colorChangedCB, &count);
+    moveSlider(list[0], 500);
+    BOOST_CHECK_EQUAL(count.calls, 1);
+    BOOST_CHECK(sameColor(material.node->diffuseColor[0], SbColor(0.5f, 0, 0.75f)));
+    delete editor;
+}
 
 // Attached to a color field, the editor shows its value and follows its
 // changes; a change of the user goes to the field and to the callbacks.

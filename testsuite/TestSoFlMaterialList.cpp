@@ -48,6 +48,7 @@
 #include <cstdlib>
 #include <set>
 #include <string>
+#include <vector>
 #ifdef _WIN32
 #include <direct.h>
 #include <process.h>
@@ -56,6 +57,7 @@
 #include <unistd.h>
 #endif
 
+#include "TestHold.h"
 #include "TestWidgets.h"
 
 // SoFl is initialized once, in TestSuiteMain.cpp.
@@ -150,6 +152,14 @@ listItems(Fl_Browser * list) {
     return names;
 }
 
+// the texts of the list, in order
+std::vector<std::string>
+listTexts(Fl_Browser * list) {
+    std::vector<std::string> out;
+    for (int i = 1; i <= list->size(); i++) out.push_back(list->text(i));
+    return out;
+}
+
 // the user picks the palette / the material called name
 void
 choosePalette(Fl_Choice * choice, const char * name) {
@@ -174,6 +184,89 @@ selectMaterial(Fl_Browser * list, const char * name) {
 } // namespace
 
 BOOST_AUTO_TEST_SUITE(TestSoFlMaterialList);
+
+// Without a directory: the built-in palettes, the first one shown.
+BOOST_AUTO_TEST_CASE(shouldListTheBuiltinPalettes) {
+    SoFlMaterialList * list = new SoFlMaterialList;
+    BOOST_REQUIRE(list->getBaseWidget() != NULL);
+    BOOST_CHECK(list->isOfType(SoFlComponent::getClassTypeId()));
+    BOOST_CHECK_EQUAL(std::string(list->getTitle()), "Material List");
+    Fl_Choice * palettes = find<Fl_Choice>(list);
+    Fl_Browser * materials = find<Fl_Browser>(list);
+    BOOST_CHECK_GT(palettes->size() - 1, 1);
+    BOOST_CHECK_EQUAL(palettes->value(), 0);
+    BOOST_CHECK_GT(materials->size(), 0);
+    list->show();
+    processEvents();
+    BOOST_CHECK(list->isVisible());
+    holdForInspection();
+    delete list;
+}
+
+// Choosing a palette refills the list; the selection reads from it.
+BOOST_AUTO_TEST_CASE(shouldRefillListWhenPaletteChanges) {
+    SoFlMaterialList * list = new SoFlMaterialList;
+    Selection selection;
+    list->addCallback(selectedCB, &selection);
+    Fl_Choice * palettes = find<Fl_Choice>(list);
+    Fl_Browser * materials = find<Fl_Browser>(list);
+    BOOST_REQUIRE_GT(palettes->size() - 1, 1);
+    const std::vector<std::string> palette0 = listTexts(materials);
+    materials->value(1);
+    materials->do_callback();
+    const SbColor diffuse0 = selection.diffuse;
+
+    palettes->value(1);
+    palettes->do_callback();
+    const std::vector<std::string> palette1 = listTexts(materials);
+    BOOST_CHECK(!palette1.empty());
+    BOOST_CHECK(palette1 != palette0);
+    materials->value(1);
+    materials->do_callback();
+    BOOST_CHECK_EQUAL(selection.calls, 2);
+    BOOST_CHECK(selection.diffuse != diffuse0);
+
+    palettes->value(0);
+    palettes->do_callback();
+    BOOST_CHECK(listTexts(materials) == palette0);
+    delete list;
+}
+
+// A file without a material: a warning, no callback.
+BOOST_AUTO_TEST_CASE(shouldIgnoreFilesWithoutMaterial) {
+    PaletteDirectory dir;
+    SoFlMaterialList * list = new SoFlMaterialList(NULL, NULL, TRUE, dir.root.c_str());
+    Selection selection;
+    list->addCallback(selectedCB, &selection);
+    choosePalette(find<Fl_Choice>(list), "plastics");
+    selectMaterial(find<Fl_Browser>(list), "broken");
+    BOOST_CHECK_EQUAL(selection.calls, 0);
+    delete list;
+}
+
+// Embedded in a window of the application, closed by the user before
+// the component is deleted.
+BOOST_AUTO_TEST_CASE(shouldSurviveWindowClosedByUser) {
+    Fl_Window * window = new Fl_Window(250, 350, "Material list");
+    window->end();
+    SoFlMaterialList * list = new SoFlMaterialList(window);
+    BOOST_CHECK(!list->isTopLevelShell());
+    Selection selection;
+    list->addCallback(selectedCB, &selection);
+    window->show();
+    list->show();
+    processEvents();
+    Fl_Browser * materials = find<Fl_Browser>(list);
+    materials->value(1);
+    materials->do_callback();
+    BOOST_CHECK_EQUAL(selection.calls, 1);
+
+    // the user closes the window: the application deletes it
+    delete window;
+    processEvents();
+    BOOST_CHECK(list->getBaseWidget() == NULL);
+    delete list;
+}
 
 // The palettes are the subdirectories of <dir>/materials, the materials
 // the files in them.

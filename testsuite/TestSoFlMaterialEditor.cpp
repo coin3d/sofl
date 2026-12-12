@@ -37,9 +37,15 @@
 #include "Inventor/Fl/SoFl.h"
 #include "Inventor/Fl/editors/SoFlMaterialEditor.h"
 #include "Inventor/Fl/editors/SoFlColorEditor.h"
+#include "Inventor/Fl/SoFlDirectionalLightEditor.h"
+#include "Inventor/Fl/SoFlGraphEditor.h"
+#include "Inventor/Fl/SoFlMaterialList.h"
+#include "Inventor/Fl/viewers/SoFlExaminerViewer.h"
 
 #include <Inventor/SbColor.h>
+#include <Inventor/nodes/SoCube.h>
 #include <Inventor/nodes/SoMaterial.h>
+#include <Inventor/nodes/SoSeparator.h>
 #include <Inventor/VRMLnodes/SoVRMLMaterial.h>
 
 #include <FL/Fl.H>
@@ -48,10 +54,14 @@
 #include <FL/Fl_Group.H>
 #include <FL/Fl_Hor_Slider.H>
 #include <FL/Fl_Spinner.H>
+#include <FL/Fl_Box.H>
 #include <FL/Fl_Window.H>
 
 #include <cstring>
+#include <string>
+#include <vector>
 
+#include "TestHold.h"
 #include "TestWidgets.h"
 
 // SoFl is initialized once, in TestSuiteMain.cpp.
@@ -100,17 +110,61 @@ twoMaterials() {
     return material;
 }
 
-// The top-level window titled label, if shown.
-Fl_Window *
-shownWindow(const char * label) {
-    for (Fl_Window * w = Fl::first_window(); w; w = Fl::next_window(w))
-        if (w->label() && !strcmp(w->label(), label)) return w;
-    return NULL;
-}
-
 } // namespace
 
 BOOST_AUTO_TEST_SUITE(TestSoFlMaterialEditor);
+
+// Without parent the editor opens in its own window, titled "Material
+// Editor", with native controls.
+BOOST_AUTO_TEST_CASE(shouldBuildInOwnWindow) {
+    SoFlMaterialEditor * editor = new SoFlMaterialEditor;
+    BOOST_REQUIRE(editor->getWidget() != NULL);
+    BOOST_CHECK(editor->isTopLevelShell());
+    BOOST_CHECK(editor->isOfType(SoFlComponent::getClassTypeId()));
+    BOOST_CHECK(!editor->isOfType(SoFlRenderArea::getClassTypeId()));
+    BOOST_CHECK(SoFlMaterialEditor::getClassTypeId() != SoType::badType());
+    BOOST_CHECK_EQUAL(std::string(editor->getTitle()), "Material Editor");
+    BOOST_CHECK_EQUAL(editor->getUpdateFrequency(), SoFlMaterialEditor::CONTINUOUS);
+    BOOST_CHECK(!editor->isAttached());
+
+    static const char * const rows[] = {AMBIENT, "Intensity of the diffuse", "Intensity of the specular",
+                                        EMISSIVE, SHININESS, TRANSPARENCY};
+    for (const char * row : rows) {
+        BOOST_TEST_CONTEXT(row) {
+            BOOST_CHECK(findWidget<Fl_Hor_Slider>(editor->getBaseWidget(), row) != NULL);
+            BOOST_CHECK(findWidget<Fl_Spinner>(editor->getBaseWidget(), row) != NULL);
+        }
+    }
+    BOOST_CHECK(find<Fl_Button>(editor, "Open the color editor on the diffuse") != NULL);
+    BOOST_CHECK(find<Fl_Check_Button>(editor, "On: the material") != NULL);
+    BOOST_CHECK(find<Fl_Button>(editor, "Apply the changes") != NULL);
+    // the preview: a window of its own inside the form
+    bool preview = false;
+    for (int i = 0; i < editor->getBaseWidget()->children(); i++) {
+        Fl_Widget * w = editor->getBaseWidget()->child(i);
+        if (w->tooltip() && !std::strncmp(w->tooltip(), "Preview of the material", 23)) preview = true;
+    }
+    BOOST_CHECK(preview);
+
+    editor->show();
+    processEvents();
+    BOOST_CHECK(editor->isVisible());
+    Fl_Window * shell = editor->getShellWidget();
+    BOOST_REQUIRE(shell != NULL);
+    BOOST_CHECK_EQUAL(std::string(shell->label()), "Material Editor");
+    holdForInspection();
+    delete editor;
+}
+
+// Every button, slider and field explains itself.
+BOOST_AUTO_TEST_CASE(shouldHaveTooltips) {
+    SoFlMaterialEditor * editor = new SoFlMaterialEditor;
+    std::vector<std::string> missing;
+    controlsWithoutTooltip(editor->getBaseWidget(), missing);
+    BOOST_CHECK_MESSAGE(missing.empty(), "without tooltip: " << join(missing));
+    BOOST_CHECK(find<Fl_Button>(editor, "Apply the changes")->tooltip() != NULL);
+    delete editor;
+}
 
 // The editor shows the values at the index of the attached material and
 // follows their changes; detached, it keeps its own values.
@@ -260,7 +314,7 @@ BOOST_AUTO_TEST_CASE(shouldEditColorWithColorEditor) {
     editor->addMaterialChangedCallback(materialChangedCB, &count);
 
     find<Fl_Button>(editor, "Open the color editor on the specular")->do_callback();
-    Fl_Window * colorShell = shownWindow("Specular Color");
+    Fl_Window * colorShell = findWindow("Specular Color");
     BOOST_REQUIRE(colorShell != NULL);
     // the R slider of the color editor
     Fl_Hor_Slider * red = findWidget<Fl_Hor_Slider>(colorShell, NULL);
@@ -275,10 +329,10 @@ BOOST_AUTO_TEST_CASE(shouldEditColorWithColorEditor) {
     colorShell->do_callback();
     BOOST_CHECK(!colorShell->shown());
     find<Fl_Button>(editor, "Open the color editor on the ambient")->do_callback();
-    BOOST_CHECK(shownWindow("Ambient Color") != NULL);
+    BOOST_CHECK(findWindow("Ambient Color") != NULL);
 
     delete editor;
-    BOOST_CHECK(shownWindow("Ambient Color") == NULL);
+    BOOST_CHECK(findWindow("Ambient Color") == NULL);
     material->unref();
 }
 
@@ -326,6 +380,137 @@ BOOST_AUTO_TEST_CASE(shouldEmbedInApplicationWindow) {
     delete editor;
     BOOST_CHECK_EQUAL(window->children(), 0);
     delete window;
+}
+
+// Regression: the user changes the editor embedded next to a viewer and
+// closes the window; then the application deletes the editor and the
+// viewer.
+BOOST_AUTO_TEST_CASE(shouldSurviveWindowClosedByUser) {
+    Fl_Window * window = new Fl_Window(1000, 420, "Closed by the user");
+    window->end();
+    SoSeparator * root = new SoSeparator;
+    root->ref();
+    SoMaterial * material = new SoMaterial;
+    root->addChild(material);
+    root->addChild(new SoCube);
+    SoFlExaminerViewer * viewer = new SoFlExaminerViewer(window);
+    viewer->setSceneGraph(root);
+    SoFlMaterialEditor * editor = new SoFlMaterialEditor(window);
+    editor->attach(material);
+    CallbackCount count;
+    editor->addMaterialChangedCallback(materialChangedCB, &count);
+    window->show();
+    viewer->show();
+    editor->show();
+    processEvents();
+
+    moveSlider(find<Fl_Hor_Slider>(editor, DIFFUSE), 400);
+    Fl_Check_Button * continuous = find<Fl_Check_Button>(editor, "On: the material");
+    continuous->value(0);
+    continuous->do_callback();
+    continuous->value(1);
+    continuous->do_callback();
+    find<Fl_Button>(editor, "Open the color editor on the diffuse")->do_callback();
+    processEvents();
+    const int calls = count.calls;
+    BOOST_CHECK(calls >= 1);
+
+    // the user closes the window: the application deletes it
+    delete window;
+    processEvents();
+    BOOST_CHECK(editor->getWidget() == NULL);
+
+    // the material still changes: the editor follows it without widgets
+    material->transparency.setValue(0.2f);
+    BOOST_CHECK_CLOSE(editor->getMaterial().transparency[0], 0.2f, 1e-3);
+    editor->setMaterial(*material);
+    editor->setUpdateFrequency(SoFlMaterialEditor::AFTER_ACCEPT);
+    BOOST_CHECK_EQUAL(count.calls, calls);
+
+    delete editor;
+    delete viewer;
+    root->unref();
+    processEvents();
+}
+
+// The same with the editor in its own window, closed by the user.
+BOOST_AUTO_TEST_CASE(shouldSurviveOwnWindowClosedByUser) {
+    SoMaterial * material = new SoMaterial;
+    material->ref();
+    SoFlMaterialEditor * editor = new SoFlMaterialEditor;
+    editor->attach(material);
+    editor->show();
+    processEvents();
+    Fl_Window * shell = editor->getShellWidget();
+    BOOST_REQUIRE(shell != NULL);
+    shell->do_callback();
+    processEvents();
+    BOOST_CHECK(!shell->visible());
+    delete shell;
+    processEvents();
+    BOOST_CHECK(editor->getWidget() == NULL);
+
+    material->diffuseColor.setValue(0.3f, 0.6f, 0.9f);
+    BOOST_CHECK(sameColor(editor->getMaterial().diffuseColor[0], SbColor(0.3f, 0.6f, 0.9f)));
+    delete editor;
+    material->unref();
+}
+
+// A parent with its own layout: the size of the window and its resizable
+// widget are left to the application.
+BOOST_AUTO_TEST_CASE(shouldLeaveParentSizerToApplication) {
+    Fl_Window * window = new Fl_Window(900, 300, "Layout");
+    Fl_Box * canvas = new Fl_Box(0, 0, 300, 300, "canvas");
+    window->resizable(canvas);
+    window->end();
+    SoFlMaterialEditor * editor = new SoFlMaterialEditor(window);
+    BOOST_CHECK(window->resizable() == canvas);
+    BOOST_CHECK_EQUAL(window->w(), 900);
+    BOOST_CHECK_EQUAL(window->h(), 300);
+    BOOST_CHECK(editor->getWidget()->parent() == window);
+    BOOST_CHECK_EQUAL(window->children(), 2);
+    delete editor;
+    BOOST_CHECK_EQUAL(window->children(), 1);
+    BOOST_CHECK(window->resizable() == canvas);
+    delete window;
+    processEvents();
+}
+
+BOOST_AUTO_TEST_SUITE_END()
+
+// *************************************************************************
+
+// The title of every editor in its own window, and the tooltips of its
+// controls.
+BOOST_AUTO_TEST_SUITE(TestSoFlEditors);
+
+BOOST_AUTO_TEST_CASE(shouldHaveTitlesAndTooltips) {
+    struct Expected {
+        SoFlComponent * editor;
+        const char * title;
+    };
+    const Expected editors[] = {
+        {new SoFlColorEditor, "Color Editor"},
+        {new SoFlMaterialEditor, "Material Editor"},
+        {new SoFlDirectionalLightEditor, "Dir Light Editor"},
+        {new SoFlMaterialList, "Material List"},
+        {new SoFlGraphEditor, "Graph Editor"},
+    };
+    for (const Expected & e : editors) {
+        BOOST_TEST_CONTEXT(e.title) {
+            BOOST_CHECK_EQUAL(std::string(e.editor->getTitle()), e.title);
+            e.editor->show();
+            processEvents();
+            Fl_Window * shell = e.editor->getShellWidget();
+            BOOST_REQUIRE(shell != NULL);
+            BOOST_CHECK_EQUAL(std::string(shell->label()), e.title);
+            std::vector<std::string> missing;
+            controlsWithoutTooltip(e.editor->getBaseWidget(), missing);
+            BOOST_CHECK_MESSAGE(missing.empty(), "without tooltip: " << join(missing));
+        }
+    }
+    for (const Expected & e : editors) delete e.editor;
+    processEvents();
 }
 
 BOOST_AUTO_TEST_SUITE_END()

@@ -42,13 +42,21 @@
 #include <Inventor/sensors/SoSensorManager.h>
 
 #include <FL/Fl.H>
+#include <FL/Fl_Browser_.H>
+#include <FL/Fl_Button.H>
+#include <FL/Fl_Choice.H>
 #include <FL/Fl_Group.H>
+#include <FL/Fl_Input_.H>
+#include <FL/Fl_Scrollbar.H>
 #include <FL/Fl_Spinner.H>
 #include <FL/Fl_Valuator.H>
 #include <FL/Fl_Window.H>
 
 #include <cmath>
 #include <cstring>
+#include <string>
+#include <typeinfo>
+#include <vector>
 
 namespace testwidgets {
 
@@ -90,6 +98,38 @@ findWidget(Fl_Group * group, const char * tip) {
         }
     }
     return NULL;
+}
+
+// The controls under group that the user acts on and that have no tooltip
+// (the inner parts of a spinner or a choice are not looked at).
+inline void
+controlsWithoutTooltip(Fl_Group * group, std::vector<std::string> & missing) {
+    if (group == NULL) return;
+    for (int i = 0; i < group->children(); i++) {
+        Fl_Widget * w = group->child(i);
+        // the scrollbars of a list or a tree are not controls of the editor
+        if (dynamic_cast<Fl_Scrollbar *>(w)) continue;
+        const bool control =
+            dynamic_cast<Fl_Button *>(w) || dynamic_cast<Fl_Valuator *>(w) ||
+            dynamic_cast<Fl_Spinner *>(w) || dynamic_cast<Fl_Choice *>(w) ||
+            dynamic_cast<Fl_Browser_ *>(w) || dynamic_cast<Fl_Input_ *>(w);
+        if (control) {
+            if (w->tooltip() == NULL || w->tooltip()[0] == '\0') {
+                std::string label = typeid(*w).name();
+                if (w->label() && w->label()[0]) label += std::string(" \"") + w->label() + "\"";
+                missing.push_back(label);
+            }
+            continue;
+        }
+        if (Fl_Group * inner = w->as_group()) controlsWithoutTooltip(inner, missing);
+    }
+}
+
+inline std::string
+join(const std::vector<std::string> & list) {
+    std::string s;
+    for (const std::string & item : list) s += item + "; ";
+    return s;
 }
 
 // a user move of a 0..1 valuator to position / 1000
