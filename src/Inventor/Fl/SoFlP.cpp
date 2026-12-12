@@ -39,7 +39,11 @@
 #include <FL/Fl_Window.H>
 #include <FL/filename.H>
 
+#include "Inventor/Fl/SoGuiComponentP.h"
+
 #include <cassert>
+
+#include "Inventor/Fl/SoFlOffscreen.h"
 
 #include "sofldefs.h"
 
@@ -76,6 +80,8 @@ SoFlP::initCommon(Fl_Window* mainwindow)
     // Initialize Coin, the nodekits, the interaction nodes and the
     // SoFl classes (implemented in the common code).
     SoFlP::commonInit();
+    // offscreen GL contexts for Coin made with the GL areas of SoFl
+    SoFlOffscreen::install();
 
     if (mainwindow)
         this->setMainWindow(mainwindow);
@@ -231,4 +237,24 @@ SoFlP::finish()
     // we just removed).
     SoDB::getSensorManager()->setChangedCallback(nullptr, nullptr);
     instance()->init = false;
+
+#if SOFL_DEBUG
+    // Components still alive at this point would keep sensors on a
+    // sensor manager that SoDB::finish() (the next step of
+    // SoFl::done()) tears down: using them afterwards is undefined
+    // behavior. The documented order is: delete the components first,
+    // then call SoFl::done().
+    if (SoGuiComponentP::nrofcomponents > 0) {
+        SoDebugError::postWarning("SoFlP::finish",
+                                  "%d component(s) still alive at "
+                                  "SoFl::done(): delete the components "
+                                  "before calling SoFl::done()",
+                                  SoGuiComponentP::nrofcomponents);
+    }
+#endif // SOFL_DEBUG
+
+    // The mutex created by SoGuiP::commonInit() is not needed any more.
+    // commonCleanup() also resets state the common code expects to be
+    // re-initialized by a later SoFl::init().
+    SoGuiP::commonCleanup();
 }

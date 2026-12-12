@@ -35,6 +35,8 @@
 #include <FL/Fl_Gl_Window.H>
 #include <FL/Enumerations.H>
 
+#include <vector>
+
 class SoFlGLWidgetP;
 
 // The FLTK OpenGL window used by SoFlGLWidget.
@@ -49,6 +51,20 @@ public:
 
     void makeCurrent();
 
+    // The GL areas alive, in order of creation (SoFlOffscreen renders with
+    // the context of one of them).
+    static const std::vector<SoFlGLArea *> & instances();
+    // The area whose context was made current last by SoFl (draw() or
+    // makeCurrent()), or nullptr; reset by SoFlOffscreen when it makes
+    // another context current.
+    static SoFlGLArea * currentArea();
+    static void setCurrentArea(SoFlGLArea * area);
+    // Shown on screen: its context can be made current.
+    bool isRealized() const;
+    // The GL widget is being deleted: the area no longer calls it (it is
+    // deleted by the component later, see ~SoFlComponent).
+    void detach() { widget_p = nullptr; }
+
     static bool isGLFeatureAvailable(const Fl_Mode & format,
                                      Fl_Mode feature);
 
@@ -56,7 +72,10 @@ public:
                          const Fl_Mode & format2);
 
     void resize(int x, int y, int w, int h) override;
-    // Redraw scheduled after a resize (see resize()).
+    // Detaches the GL area from its SoFlGLWidgetP before the private
+    // object goes away: a draw or event dispatched later by FLTK finds
+    // no widget_p and returns without touching the dead viewer.
+    void detachWidget();
     static void deferredRedrawCB(void * closure);
 
 protected:
@@ -67,7 +86,7 @@ protected:
 private:
     void initGL();
 
-    SoFlGLWidgetP* widget_p;
+    SoFlGLWidgetP* widget_p; // nulled by detachWidget()
     bool is_gl_initialized;
 };
 

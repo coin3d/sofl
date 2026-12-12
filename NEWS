@@ -1,3 +1,87 @@
+SoFl 0.11.0 (unreleased):
+* new:
+  - SoFlDirectionalLightEditor implemented (it was a stub): preview in a
+    render area with the arrow to drag, intensity slider and a "Color..."
+    button that opens a color editor, as SoWxDirectionalLightEditor; the
+    Edit menu (copy and paste of the light) is not available yet
+  - Tests aligned with SoWx: the tests of the editors (own window, tooltips,
+    window closed or deleted by the user, parent layout left to the
+    application), graph editor (tree, status bar, field editing, menu),
+    print dialog, slider sets, material list and walk viewer (synthetic
+    mouse events), the SoFlSlider suite and the GL area suite of the
+    viewers; the tests are named shouldXxx
+  - SoFlInternal: static library with the sources of SoFl, linked by the
+    unit tests that need the internals when SoFl is shared (it replaces the
+    MinGW option --export-all-symbols)
+  - The unit tests need only the Boost headers (Boost 1.48 or later): the
+    header-only Boost.Test is used, there is no library to find or link
+  - testsuite/TestWidgets.h: processEvents(), findWindow(),
+    controlsWithoutTooltip() for the tests of the components
+  - test-code: Mentor 10.8, 14.2, 16.2 and 16.4, Toolmaker tumble (the
+    SceneTumble component), the spaceball samples, the editors embedded in a
+    window, slider sets, material list, graph editor with a viewer,
+    examinerviewer_with_callback, decorationwidgets and docexamples/ (the
+    examples of the API documentation; the clipboard one is the test
+    test_code_doc_clipboard); executable() accepts WINDOWS
+  - SoFlClipboard, SoFlSlider, SoFlMaterialEditor and SoFlWalkViewer have
+    their documentation example; the examples of the slider sets and of the
+    print dialog referred to Inventor/Wx
+  - Docker: build argument UBUNTU_VERSION (24.04 by default, 26.04 too)
+* bugfixes:
+  - SoFlComponent::initClasses() did not register the directional light
+    editor, the material list, the slider sets and the walk viewer
+    (isOfType() and SoType::fromName() did not know them)
+  - SoFlComponent::getBaseWidget() returned a dangling pointer when the
+    application deleted the window of the component
+  - Deleting a viewer after its window was deleted by the application
+    crashed (SoFlFullViewer destructor); deleting any component after the
+    window it was embedded in read freed memory (icon title of the window,
+    GL window of a render area)
+  - SoFlSliderSet: a slider set in its own window crashed while setting its
+    title; an embedded one was never added to its parent window; the text
+    "No node to edit" was replaced by "noNode"; the sliders and the form
+    are no longer used after the application deleted their window
+  - SoFlSlider: the tooltip of the numeric field pointed to a destroyed
+    string; the knob was set out of the range of the slider
+  - SoFlGraphEditor: the tree items kept references to the nodes of the
+    scene when the application deleted the window first; the tree, the
+    field and the Set button had no tooltip
+  - SoFlPrintDialog: 30 inches at 1200 dpi overflowed the short of the pixel
+    size (the sides are limited to 16384 pixels); the pixel size of the
+    image is shown; deleted with its window still alive the widgets called
+    it
+  - SoFlMaterialList, SoFlGraphEditor: setSize() before the widget was
+    built (a warning for an embedded component)
+  - The headers of the Clipboard, DirectionalLightEditor, GraphEditor,
+    MaterialList, PrintDialog, Slider, slider sets and SpacenavDevice were
+    not installed
+  - test-code/assertdbg: root->ref() after new SoSeparator in glshot and
+    teardown-asan (the double unref corrupted the heap)
+* changed:
+  - CI: the packages of the Linux job are libboost-dev (headers only)
+
+SoFl 0.10.1 (unreleased):
+* new:
+  - Components ported from SoWx: scene graph editor, material list,
+    light, material and transform slider sets, clipboard (also with the
+    system clipboard), print dialog, walk viewer, Space Navigator device
+  - Color and material editors made of native FLTK widgets, as in SoWx;
+    the material editor previews the material in a render area
+  - Offscreen rendering with the GL of SoFl (SoFlOffscreen)
+  - The mouse wheel over a thumbwheel turns it
+  - Tests: unit tests aligned with SoWx, interactive tests on their own
+    Xvfb server, checks without display, LeakSanitizer suppressions
+* bugfixes:
+  - Deleting a component removes its widgets from the application
+    window; a window close callback no longer outlives the component
+  - The titled frames of the slider groups were never drawn and leaked
+  - The walk viewer header was not installed (cmake --install failed)
+  - Docker image: the tests hung, xvfb-run waited forever as PID 1
+  - Material list: the palettes on disk were never read (dirent.h not
+    detected), the window was empty, selecting a material and choosing
+    a palette did nothing
+  - The mouse wheel did not turn the horizontal thumbwheels (RotY)
+
 SoFl 0.10.0 (2026-12-07):
 * new:
   - FLTK widgets placed inside a GL area are drawn over the scene

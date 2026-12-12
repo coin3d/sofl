@@ -205,12 +205,20 @@ SoFlFullViewer::SoFlFullViewer(Fl_Window* parent,
 
 SoFlFullViewer::~SoFlFullViewer()
 {
-    // The container may outlive the viewer (it belongs to the parent
-    // window): detach it from the private data deleted below.
-    if (auto* container = dynamic_cast<SoFlFullViewerContainer*>(PRIVATE(this)->viewerwidget))
-        container->viewer = nullptr;
-    for (Fl_Window* wheel : {this->leftWheel, this->bottomWheel, this->rightWheel})
-        if (wheel) wheel->user_data(nullptr);
+    // The application may have deleted the window of the viewer, and with
+    // it the container and its widgets: then there is nothing to detach.
+    if (this->getBaseWidget() != nullptr) {
+        // The container may outlive the viewer (it belongs to the parent
+        // window): detach it from the private data deleted below.
+        if (auto* container = dynamic_cast<SoFlFullViewerContainer*>(PRIVATE(this)->viewerwidget))
+            container->viewer = nullptr;
+        for (Fl_Window* wheel : {this->leftWheel, this->bottomWheel, this->rightWheel})
+            if (wheel) wheel->user_data(nullptr);
+        // The viewer buttons also belong to the container: their callback
+        // closures point at the private data deleted below.
+        for (int i = 0; i < PRIVATE(this)->viewerbuttons.getLength(); ++i)
+            static_cast<Fl_Button *>(PRIVATE(this)->viewerbuttons[i])->callback(static_cast<Fl_Callback *>(nullptr));
+    }
 
     delete [] this->rightWheelStr;
     delete [] this->leftWheelStr;

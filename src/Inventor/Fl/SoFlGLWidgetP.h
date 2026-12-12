@@ -37,7 +37,10 @@
 
 #include <Inventor/SbVec2s.h>
 
+#include <FL/Fl.H>
 #include <FL/Fl_Window.H>
+
+#include <memory>
 
 class SoFlGLArea;
 
@@ -70,6 +73,9 @@ public:
 
     Fl_Window * currentglwidget{};
     SoFlGLArea * currentglarea{};
+    // Tells whether currentglarea is still alive (the application can
+    // delete the window that contains it before the component).
+    std::unique_ptr<Fl_Widget_Tracker> glareatracker;
     Fl_Window * glparent{};
 
     int borderthickness{0};

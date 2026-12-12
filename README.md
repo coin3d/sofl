@@ -38,7 +38,7 @@ with the same API as SoQt, SoWx and SoXt.
 | FLTK       | ≥ 1.4   | Found through its CMake package config (`FLTKConfig.cmake`). |
 | Coin       | ≥ 4.0   | |
 | OpenGL     | –       | |
-| Boost      | –       | Only for the unit tests (`unit_test_framework`). |
+| Boost      | ≥ 1.48  | Only for the unit tests: the headers (Boost.Test is used header-only, no library to link). |
 
 FLTK 1.4 is not packaged by every distribution (Ubuntu 24.04 ships 1.3): build it from
 [source](https://github.com/fltk/fltk) if needed, as the
@@ -47,9 +47,10 @@ FLTK 1.4 is not packaged by every distribution (Ubuntu 24.04 ships 1.3): build i
 On Ubuntu the other build and test dependencies can be installed with:
 
 ```sh
-sudo apt-get install libboost-test-dev freeglut3-dev \
+sudo apt-get install libboost-dev freeglut3-dev \
      libx11-dev libxext-dev libxft-dev libxinerama-dev libxcursor-dev \
-     libxfixes-dev libxrender-dev libfontconfig-dev
+     libxfixes-dev libxrender-dev libfontconfig-dev \
+     xvfb xauth libgl1-mesa-dri    # to run the tests on a virtual framebuffer
 ```
 
 ## Quick start
@@ -180,10 +181,14 @@ Example programs live in [test-code/](test-code/) and are built with `-DSOFL_BUI
 | Directory | Contents |
 |-----------|----------|
 | `Mentor/` | Examples ported from *The Inventor Mentor* |
+| `Toolmaker/` | The `SceneTumble` component of *The Inventor Toolmaker* |
+| `samples/` | Samples of SGI Open Inventor (spaceball) |
 | `viewers/` | Examiner, plane, full and embedded viewers, thumbwheel trims, background canvas |
-| `components/` | Render area, color and material editors, graph editor, decorations, scroll view, multi-view layouts |
+| `components/` | Render area, color and material editors (own window and embedded), graph editor, material list, slider sets, clipboard, print dialog, decorations, scroll view, multi-view layouts |
+| `docexamples/` | The self-contained examples of the API documentation |
 | `widgets/` | Thumbwheel |
 | `fltk/` | Plain FLTK experiments (buttons with images, `Fl_Flex`, OpenGL 3 window) |
+| `assertdbg/` | Debugging aids: a crash, viewers created and destroyed under AddressSanitizer, a GL scene held open for screenshots |
 | `data/` | Scenes read by the examples (run them from this directory) and `xvfb_runner.sh` |
 
 Tests live in [testsuite/](testsuite/): Boost.Test unit tests (`test_sofl`, `test_sofl_devices`,
@@ -191,7 +196,8 @@ Tests live in [testsuite/](testsuite/): Boost.Test unit tests (`test_sofl`, `tes
 run for the examiner, plane and stand-alone examiner viewers, and on Linux also with an FLTK scale
 factor of 2), which drive the viewers with synthetic FLTK events and check the camera. The
 interactive checks use only the public API and need no Boost, so they are built even when Boost
-is not found.
+is not found. On Linux, `test_sofl_nodisplay_*` check that SoFl stops cleanly when there is no
+display.
 
 ```sh
 cmake -S . -B build -DSOFL_BUILD_TESTS=ON -DSOFL_BUILD_UNIT_TESTS=ON
@@ -199,12 +205,30 @@ cmake --build build
 ctest --test-dir build --output-on-failure
 ```
 
-The tests open FLTK windows and need OpenGL, so they need a display. On a headless Linux
-machine run them on a virtual framebuffer with the X11 backend:
+The tests open FLTK windows and need OpenGL, so they need a display. On Linux each interactive
+check starts its own Xvfb server when `xvfb-run`, `Xvfb`, `xauth` and the Mesa software driver
+are installed (CMake warns when one is missing). The unit tests use the current display; on a
+headless Linux machine run them on a virtual framebuffer with the X11 backend:
 
 ```sh
 FLTK_BACKEND=x11 xvfb-run -a ctest --test-dir build --output-on-failure
 ```
+
+### Docker
+
+The [Dockerfile](Dockerfile) builds Coin and FLTK from source in a clean Ubuntu image, builds SoFl
+and runs the tests on Xvfb when the container starts. The image is Ubuntu 24.04 by default;
+`UBUNTU_VERSION` selects another release (24.04 and 26.04 are tested):
+
+```sh
+git submodule update --init --recursive
+docker build -t sofl .                                             # Ubuntu 24.04
+docker build -t sofl:26.04 --build-arg UBUNTU_VERSION=26.04 .      # Ubuntu 26.04
+docker run --rm sofl:26.04                                         # runs the tests
+```
+
+Other versions of Coin and FLTK are selected with `--build-arg COIN_VERSION=...` and
+`--build-arg FLTK_VERSION=...`.
 
 ### Running the CI locally
 
@@ -238,10 +262,11 @@ cpack --config build/cpack.d/debian.cmake
 ## Known limitations
 
 - **Overlay planes** are not supported: the overlay methods of the viewers are no-ops.
-- **Not implemented yet:** scene graph editor, material list, directional light editor and
-  slider sets (see [TODO](./TODO)).
-- **Material editor:** Coin cannot create its offscreen GL context to render the preview
-  sphere (seen on Wayland and Xvfb), and each destroyed `SoFlMaterialEditor` leaks a few objects.
+- **Not implemented yet:** Linux joystick (see [TODO](./TODO)). The directional light editor has
+  no Edit menu (copy and paste of the light).
+- **Editor nodes:** `getEditor()` of `SoFlMaterialEditor` and `SoFlColorEditor` creates the
+  `SoGuiMaterialEditor` / `SoGuiColorEditor` node of the `common` submodule, which leaks some
+  objects when it is deleted (see [BUGS.txt](./BUGS.txt)).
 - **Scrolling:** a render area must not be moved to scroll it (e.g. inside an `Fl_Scroll`),
   because GL areas are native subwindows that are not clipped to their parent. Move the Coin
   viewport instead, as [test-code/components/scrollview.cpp](test-code/components/scrollview.cpp) does.

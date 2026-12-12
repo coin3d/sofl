@@ -237,6 +237,60 @@ SoFlThumbWheel::mouseReleaseEvent(int /*event*/)
     redraw();
 }
 
+/*!
+  Handles the mouse wheel over the wheel: one wheel step turns the wheel
+  as a drag of a few pixels, sent as a complete press / move / release
+  interaction (like SoWxThumbWheel::mouseWheel()).
+*/
+void
+SoFlThumbWheel::mouseWheelEvent(int /*event*/)
+{
+    if (this->state != Idle)
+        return;
+
+    // One step is a drag of a few pixels. The scroll along the wheel is
+    // used first; a common mouse has only the vertical scroll, which also
+    // turns a horizontal wheel (RotY of the examiner viewer). Scrolling up
+    // (negative dy) or right (positive dx) increases the value.
+    const int dx = Fl::event_dx();
+    const int dy = Fl::event_dy();
+    int steps;
+    if (this->orient == Vertical)
+        steps = dy != 0 ? -dy : dx;
+    else
+        steps = dx != 0 ? dx : -dy;
+    if (steps == 0)
+        return;
+    const int pixelsperstep = 4;
+    const int delta = steps * pixelsperstep;
+
+    const int dval = this->orient == Vertical
+        ? this->h() - 6 : this->w() - 6;
+    const int wval = this->orient == Vertical
+        ? this->w() - 12 : this->h() - 12;
+    this->initWheel(dval, wval);
+
+    const int pos = (this->orient == Vertical ? this->h() : this->w()) / 2;
+    this->mouseDownPos = pos;
+    this->mouseLastPos = pos;
+
+    auto wheelFunctions = static_cast<WheelFunctions*>(this->user_data());
+    if (wheelFunctions && wheelFunctions->fullViewer && wheelFunctions->onPress)
+        (wheelFunctions->fullViewer ->* wheelFunctions->onPress) ();
+
+    this->tempWheelValue = this->wheel->calculateValue(this->wheelValue,
+                                                       this->mouseDownPos,
+                                                       delta);
+    if (wheelFunctions && wheelFunctions->fullViewer && wheelFunctions->onMove)
+        (wheelFunctions->fullViewer ->* wheelFunctions->onMove) (this->tempWheelValue);
+    this->wheelValue = this->tempWheelValue;
+
+    if (wheelFunctions && wheelFunctions->fullViewer && wheelFunctions->onRelease)
+        (wheelFunctions->fullViewer ->* wheelFunctions->onRelease) ();
+
+    redraw();
+}
+
 SbVec2s
 SoFlThumbWheel::sizeHint() const
 {
@@ -312,6 +366,9 @@ SoFlThumbWheel::handle(int event)
         return 1;
     case FL_DRAG:
         this->mouseMoveEvent(event);
+        return 1;
+    case FL_MOUSEWHEEL:
+        this->mouseWheelEvent(event);
         return 1;
     case FL_MOVE:
     case FL_ENTER:

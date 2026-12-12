@@ -92,6 +92,7 @@ private:
     void mousePressEvent(int );
     void mouseReleaseEvent(int );
     void mouseMoveEvent(int );
+    void mouseWheelEvent(int );
     // TODO: void mouseWheel(int);
 
     void draw() override;

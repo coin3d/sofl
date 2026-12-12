@@ -1,13 +1,9 @@
 TODO
 ====
 
-* [ ] Scene graph editor (SoFlGraphEditor, e.g. with Fl_Tree)
-* [ ] Material list, directional light editor and slider sets
-* [ ] Clipboard (Fl::copy / Fl::paste with Inventor ASCII data)
-* [ ] Space Navigator and Linux joystick devices, or drop them
+* [ ] Directional light editor: Edit menu (copy and paste of the light)
+* [ ] Linux joystick device, or drop it
 * [ ] Overlay planes: document them as unsupported
-* [ ] Material editor preview: Coin cannot create its offscreen GL
-      context (see BUGS.txt)
 * [ ] Release 1.0 (freezes the ABI):
       - CI green on Linux, Windows and macOS
       - SoFlInputFocus: implement it or do not install the header
@@ -19,5 +15,9 @@ DONE
 * [X] Implement key event handling
 * [X] Add more widgets: thumbwheel, popup menu, viewers (examiner, plane,
       full), color and material editors
+* [X] Scene graph editor, material list, slider sets, clipboard, print
+      dialog, walk viewer and Space Navigator device (ported from SoWx)
+* [X] Native FLTK color and material editors, as in SoWx: the material
+      editor preview no longer needs an offscreen GL context of Coin
 * [X] Extend SoFlRenderArea to support widgets over the GL context
 * [X] Fix OpenGL modes on Windows

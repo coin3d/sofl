@@ -35,28 +35,42 @@
 
 #include <Inventor/SoPath.h>
 #include <Inventor/nodes/SoDirectionalLight.h>
-#include <Inventor/nodes/SoDirectionalLight.h>
 #include <Inventor/Fl/SoFlComponent.h>
-
-typedef void 	SoFlDirectionalLightEditorCB (void *userData, const SoDirectionalLight *light);
 
 class SoPath;
 class SoSeparator;
 class SoCamera;
 class SoPerspectiveCamera;
 class SoNodeSensor;
+class SoSensor;
+class SoDragger;
 class SoDirectionalLightManip;
 class SoCallbackList;
 class SoFlClipboard;
 class SoFlRenderArea;
-class _SoFlColorEditor;
-class _SoFlColorSlider;
+class SoFlColorEditor;
+class SbColor;
+class Fl_Box;
+class Fl_Button;
+class Fl_Slider;
+class Fl_Widget;
+class Fl_Widget_Tracker;
 
 // *************************************************************************
 
 typedef void SoFlDirectionalLightEditorCB(
         void * user, const SoDirectionalLight * light);
 
+/*!
+  Component to edit a directional light: its direction (dragging the arrow
+  in the preview), its intensity (slider) and its color (color editor,
+  opened with the "Color..." button).
+
+  The editor works on a local copy of the light: attach() it to a path to
+  the light to edit, or use setLight()/getLight() and the light changed
+  callbacks. Copy and paste of the light (SGI Edit menu) need
+  SoFlClipboard and are not available yet.
+*/
 class SOFL_DLL_API SoFlDirectionalLightEditor : public SoFlComponent {
 
 SOFL_OBJECT_HEADER(SoFlDirectionalLightEditor, SoFlComponent);
@@ -101,8 +115,8 @@ protected:
     SoPerspectiveCamera * myCamera;
     SoCamera * cameraToWatch;
 
-    _SoFlColorEditor * colorEditor;
-    _SoFlColorSlider * intensitySlider;
+    SoFlColorEditor * colorEditor;
+    Fl_Slider * intensitySlider;
     SoFlRenderArea * renderArea;
     SoNodeSensor * lightSensor;
     SoNodeSensor * cameraSensor;
@@ -116,10 +130,34 @@ protected:
     void copyLight(SoDirectionalLight * dst, const SoDirectionalLight * src);
     void updateLocalComponents(void);
 
-private:
     Fl_Window* buildWidget(Fl_Window* parent);
-    void constructor(SbBool build);
 
+private:
+    friend class SoFlDirectionalLightEditorForm;
+
+    void constructor(SbBool build);
+    void activate(void);
+    void deactivate(void);
+    void invokeCallbacks(void);
+    void layout(void);
+    void updateIntensityLabel(void);
+    void onIntensity(void);
+    void onColorButton(void);
+
+    static void visibilityChangeCB(void * user, SbBool visible);
+    static void lightSensorCB(void * user, SoSensor * sensor);
+    static void cameraSensorCB(void * user, SoSensor * sensor);
+    static void dirLightManipCB(void * user, SoDragger * dragger);
+    static void colorEditorCB(void * user, const SbColor * color);
+    static void colorEditorClosedCB(void * user, SoFlComponent * component);
+
+    class SoFlDirectionalLightEditorForm * form; // the built form (base widget)
+    Fl_Widget_Tracker * formTracker; // tells when the application deleted the form
+    Fl_Button * colorButton;
+    Fl_Box * intensityLabel;
+    Fl_Box * intensityValue;
+    SbBool colorEditorVisible;
+    SbBool colorEditorClosed;
 }; // class SoFlDirectionalLightEditor
 
 #endif //SOFL_SOFLDIRECTIONALLIGHTEDITOR_H
