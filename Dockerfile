@@ -6,12 +6,25 @@
 #
 # The submodules (src/Inventor/Fl/common is required) must be checked out
 # before building: git submodule update --init --recursive
-FROM ubuntu:24.04
+#
+# Ubuntu 24.04 (default) or 26.04:
+#
+#   docker build -t sofl:26.04 --build-arg UBUNTU_VERSION=26.04 .
+#   docker run --rm sofl:26.04
+#
+# Coin and FLTK are built from source on both releases: the other
+# packages are the same.
+
+# Version of the Ubuntu image: 24.04 or 26.04.
+ARG UBUNTU_VERSION=24.04
+
+FROM ubuntu:${UBUNTU_VERSION}
 
 ENV DEBIAN_FRONTEND=noninteractive
 
-# Compiler, build tools, X11 and OpenGL development files, Boost.Test for
-# the unit tests, Xvfb and Mesa software rendering for the tests.
+# Compiler, build tools, X11 and OpenGL development files, the Boost headers
+# (Boost.Test header-only) for the unit tests, Xvfb and Mesa software
+# rendering for the tests.
 RUN apt-get update && apt-get install -y --no-install-recommends \
     ca-certificates \
     git \
@@ -21,7 +34,7 @@ RUN apt-get update && apt-get install -y --no-install-recommends \
     pkg-config \
     freeglut3-dev \
     libglu1-mesa-dev \
-    libboost-test-dev \
+    libboost-dev \
     libx11-dev \
     libxext-dev \
     libxft-dev \
@@ -39,9 +52,11 @@ RUN apt-get update && apt-get install -y --no-install-recommends \
 ARG COIN_VERSION=4.0.9
 ARG FLTK_VERSION=1.4.4
 
-# Coin
+# Coin (CMAKE_POLICY_VERSION_MINIMUM: the CMake of Ubuntu 26.04 refuses the
+# old minimum versions of the CMakeLists of the sources; older CMake ignore it)
 RUN git clone --depth 1 --branch v${COIN_VERSION} https://github.com/coin3d/coin.git /tmp/coin \
     && cmake -S /tmp/coin -B /tmp/coin/build -G Ninja \
+         -DCMAKE_POLICY_VERSION_MINIMUM=3.5 \
          -DCMAKE_BUILD_TYPE=Release \
          -DCOIN_BUILD_TESTS=OFF \
     && cmake --build /tmp/coin/build --target install \
@@ -50,6 +65,7 @@ RUN git clone --depth 1 --branch v${COIN_VERSION} https://github.com/coin3d/coin
 # FLTK 1.4 (X11 backend, as in the CI)
 RUN git clone --depth 1 --branch release-${FLTK_VERSION} https://github.com/fltk/fltk /tmp/fltk \
     && cmake -S /tmp/fltk -B /tmp/fltk/build -G Ninja \
+         -DCMAKE_POLICY_VERSION_MINIMUM=3.5 \
          -DCMAKE_BUILD_TYPE=Release \
          -DFLTK_BUILD_TEST=OFF \
          -DFLTK_BUILD_EXAMPLES=OFF \
