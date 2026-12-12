@@ -10,8 +10,8 @@
 #   SOFL_CI_INSTALL_DIR  install directory (default: cmake_install_dir)
 #   SOFL_CI_SMOKE_DIR    smoke test build directory (default: installed-package-smoke)
 #
-# With -Tests ON the unit tests are built only if Boost.Test is found (the
-# Windows runners do not provide it); the interactive viewer tests need no
+# With -Tests ON the unit tests are built only if the Boost headers are found
+# (the Windows runners do not provide them); the interactive viewer tests need no
 # Boost and run on the runner desktop. They need OpenGL: install Mesa
 # llvmpipe first (the runners only have the OpenGL 1.1 of Windows).
 

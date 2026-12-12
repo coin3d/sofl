@@ -1,8 +1,7 @@
 TODO
 ====
 
-* [ ] Directional light editor (SoFlDirectionalLightEditor: the sources
-      are in src/ but not built)
+* [ ] Directional light editor: Edit menu (copy and paste of the light)
 * [ ] Linux joystick device, or drop it
 * [ ] Overlay planes: document them as unsupported
 * [ ] Release 1.0 (freezes the ABI):

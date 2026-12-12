@@ -35,7 +35,7 @@ Cookbook Procedure
     Options (default OFF):
     -DSOFL_BUILD_TESTS=ON        build the example programs in test-code
     -DSOFL_BUILD_UNIT_TESTS=ON   build the tests in testsuite (the unit
-                                 tests need Boost unit_test_framework)
+                                 tests need the Boost headers, 1.48 or later)
 
   3) compile and install
 

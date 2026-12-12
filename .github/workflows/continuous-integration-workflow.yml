@@ -39,7 +39,7 @@ jobs:
       - name: Install dependencies
         run: |
           sudo apt-get -y update
-          sudo apt-get -y install ninja-build freeglut3-dev libboost-test-dev \
+          sudo apt-get -y install ninja-build freeglut3-dev libboost-dev \
             libx11-dev libxext-dev libxft-dev libxinerama-dev libxcursor-dev \
             libxfixes-dev libxrender-dev libfontconfig-dev \
             xvfb xauth libgl1-mesa-dri
