@@ -147,6 +147,15 @@ SoFlGLWidgetP::sceneManagerRenderCB(void * closure, SoSceneManager * /*manager*/
     if (thisp->currentglarea) thisp->currentglarea->redraw();
 }
 
+void
+SoFlGLWidgetP::glAreaDeleted()
+{
+    // A redraw scheduled by Coin (sceneManagerRenderCB) or a call of the
+    // application must not reach the deleted window.
+    this->currentglarea = nullptr;
+    this->currentglwidget = nullptr;
+}
+
 SoFlGLArea *
 SoFlGLWidgetP::buildGLWidget()
 {
@@ -167,8 +176,10 @@ SoFlGLWidgetP::buildGLWidget()
 
     this->currentglarea = new SoFlGLArea(this->glparent, this, this->gl_attributes);
     this->currentglwidget = this->currentglarea;
-    this->glareatracker.reset(new Fl_Widget_Tracker(this->currentglarea));
-    SoAny::si()->registerGLContext(PUBLIC(this), nullptr, nullptr);
+    if (!this->glcontextregistered) {
+        SoAny::si()->registerGLContext(PUBLIC(this), nullptr, nullptr);
+        this->glcontextregistered = true;
+    }
 
     if (!Fl_Gl_Window::can_do(this->gl_attributes)) {
         SoDebugError::postWarning("SoFlGLWidgetP::buildGLWidget",

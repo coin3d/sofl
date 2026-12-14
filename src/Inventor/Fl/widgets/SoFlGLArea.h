@@ -61,9 +61,6 @@ public:
     static void setCurrentArea(SoFlGLArea * area);
     // Shown on screen: its context can be made current.
     bool isRealized() const;
-    // The GL widget is being deleted: the area no longer calls it (it is
-    // deleted by the component later, see ~SoFlComponent).
-    void detach() { widget_p = nullptr; }
 
     static bool isGLFeatureAvailable(const Fl_Mode & format,
                                      Fl_Mode feature);

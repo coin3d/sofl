@@ -180,9 +180,12 @@ BOOST_AUTO_TEST_CASE(shouldSurviveWindowClosedByUser) {
     BOOST_CHECK(calls >= 2);
 
     // the user closes the window: the application deletes it
+    // The color typed above scheduled a redraw of the viewer: it must not
+    // reach the deleted GL window (use after free, crash on macOS).
     delete window;
     processEvents();
     BOOST_CHECK(editor->getWidget() == NULL);
+    BOOST_CHECK(viewer->getGLWidget() == NULL);
 
     // the field still changes: the editor follows it without widgets
     color->rgb.setValue(0.1f, 0.2f, 0.3f);

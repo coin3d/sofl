@@ -72,21 +72,17 @@ SoFlGLWidget::SoFlGLWidget(Fl_Window *const parent,
 
 SoFlGLWidget::~SoFlGLWidget()
 {
-    if (PRIVATE(this)->currentglwidget) {
+    // Registered when the GL area was built, also if the application has
+    // deleted it since.
+    if (PRIVATE(this)->glcontextregistered)
         SoAny::si()->unregisterGLContext((void *) this);
-    }
-    // The GL window may be gone: the application deleted its window.
-    const bool glareaalive = PRIVATE(this)->currentglarea &&
-                             !PRIVATE(this)->glareatracker->deleted();
-    if (glareaalive)
-        PRIVATE(this)->currentglarea->detach();
 
     // Detach the GL window from this object before the private part
     // goes away: FLTK may keep the GL window alive (it is owned by its
     // parent window) and dispatch draw()/resize()/events afterwards.
-    if (glareaalive) {
+    // currentglarea is null if the application deleted its window.
+    if (PRIVATE(this)->currentglarea)
         PRIVATE(this)->currentglarea->detachWidget();
-    }
 
     delete PRIVATE(this);
 }

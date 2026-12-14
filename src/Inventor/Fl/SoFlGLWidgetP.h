@@ -40,8 +40,6 @@
 #include <FL/Fl.H>
 #include <FL/Fl_Window.H>
 
-#include <memory>
-
 class SoFlGLArea;
 
 class SoFlGLWidgetP :  public SoGuiGLWidgetP
@@ -71,12 +69,17 @@ public:
     // buffers itself after draw(), so glSwapBuffers() must not swap again.
     bool indraw{false};
 
+    // Reset by glAreaDeleted(): the application can delete the window
+    // that contains the GL area before the component.
     Fl_Window * currentglwidget{};
     SoFlGLArea * currentglarea{};
-    // Tells whether currentglarea is still alive (the application can
-    // delete the window that contains it before the component).
-    std::unique_ptr<Fl_Widget_Tracker> glareatracker;
     Fl_Window * glparent{};
+    // SoAny::registerGLContext() was called (with the GL area): kept when
+    // the application deletes the area, unregistered by ~SoFlGLWidget.
+    bool glcontextregistered{false};
+
+    // Called by ~SoFlGLArea: the GL area is gone.
+    void glAreaDeleted();
 
     int borderthickness{0};
 

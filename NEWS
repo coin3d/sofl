@@ -37,6 +37,12 @@ SoFl 0.11.0 (unreleased):
     crashed (SoFlFullViewer destructor); deleting any component after the
     window it was embedded in read freed memory (icon title of the window,
     GL window of a render area)
+  - A render area whose window was deleted by the application kept a
+    dangling pointer to its GL window: a pending redraw of the scene used
+    it (crash on macOS) and getGLWidget() returned it; now it returns NULL
+  - Without Boost the configuration failed (Boost_INCLUDE_DIR-NOTFOUND as
+    include directory): the unit tests are skipped, the interactive tests
+    are still built
   - SoFlSliderSet: a slider set in its own window crashed while setting its
     title; an embedded one was never added to its parent window; the text
     "No node to edit" was replaced by "noNode"; the sliders and the form

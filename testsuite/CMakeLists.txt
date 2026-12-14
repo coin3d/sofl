@@ -39,10 +39,12 @@ include_directories(
         $<BUILD_INTERFACE:${CMAKE_SOURCE_DIR}/src>
         ${CMAKE_CURRENT_SOURCE_DIR}
         ${fltk_INCLUDE_DIRS}
-        ${Boost_INCLUDE_DIRS}
 )
 
 if(Boost_FOUND)
+    # Only here: without Boost, Boost_INCLUDE_DIRS is NOTFOUND and CMake
+    # refuses it as an include directory.
+    include_directories(${Boost_INCLUDE_DIRS})
 
     add_subdirectory(devices)
     add_subdirectory(widgets)

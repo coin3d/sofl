@@ -103,6 +103,9 @@ SoFlGLArea::~SoFlGLArea()
     auto & list = areas();
     list.erase(std::remove(list.begin(), list.end(), this), list.end());
     if (currentarea == this) currentarea = nullptr;
+    // Deleted with the window of the application while the GL widget
+    // lives on: it must forget this window.
+    if (this->widget_p) this->widget_p->glAreaDeleted();
 }
 
 void
