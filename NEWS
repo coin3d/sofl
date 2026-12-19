@@ -1,3 +1,5 @@
+SoFl 0.11.1 (unreleased):
+
 SoFl 0.11.0 (2026-12-19):
 * new:
   - SoFlDirectionalLightEditor implemented (it was a stub): preview in a
