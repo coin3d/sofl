@@ -93,6 +93,7 @@ option(COIN_IV_EXTENSIONS "Enable extra Open Inventor extensions" ON)
 option(SO${GUI}_BUILD_SHARED_LIBS "Build shared libraries" ON)
 option(WITH_STATIC_DEFAULTS "Enable statically linked in default materials" ON)
 option(HAVE_SPACENAV_SUPPORT "Enable Space Navigator support" ON)
+option(HAVE_JOYSTICK_LINUX "Enable Linux joystick support (SoFlLinuxJoystick)" ON)
 option(SO${GUI}_USE_CPACK "If enabled the cpack subrepo is mandatory" OFF)
 option(SO${GUI}_BUILD_DOCUMENTATION "Build and install API documentation (requires Doxygen)." OFF)
 option(SO${GUI}_BUILD_AWESOME_DOCUMENTATION "Build and install API documentation in new modern style (requires Doxygen)." OFF)
@@ -112,6 +113,7 @@ report_prepare(
   SO${GUI}_BUILD_SHARED_LIBS
   WITH_STATIC_DEFAULTS
   HAVE_SPACENAV_SUPPORT
+  HAVE_JOYSTICK_LINUX
   SO${GUI}_BUILD_DOCUMENTATION
   SO${GUI}_BUILD_AWESOME_DOCUMENTATION
   SO${GUI}_BUILD_INTERNAL_DOCUMENTATION
@@ -589,12 +591,13 @@ if(HAVE_WINDOWS_H)
 endif()
 
 set(USE_EXCEPTIONS ON)
-set(HAVE_JOYSTICK_LINUX OFF)
-
-# TODO: add joystick
-#if (CMAKE_HOST_SYSTEM_NAME STREQUAL "Linux")
-#  set(HAVE_JOYSTICK_LINUX 1)
-#endif()
+# SoFlLinuxJoystick: the joydev API of the Linux kernel
+if(HAVE_JOYSTICK_LINUX)
+  check_include_files(linux/joystick.h HAVE_LINUX_JOYSTICK_H)
+  if(NOT HAVE_LINUX_JOYSTICK_H)
+    set(HAVE_JOYSTICK_LINUX OFF)
+  endif()
+endif()
 
 set(USE_EXCEPTIONS ON)
 

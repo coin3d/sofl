@@ -30,6 +30,14 @@
 #ifndef SOFL_6DOFEVENTS_H
 #define SOFL_6DOFEVENTS_H
 
-// Reserved for the 6DOF input device events (not implemented yet).
+// Event numbers that the 6DOF devices (SoFlLinuxJoystick) pass to their
+// handlers, and so to SoFlRenderArea::processEvent() and to the event
+// callback of the render area: above every FLTK event number (Fl_Event),
+// so that translateEvent() of the other devices ignores them.
+enum SoFl6DOFEventType {
+    SOFL_6DOF_BUTTON_PRESS_EVENT = 0x10000,
+    SOFL_6DOF_BUTTON_RELEASE_EVENT,
+    SOFL_6DOF_MOTION_EVENT
+};
 
 #endif // SOFL_6DOFEVENTS_H

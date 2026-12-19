@@ -95,12 +95,9 @@ SoFlFullViewerP::initThumbWheelEvent()
                                                &SoFlFullViewer::rightWheelStart,
                                                &SoFlFullViewer::rightWheelFinish,
                                                &SoFlFullViewer::rightWheelMotion);
-    if (PUBLIC(this)->leftWheel)
-        PUBLIC(this)->leftWheel->user_data(&this->leftWheelFunctions);
-    if (PUBLIC(this)->bottomWheel)
-        PUBLIC(this)->bottomWheel->user_data(&this->bottomWheelFunctions);
-    if (PUBLIC(this)->rightWheel)
-        PUBLIC(this)->rightWheel->user_data(&this->rightWheelFunctions);
+    this->leftWheelFunctions.connect(PUBLIC(this)->leftWheel);
+    this->bottomWheelFunctions.connect(PUBLIC(this)->bottomWheel);
+    this->rightWheelFunctions.connect(PUBLIC(this)->rightWheel);
 }
 
 void

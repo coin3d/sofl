@@ -37,11 +37,13 @@
 #endif
 
 #include "Inventor/Fl/viewers/SoFlFullViewer.h"
+#include "Inventor/Fl/widgets/SoFlThumbWheel.h"
 
 typedef void(SoFlFullViewer:: *VoidFuncNoPar)() ;
 typedef void(SoFlFullViewer:: *VoidFuncOnePar)(float) ;
 
-// Callbacks of a thumbwheel, stored as the thumbwheel user data.
+// The viewer methods called by a thumbwheel of the viewer: connect()
+// registers them as callbacks of the wheel, disconnect() removes them.
 struct WheelFunctions {
     VoidFuncNoPar onPress{nullptr};
     VoidFuncNoPar onRelease{nullptr};
@@ -55,6 +57,38 @@ struct WheelFunctions {
     , onRelease(o_r)
     , onMove(o_m)
     , fullViewer(widget) {
+    }
+
+    // wheel: a decoration of the viewer, nullptr or not a thumbwheel
+    // (a subclass may build its own trims) is ignored.
+    void connect(Fl_Window * wheel) {
+        if (auto * w = dynamic_cast<SoFlThumbWheel *>(wheel)) {
+            w->addWheelPressedCallback(pressed, this);
+            w->addWheelMovedCallback(moved, this);
+            w->addWheelReleasedCallback(released, this);
+        }
+    }
+
+    void disconnect(Fl_Window * wheel) {
+        if (auto * w = dynamic_cast<SoFlThumbWheel *>(wheel)) {
+            w->removeWheelPressedCallback(pressed, this);
+            w->removeWheelMovedCallback(moved, this);
+            w->removeWheelReleasedCallback(released, this);
+        }
+    }
+
+private:
+    static void pressed(void * closure, SoFlThumbWheel *) {
+        auto * f = static_cast<WheelFunctions *>(closure);
+        if (f->fullViewer && f->onPress) (f->fullViewer->*f->onPress)();
+    }
+    static void moved(void * closure, SoFlThumbWheel *, float value) {
+        auto * f = static_cast<WheelFunctions *>(closure);
+        if (f->fullViewer && f->onMove) (f->fullViewer->*f->onMove)(value);
+    }
+    static void released(void * closure, SoFlThumbWheel *) {
+        auto * f = static_cast<WheelFunctions *>(closure);
+        if (f->fullViewer && f->onRelease) (f->fullViewer->*f->onRelease)();
     }
 };
 

@@ -1,16 +1,21 @@
 TODO
 ====
 
-* [ ] Directional light editor: Edit menu (copy and paste of the light)
-* [ ] Linux joystick device, or drop it
-* [ ] Overlay planes: document them as unsupported
+* [ ] Space Navigator device: SoFlSpacenavDevice is the no-op of the
+      common submodule (SoWx uses libspnav)
 * [ ] Release 1.0 (freezes the ABI):
       - CI green on Linux, Windows and macOS
-      - SoFlInputFocus: implement it or do not install the header
       - decide whether SoFlThumbWheel stays an Fl_Window
 
 DONE
 ====
+* [X] Linux joystick device (SoFlLinuxJoystick, joydev API;
+      SOFL_JOYSTICK_DEVICE selects the device)
+* [X] Directional light editor: Edit menu (copy and paste of the light,
+      through SoFlClipboard)
+* [X] SoFlInputFocus: no more stub; Coin has no focus event, so FL_ENTER
+      and FL_LEAVE translate to no event (header installed)
+* [X] Overlay planes documented as unsupported (BUGS.txt)
 * [X] Make all examples work (test-code builds and runs every program)
 * [X] Implement key event handling
 * [X] Add more widgets: thumbwheel, popup menu, viewers (examiner, plane,

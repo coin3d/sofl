@@ -379,6 +379,10 @@ SoFlWalkViewer::constructor(SbBool build) {
   Destructor.
 */
 SoFlWalkViewer::~SoFlWalkViewer() {
+    // The wheel belongs to the container of the viewer, which may outlive
+    // it; without base widget the application deleted it with its window.
+    if (this->getBaseWidget() != nullptr)
+        PRIVATE(this)->heightWheelFunctions.disconnect(PRIVATE(this)->heightWheel);
     delete PRIVATE(this);
 }
 
@@ -562,8 +566,8 @@ SoFlWalkViewer::rightWheelMotion(float value) {
 
 /*!
   The left trim of SoFlFullViewer ("Tilt" wheel), with the "Height" wheel
-  above it, as in SoXtWalkViewer. The wheel is driven through the same
-  WheelFunctions mechanism used by SoFlFullViewerP for the other wheels.
+  above it, as in SoXtWalkViewer. The wheel is connected through the same
+  WheelFunctions used by SoFlFullViewerP for the other wheels.
 */
 Fl_Window*
 SoFlWalkViewer::buildLeftTrim(Fl_Window* parent) {
@@ -578,15 +582,15 @@ SoFlWalkViewer::buildLeftTrim(Fl_Window* parent) {
     SoFlInternal::addToParent(parent, wheel);
     PRIVATE(this)->heightWheel = wheel;
     PRIVATE(this)->heightWheelVal = wheel->value();
-    // The callbacks of the wheel: stored as user data, as the wheels of
-    // SoFlFullViewerP (see WheelFunctions.h). The member-function pointers
-    // are upcast to the SoFlFullViewer signatures.
+    // The callbacks of the wheel, as the wheels of SoFlFullViewerP (see
+    // WheelFunctions.h). The member-function pointers are upcast to the
+    // SoFlFullViewer signatures.
     PRIVATE(this)->heightWheelFunctions = WheelFunctions(
         this,
         static_cast<VoidFuncNoPar>(&SoFlWalkViewer::heightWheelStart),
         static_cast<VoidFuncNoPar>(&SoFlWalkViewer::heightWheelFinish),
         static_cast<VoidFuncOnePar>(&SoFlWalkViewer::heightWheelMotion));
-    wheel->user_data(&PRIVATE(this)->heightWheelFunctions);
+    PRIVATE(this)->heightWheelFunctions.connect(wheel);
 
     return trim;
 }

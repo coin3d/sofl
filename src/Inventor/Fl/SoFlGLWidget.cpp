@@ -222,6 +222,9 @@ SoFlGLWidget::isDoubleBuffer() const
 void
 SoFlGLWidget::setDrawToFrontBufferEnable(const SbBool enable)
 {
+    // Kept for the API: FLTK swaps the buffers after draw() and EGL window
+    // surfaces have no front buffer, so with a double buffer what is drawn
+    // in the front buffer is not shown.
     drawToFrontBuffer = enable;
 }
 
@@ -283,14 +286,16 @@ void
 SoFlGLWidget::setSampleBuffers(const int numsamples)
 {
     // FLTK only allows to turn multisampling on or off.
+    PRIVATE(this)->numsamples = numsamples > 1 ? numsamples : 0;
     PRIVATE(this)->setGLModeBit(FL_MULTISAMPLE, numsamples > 1);
 }
 
 int
 SoFlGLWidget::getSampleBuffers() const
 {
-    // The actual number of samples is chosen by the driver.
-    return (PRIVATE(this)->gl_attributes & FL_MULTISAMPLE) ? 4 : 0;
+    // FLTK cannot choose the number of samples: the requested number while
+    // multisampling is on.
+    return (PRIVATE(this)->gl_attributes & FL_MULTISAMPLE) ? PRIVATE(this)->numsamples : 0;
 }
 
 Fl_Window *

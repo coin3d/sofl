@@ -56,6 +56,9 @@ public:
   SoFlSlider * getSlider(int index) const;
   SoFlSlider * findSlider(const char * title) const;
 
+  // Rebuilds the sliders (a new node) and fits the window.
+  void updateLayout(void);
+
 protected:
   SoFlSliderSet(Fl_Window * parent, const char * name, SbBool embed,
                 SoNode * editNode);
@@ -70,8 +73,6 @@ protected:
                          SoFlSliderSetGetFunc * get, SoFlSliderSetSetFunc * set,
                          int which);
 
-  // Rebuilds the sliders (a new node) and fits the window.
-  void updateLayout(void);
   virtual void nodeChanged(void);
 
 private:

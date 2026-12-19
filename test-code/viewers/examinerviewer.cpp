@@ -48,7 +48,6 @@ main(int argc,
 
     SoNode * root = new SoCone;
     viewer->setSceneGraph( root );
-    // TODO: fltk can not retrieve a root window if not shown yet
     viewer->setTitle("Examiner Viewer");
     viewer->show();
     SoFl::show( window );

@@ -34,6 +34,7 @@
 #define BOOST_TEST_NO_LIB 1
 #include <boost/test/unit_test.hpp>
 #include "Inventor/Fl/SoFl.h"
+#include "Inventor/Fl/SoFlClipboard.h"
 #include "Inventor/Fl/SoFlDirectionalLightEditor.h"
 #include "Inventor/Fl/SoFlInternal.h"
 #include "Inventor/Fl/SoFlRenderArea.h"
@@ -50,6 +51,8 @@
 #include <FL/Fl.H>
 #include <FL/Fl_Button.H>
 #include <FL/Fl_Hor_Slider.H>
+#include <FL/Fl_Menu_Button.H>
+#include <FL/Fl_Menu_Item.H>
 #include <FL/Fl_Slider.H>
 #include <FL/Fl_Window.H>
 
@@ -437,6 +440,69 @@ BOOST_AUTO_TEST_CASE(shouldRebuildColorEditorAfterWindowDeleted) {
     moveSlider(red, 100);
     BOOST_CHECK(sameColor(scene.light->color.getValue(), SbColor(0.1f, 0.5f, 0.25f)));
 
+    delete editor;
+    processEvents();
+}
+
+namespace {
+    // picks an item of the Edit menu, as the user does
+    void
+    pickEdit(SoFlDirectionalLightEditor * editor, const char * item) {
+        Fl_Menu_Button * menu =
+            findWidget<Fl_Menu_Button>(editor->getBaseWidget(), "Copy the light");
+        BOOST_REQUIRE(menu != NULL);
+        const Fl_Menu_Item * entry = menu->find_item(item);
+        BOOST_REQUIRE(entry != NULL);
+        menu->picked(entry);
+    }
+}
+
+// Edit > Copy in one editor, Edit > Paste in another: the second one (and
+// its attached light) gets the values of the first.
+BOOST_AUTO_TEST_CASE(shouldCopyAndPasteTheLightWithTheEditMenu) {
+    Scene scene;
+    LightEditor * source = new LightEditor;
+    source->attach(scene.path);
+    pickEdit(source, "Copy");
+
+    SoDirectionalLight * target = new SoDirectionalLight;
+    target->ref();
+    SoPath * path = new SoPath(target);
+    path->ref();
+    LightEditor * editor = new LightEditor;
+    editor->attach(path);
+    CallbackCount count;
+    editor->addLightChangedCallback(lightChangedCB, &count);
+    pickEdit(editor, "Paste");
+
+    BOOST_CHECK_EQUAL(count.calls, 1);
+    BOOST_CHECK(sameColor(target->color.getValue(), SbColor(1.0f, 0.5f, 0.25f)));
+    BOOST_CHECK_CLOSE(target->intensity.getValue(), 0.75f, 1e-4);
+    BOOST_CHECK(target->direction.getValue().equals(SbVec3f(1, 0, 0), 1e-5f));
+    BOOST_CHECK_EQUAL(sliderValue(editor->slider()), 75);
+
+    delete editor;
+    delete source;
+    path->unref();
+    target->unref();
+    processEvents();
+}
+
+// Pasted data without a directional light leaves the light as it is.
+BOOST_AUTO_TEST_CASE(shouldIgnorePasteWithoutALight) {
+    SoSeparator * other = new SoSeparator;
+    other->ref();
+    other->addChild(new SoPerspectiveCamera);
+    SoFlClipboard clipboard;
+    clipboard.copy(other);
+    other->unref();
+
+    LightEditor * editor = new LightEditor;
+    CallbackCount count;
+    editor->addLightChangedCallback(lightChangedCB, &count);
+    pickEdit(editor, "Paste");
+    BOOST_CHECK_EQUAL(count.calls, 0);
+    BOOST_CHECK_CLOSE(editor->getLight().intensity.getValue(), 1.0f, 1e-4);
     delete editor;
     processEvents();
 }

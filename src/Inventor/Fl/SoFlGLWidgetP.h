@@ -56,12 +56,17 @@ public:
     // GL window if it is already built.
     void setGLModeBit(int bit, bool enable);
     // Applies gl_attributes to the GL window (FLTK recreates the context
-    // if needed) and warns when the driver does not support it.
+    // if needed). The GL window must be built.
     void applyGLMode();
+    // Before the GL area is built: clears the optional mode bits that the
+    // driver does not support, and warns.
+    void dropUnsupportedModes();
 
     SoFlGLArea* buildGLWidget();
 
     Fl_Mode gl_attributes{FL_RGB8};
+    // Requested by setSampleBuffers(): FLTK cannot choose it.
+    int numsamples{0};
     SbVec2s glSize{0, 0};          // in pixels
     SbVec2s glSizeUnscaled{0, 0};  // in FLTK (logical) units
     SbBool wasresized{};
@@ -93,17 +98,11 @@ public:
     void onMouse(int);
     void onKey(int);
 
-    bool hasZBuffer() const;
-    bool hasOverlay() const;
-
     // Required by the common code
     static void eventHandler(Fl_Window*, void*, int, bool*);
 
 protected:
     virtual SbBool isDirectRendering(void);
-
-    GLContext getOverlayContext(void);
-    GLContext getNormalContext(void);
 };
 
 #endif //SOFL_SOFLGLWIDGETP_H

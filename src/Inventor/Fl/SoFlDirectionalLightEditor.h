@@ -52,6 +52,8 @@ class SoFlColorEditor;
 class SbColor;
 class Fl_Box;
 class Fl_Button;
+class Fl_Menu_Button;
+class SoPathList;
 class Fl_Slider;
 class Fl_Widget;
 class Fl_Widget_Tracker;
@@ -68,8 +70,8 @@ typedef void SoFlDirectionalLightEditorCB(
 
   The editor works on a local copy of the light: attach() it to a path to
   the light to edit, or use setLight()/getLight() and the light changed
-  callbacks. Copy and paste of the light (SGI Edit menu) need
-  SoFlClipboard and are not available yet.
+  callbacks. The Edit menu copies the light to the clipboard and pastes
+  one from it (SoFlClipboard).
 */
 class SOFL_DLL_API SoFlDirectionalLightEditor : public SoFlComponent {
 
@@ -143,6 +145,9 @@ private:
     void updateIntensityLabel(void);
     void onIntensity(void);
     void onColorButton(void);
+    void onCopy(void);
+    void onPaste(void);
+    SoFlClipboard * getClipboard(void);
 
     static void visibilityChangeCB(void * user, SbBool visible);
     static void lightSensorCB(void * user, SoSensor * sensor);
@@ -150,10 +155,12 @@ private:
     static void dirLightManipCB(void * user, SoDragger * dragger);
     static void colorEditorCB(void * user, const SbColor * color);
     static void colorEditorClosedCB(void * user, SoFlComponent * component);
+    static void pasteDoneCB(void * user, SoPathList * pathList);
 
     class SoFlDirectionalLightEditorForm * form; // the built form (base widget)
     Fl_Widget_Tracker * formTracker; // tells when the application deleted the form
     Fl_Button * colorButton;
+    Fl_Menu_Button * editMenu;
     Fl_Box * intensityLabel;
     Fl_Box * intensityValue;
     SbBool colorEditorVisible;

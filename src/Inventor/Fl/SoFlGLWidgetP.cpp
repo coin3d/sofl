@@ -161,9 +161,8 @@ SoFlGLWidgetP::buildGLWidget()
 {
 #if SOFL_DEBUG && 0
     SoDebugError::postInfo("SoFlGLWidgetP::buildGLWidget",
-                           "%s, %s, %s",
+                           "%s, %s",
                            PUBLIC(this)->isDoubleBuffer() ? "double" : "single",
-                           this->hasZBuffer() ? "z-buffer" : "no z-buffer",
                            PUBLIC(this)->isQuadBufferStereo() ? "stereo" : "mono");
 #endif
 
@@ -174,18 +173,16 @@ SoFlGLWidgetP::buildGLWidget()
         return this->currentglarea;
     }
 
+    this->dropUnsupportedModes();
     this->currentglarea = new SoFlGLArea(this->glparent, this, this->gl_attributes);
     this->currentglwidget = this->currentglarea;
+    // Fl_Gl_Window has no box by default: a border requested before the
+    // GL area was built is applied now.
+    if (this->borderthickness)
+        this->currentglarea->box(FL_DOWN_FRAME);
     if (!this->glcontextregistered) {
         SoAny::si()->registerGLContext(PUBLIC(this), nullptr, nullptr);
         this->glcontextregistered = true;
-    }
-
-    if (!Fl_Gl_Window::can_do(this->gl_attributes)) {
-        SoDebugError::postWarning("SoFlGLWidgetP::buildGLWidget",
-                                  "the requested OpenGL visual (mode 0x%x) "
-                                  "is not supported by the OpenGL driver",
-                                  static_cast<unsigned int>(this->gl_attributes));
     }
 
     // Reset to avoid unnecessary scenegraph redraws.
@@ -197,18 +194,29 @@ SoFlGLWidgetP::buildGLWidget()
     return (this->currentglarea);
 }
 
-// Returns the normal GL context.
-GLContext
-SoFlGLWidgetP::getNormalContext()
+// The optional modes that the GL widget gives up, in this order, when the
+// driver does not support the requested visual. FL_DOUBLE, FL_DEPTH and
+// FL_RGB8 are never dropped.
+void
+SoFlGLWidgetP::dropUnsupportedModes()
 {
-    return this->currentglarea ? this->currentglarea->context() : nullptr;
-}
-
-// Returns the overlay GL context: overlays are not supported.
-GLContext
-SoFlGLWidgetP::getOverlayContext()
-{
-    return nullptr;
+    if (Fl_Gl_Window::can_do(this->gl_attributes))
+        return;
+    const Fl_Mode requested = this->gl_attributes;
+    static const int optional[] = { FL_STEREO, FL_ACCUM, FL_MULTISAMPLE, FL_STENCIL, FL_ALPHA };
+    for (const int bit : optional) {
+        if (!(this->gl_attributes & bit))
+            continue;
+        this->gl_attributes = static_cast<Fl_Mode>(this->gl_attributes & ~bit);
+        if (Fl_Gl_Window::can_do(this->gl_attributes))
+            break;
+    }
+    SoDebugError::postWarning("SoFlGLWidgetP::buildGLWidget",
+                              "the requested OpenGL visual (mode 0x%x) "
+                              "is not supported by the OpenGL driver: "
+                              "using mode 0x%x",
+                              static_cast<unsigned int>(requested),
+                              static_cast<unsigned int>(this->gl_attributes));
 }
 
 SbBool
@@ -241,30 +249,35 @@ SoFlGLWidgetP::initGLModes(GLModes glModes)
 void
 SoFlGLWidgetP::setGLModeBit(int bit, bool enable)
 {
-    int modes = this->gl_attributes;
+    const Fl_Mode previous = this->gl_attributes;
+    int modes = previous;
     if (enable)
         modes |= bit;
     else
         modes &= ~bit;
-    if (modes == static_cast<int>(this->gl_attributes))
+    if (modes == static_cast<int>(previous))
         return;
     this->gl_attributes = static_cast<Fl_Mode>(modes);
+    // Without a GL area the mode is checked when the area is built.
+    if (!this->currentglarea)
+        return;
+    if (!Fl_Gl_Window::can_do(this->gl_attributes)) {
+        SoDebugError::postWarning("SoFlGLWidgetP::setGLModeBit",
+                                  "the OpenGL visual (mode 0x%x) is not "
+                                  "supported by the OpenGL driver: "
+                                  "the mode stays 0x%x",
+                                  static_cast<unsigned int>(this->gl_attributes),
+                                  static_cast<unsigned int>(previous));
+        this->gl_attributes = previous;
+        return;
+    }
     this->applyGLMode();
 }
 
 void
 SoFlGLWidgetP::applyGLMode()
 {
-    if (!this->currentglarea)
-        return;
-
-    if (!Fl_Gl_Window::can_do(this->gl_attributes)) {
-        SoDebugError::postWarning("SoFlGLWidgetP::applyGLMode",
-                                  "the requested OpenGL visual (mode 0x%x) "
-                                  "is not supported by the OpenGL driver",
-                                  static_cast<unsigned int>(this->gl_attributes));
-        return;
-    }
+    assert(this->currentglarea != nullptr);
     if (this->currentglarea->mode() != static_cast<int>(this->gl_attributes)) {
         this->currentglarea->mode(this->gl_attributes);
         PUBLIC(this)->widgetChanged(this->currentglwidget);
@@ -274,9 +287,11 @@ SoFlGLWidgetP::applyGLMode()
 void
 SoFlGLWidgetP::eventHandler(Fl_Window * /*widget*/, void *closure, int event, bool *)
 {
+    // closure: the render area (a SoFlGLWidget) given to
+    // SoFlDevice::enable() by SoFlRenderArea::registerDevice() and
+    // buildWidget().
     assert(closure != nullptr);
-    SoFlGLWidget *component = static_cast<SoFlGLWidgetP *>(closure)->pub;
-    component->processEvent(event);
+    static_cast<SoFlGLWidget *>(closure)->processEvent(event);
 }
 
 void
@@ -289,18 +304,6 @@ void
 SoFlGLWidgetP::onKey(int event)
 {
     PUBLIC(this)->processEvent(event);
-}
-
-bool
-SoFlGLWidgetP::hasZBuffer() const
-{
-    return (this->gl_attributes & FL_DEPTH) != 0;
-}
-
-bool
-SoFlGLWidgetP::hasOverlay() const
-{
-    return (false);
 }
 
 #undef PUBLIC

@@ -41,7 +41,9 @@
 #include "config.h" // HAVE_SOMOUSEBUTTONEVENT_BUTTON5
 
 #include <Inventor/Fl/devices/SoFlKeyboard.h>
+#include <Inventor/Fl/devices/SoFlInputFocus.h>
 #include <Inventor/Fl/devices/SoFlMouse.h>
+#include <Inventor/Fl/SoFlRenderArea.h>
 #include <Inventor/events/SoKeyboardEvent.h>
 #include <Inventor/events/SoMouseButtonEvent.h>
 #include <Inventor/events/SoLocation2Event.h>
@@ -246,12 +248,22 @@ namespace {
     public:
         void enable(Fl_Window * w, SoFlEventHandler * h, void * c) override {
             this->addEventHandler(w, h, c);
+            this->lasthandler = h;
+            this->lastclosure = c;
         }
+        // handler NULL: the last registration (SoFlRenderArea::unregisterDevice())
         void disable(Fl_Window * w, SoFlEventHandler * h, void * c) override {
+            if (h == nullptr) {
+                h = this->lasthandler;
+                c = this->lastclosure;
+            }
             this->removeEventHandler(w, h, c);
         }
         const SoEvent * translateEvent(int) override { return nullptr; }
         void dispatch(int event) { this->invokeHandlers(event); }
+    private:
+        SoFlEventHandler * lasthandler = nullptr;
+        void * lastclosure = nullptr;
     };
 
     std::vector<int> received;
@@ -263,6 +275,18 @@ namespace {
         received.push_back(event + *static_cast<int *>(closure));
         receivedwindow = w;
     }
+}
+
+// Coin has no focus event: entering or leaving a window gives no event to
+// the scene, whatever the mask.
+BOOST_AUTO_TEST_CASE(shouldGiveNoEventForFocusChanges) {
+    SoFlInputFocus focus;
+    BOOST_CHECK(focus.isOfType(SoFlDevice::getClassTypeId()));
+    Fl_Window window(10, 10);
+    focus.enable(&window, NULL, NULL);
+    BOOST_CHECK(focus.translateEvent(FL_ENTER) == NULL);
+    BOOST_CHECK(focus.translateEvent(FL_LEAVE) == NULL);
+    focus.disable(&window, NULL, NULL);
 }
 
 BOOST_AUTO_TEST_CASE(shouldInvokeTheRegisteredHandlers) {
@@ -284,6 +308,32 @@ BOOST_AUTO_TEST_CASE(shouldInvokeTheRegisteredHandlers) {
     BOOST_REQUIRE_EQUAL(received.size(), 1u);
     BOOST_CHECK_EQUAL(received[0], FL_RELEASE);
     device.disable(&window, handler, &first);
+}
+
+// The render area registers its devices with itself (a SoFlGLWidget) as
+// closure: an event dispatched by a device reaches the event callback of
+// the render area.
+namespace {
+    SbBool
+    storeEvent(void * closure, int event)
+    {
+        *static_cast<int *>(closure) = event;
+        return TRUE;
+    }
+}
+
+BOOST_AUTO_TEST_CASE(shouldDeliverDeviceEventsToTheRenderArea) {
+    SoFlRenderArea * area = new SoFlRenderArea;
+    int got = 0;
+    area->setEventCallback(storeEvent, &got);
+    MyDevice device;
+    area->registerDevice(&device);
+    device.dispatch(0x10002);
+    BOOST_CHECK_EQUAL(got, 0x10002);
+    // the device is on the stack: the render area deletes the devices
+    // still registered
+    area->unregisterDevice(&device);
+    delete area;
 }
 
 BOOST_AUTO_TEST_SUITE_END()

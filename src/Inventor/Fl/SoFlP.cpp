@@ -36,6 +36,7 @@
 #include <Inventor/errors/SoDebugError.h>
 #include <Inventor/sensors/SoSensorManager.h>
 
+#include <FL/Fl_RGB_Image.H>
 #include <FL/Fl_Window.H>
 #include <FL/filename.H>
 
@@ -44,8 +45,26 @@
 #include <cassert>
 
 #include "Inventor/Fl/SoFlOffscreen.h"
+#include "Inventor/Fl/SoFlIcon.h"
 
 #include "sofldefs.h"
+
+namespace
+{
+// Give every window without its own icon the SoFl icon. FLTK copies the
+// images; applications can still override it with Fl_Window::icon() or
+// Fl_Window::default_icons() after SoFl::init().
+void
+setDefaultWindowIcons()
+{
+    const Fl_RGB_Image i16(sofl_icon_16, 16, 16, 4);
+    const Fl_RGB_Image i32(sofl_icon_32, 32, 32, 4);
+    const Fl_RGB_Image i48(sofl_icon_48, 48, 48, 4);
+    const Fl_RGB_Image i64(sofl_icon_64, 64, 64, 4);
+    const Fl_RGB_Image* icons[] = {&i16, &i32, &i48, &i64};
+    Fl_Window::default_icons(icons, 4);
+}
+} // namespace
 
 // The sensor manager callback is registered from SoFl::init() and
 // SoFlP::initCommon(); it is a static member of SoGuiP.
@@ -83,6 +102,7 @@ SoFlP::initCommon(Fl_Window* mainwindow)
     // offscreen GL contexts for Coin made with the GL areas of SoFl
     SoFlOffscreen::install();
 
+    setDefaultWindowIcons();
     if (mainwindow)
         this->setMainWindow(mainwindow);
 

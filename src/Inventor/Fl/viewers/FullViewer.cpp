@@ -212,8 +212,9 @@ SoFlFullViewer::~SoFlFullViewer()
         // window): detach it from the private data deleted below.
         if (auto* container = dynamic_cast<SoFlFullViewerContainer*>(PRIVATE(this)->viewerwidget))
             container->viewer = nullptr;
-        for (Fl_Window* wheel : {this->leftWheel, this->bottomWheel, this->rightWheel})
-            if (wheel) wheel->user_data(nullptr);
+        PRIVATE(this)->leftWheelFunctions.disconnect(this->leftWheel);
+        PRIVATE(this)->bottomWheelFunctions.disconnect(this->bottomWheel);
+        PRIVATE(this)->rightWheelFunctions.disconnect(this->rightWheel);
         // The viewer buttons also belong to the container: their callback
         // closures point at the private data deleted below.
         for (int i = 0; i < PRIVATE(this)->viewerbuttons.getLength(); ++i)
