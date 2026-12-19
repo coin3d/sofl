@@ -1,4 +1,4 @@
-SoFl 0.11.1 (unreleased):
+SoFl 1.0.0 (unreleased):
 * new:
   - SoFlLinuxJoystick: Linux joystick device (joydev API, as
     SoXtLinuxJoystick), registered by the render area when the device
