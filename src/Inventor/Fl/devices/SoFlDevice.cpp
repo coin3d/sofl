@@ -45,3 +45,23 @@ SoFlDevice::~SoFlDevice() {
     delete PRIVATE(this);
 }
 
+namespace {
+    // Invokes one handler registered with addEventHandler(); the handler
+    // can set its last argument to stop the dispatching, which FLTK does
+    // not need (the return value is ignored, as in SoXt).
+    SbBool
+    invokeHandlerCB(SoFlEventHandler * handler, Fl_Window * widget,
+                    int event, void * closure)
+    {
+        bool dispatch = true;
+        handler(widget, closure, event, &dispatch);
+        return dispatch ? TRUE : FALSE;
+    }
+}
+
+void
+SoFlDevice::invokeHandlers(int event)
+{
+    PRIVATE(this)->invokeHandlers(invokeHandlerCB, event);
+}
+

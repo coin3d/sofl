@@ -1,16 +1,39 @@
-The example sources found in the subdirectories of this directory is
-small, self-contained Fl- or SoFl-specific tests.
+The example sources in the subdirectories of this directory are small,
+self-contained FLTK or SoFl programs.
 
-Compilation after a correct SoFl-installation on your system is done
-by executing
+They are built with the library when SoFl is configured with
+-DSOFL_BUILD_TESTS=ON; the programs go to <build>/bin. Some of them read
+the scenes in data/: run them from that directory.
 
-        $ sofl-config --build <executable name> <sourcefile.cpp>
+A program can also be built against an installed SoFl, with CMake
+(find_package(SoFl CONFIG REQUIRED) and the SoFl::SoFl target) or with
+pkg-config:
 
-(``sofl-config'' must be in your $PATH).
+        $ c++ program.cpp $(pkg-config --cflags --libs SoFl) -o program
 
-The sources are all under the 3-clause BSD license.
+Layout:
+  Mentor/      examples from The Inventor Mentor
+  Toolmaker/   examples from The Inventor Toolmaker (SceneTumble component)
+  samples/     samples from apps/samples of SGI Open Inventor (spaceball)
+  assertdbg/   crash and assert handling, glshot (a viewer held on screen
+               for a screenshot or a video), teardown-asan (viewers created
+               and destroyed in a loop, for AddressSanitizer)
+  components/  render area, editors (own window and embedded), material
+               list, graph editor, slider sets, print dialog, clipboard
+               (clipboardsync: between two instances of the program),
+               decorations
+  docexamples/ the self-contained examples of the API documentation
+  viewers/     examiner, plane, walk and full viewers, trims
+  widgets/     SoFl widgets (thumbwheel)
+  fltk/        FLTK experiments, without or with little SoFl
+  data/        scenes read by the examples (run them from this directory)
+               and xvfb_runner.sh, which runs a program on Xvfb and takes a
+               snapshot or a video of it
+  common/      helpers shared by the programs (get_scene_graph.h,
+               SceneBuilder.h)
 
-
---
-Fabrizio Morciano
-mortene@sim.no
+The sources are under the 3-clause BSD license, except the ports of the
+SGI Open Inventor examples (Mentor/, Toolmaker/, samples/), which keep
+their original LGPL 2.1 notice. The SGI sources are taken from
+https://github.com/aumuell/open-inventor (apps/examples, apps/samples,
+apps/demos/SceneViewer).

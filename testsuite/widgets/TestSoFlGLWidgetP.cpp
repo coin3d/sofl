@@ -42,7 +42,7 @@
 
 BOOST_AUTO_TEST_SUITE(TestSoFlGLWidgetP)
 
-BOOST_AUTO_TEST_CASE(test_initGLModes_conversion) {
+BOOST_AUTO_TEST_CASE(shouldConvertTheGLModes) {
     auto private_impl = new SoFlGLWidgetP (nullptr);
 
     // Test Double Buffer

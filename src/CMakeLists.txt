@@ -4,14 +4,38 @@ configure_file(config.h.cmake.in config.h)
 # This is pulled from the subrepo SoGui.
 add_subdirectory(Inventor/${Gui}/common)
 
+# SoFlColorEditor and SoFlMaterialEditor: the native FLTK editors
+# (editors/SoFl{Color,Material}Editor.*) replace the ones generated from
+# sogui. The generated files are removed so that the globs below skip them
+# and the include path (binary dir first) finds the headers of the source
+# dir.
+file(REMOVE
+  ${CMAKE_CURRENT_BINARY_DIR}/Inventor/${Gui}/editors/So${Gui}ColorEditor.cpp
+  ${CMAKE_CURRENT_BINARY_DIR}/Inventor/${Gui}/editors/So${Gui}ColorEditor.h
+  ${CMAKE_CURRENT_BINARY_DIR}/Inventor/${Gui}/editors/So${Gui}MaterialEditor.cpp
+  ${CMAKE_CURRENT_BINARY_DIR}/Inventor/${Gui}/editors/So${Gui}MaterialEditor.h)
+
 # The common sources are generated under Inventor/ in the binary dir.
+# SoFlMaterialList: the generated sources are picked up by the globs below
+# (COMMON_HDRS, COMMON_SRCS); the fl part is SoFlMaterialList.cpp.
+configure_file(${CMAKE_CURRENT_SOURCE_DIR}/Inventor/${Gui}/common/SoAnyMaterialList.cpp.in
+               ${CMAKE_CURRENT_BINARY_DIR}/Inventor/${Gui}/SoAnyMaterialList.cpp)
+configure_file(${CMAKE_CURRENT_SOURCE_DIR}/Inventor/${Gui}/common/SoAnyMaterialList.h.in
+               ${CMAKE_CURRENT_BINARY_DIR}/Inventor/${Gui}/SoAnyMaterialList.h)
+configure_file(${CMAKE_CURRENT_SOURCE_DIR}/Inventor/${Gui}/common/SoGuiMaterialList.h.in
+               ${CMAKE_CURRENT_BINARY_DIR}/Inventor/${Gui}/So${Gui}MaterialList.h)
+configure_file(${CMAKE_CURRENT_SOURCE_DIR}/Inventor/${Gui}/common/SoAnyMaterialListBuiltins.cpp.in
+               ${CMAKE_CURRENT_BINARY_DIR}/Inventor/${Gui}/SoAnyMaterialListBuiltins.cpp)
+
 file(GLOB_RECURSE COMMON_HDRS CONFIGURE_DEPENDS ${CMAKE_CURRENT_BINARY_DIR}/Inventor/*.h)
 file(GLOB_RECURSE COMMON_SRCS CONFIGURE_DEPENDS ${CMAKE_CURRENT_BINARY_DIR}/Inventor/*.cpp)
 
 set(HDRS
   Inventor/${Gui}/So${Gui}ComponentP.h
+  Inventor/${Gui}/So${Gui}DirectionalLightEditor.h
   Inventor/${Gui}/So${Gui}GLWidgetP.h
   Inventor/${Gui}/So${Gui}Internal.h
+  Inventor/${Gui}/So${Gui}Offscreen.h
   Inventor/${Gui}/So${Gui}P.h
   Inventor/${Gui}/devices/So${Gui}DeviceP.h
   Inventor/${Gui}/devices/So${Gui}KeyboardP.h
@@ -23,6 +47,22 @@ set(HDRS
   Inventor/${Gui}/widgets/So${Gui}GLArea.h
   Inventor/${Gui}/widgets/${Gui}NativePopupMenu.h
   Inventor/${Gui}/widgets/So${Gui}ThumbWheel.h
+  # Ported from SoWx
+  Inventor/${Gui}/So${Gui}Offscreen.h
+  Inventor/${Gui}/So${Gui}Clipboard.h
+  Inventor/${Gui}/So${Gui}PrintDialog.h
+  Inventor/${Gui}/So${Gui}GraphEditor.h
+  Inventor/${Gui}/So${Gui}Slider.h
+  Inventor/${Gui}/So${Gui}SliderSet.h
+  Inventor/${Gui}/So${Gui}SliderSetBase.h
+  Inventor/${Gui}/So${Gui}LightSliderSet.h
+  Inventor/${Gui}/So${Gui}MaterialSliderSet.h
+  Inventor/${Gui}/So${Gui}TransformSliderSet.h
+  Inventor/${Gui}/devices/6DOFEvents.h
+  Inventor/${Gui}/devices/So${Gui}SpacenavDevice.h
+  Inventor/${Gui}/viewers/So${Gui}WalkViewer.h
+  Inventor/${Gui}/editors/So${Gui}ColorEditor.h
+  Inventor/${Gui}/editors/So${Gui}MaterialEditor.h
 )
 
 set(SRCS
@@ -30,11 +70,23 @@ set(SRCS
   Inventor/${Gui}/So${Gui}P.cpp
   Inventor/${Gui}/So${Gui}Component.cpp
   Inventor/${Gui}/So${Gui}ComponentP.cpp
+  Inventor/${Gui}/So${Gui}DirectionalLightEditor.cpp
   Inventor/${Gui}/So${Gui}GLWidget.cpp
   Inventor/${Gui}/So${Gui}GLWidgetP.cpp
   Inventor/${Gui}/So${Gui}Internal.cpp
-  # Not implemented yet: SoFlDirectionalLightEditor, SoFlMaterialList,
-  # SoFlGraphEditor, the slider sets, the 6DOF/spacenav/joystick devices.
+  # Ported from SoWx (Offscreen, Clipboard, PrintDialog, Slider, GraphEditor,
+  # MaterialList, WalkViewer, SpacenavDevice).
+  Inventor/${Gui}/So${Gui}Offscreen.cpp
+  Inventor/${Gui}/So${Gui}Clipboard.cpp
+  Inventor/${Gui}/So${Gui}PrintDialog.cpp
+  Inventor/${Gui}/So${Gui}Slider.cpp
+  Inventor/${Gui}/So${Gui}SliderSet.cpp
+  Inventor/${Gui}/So${Gui}GraphEditor.cpp
+  Inventor/${Gui}/So${Gui}MaterialList.cpp
+  Inventor/${Gui}/viewers/So${Gui}WalkViewer.cpp
+  Inventor/${Gui}/editors/So${Gui}ColorEditor.cpp
+  Inventor/${Gui}/editors/So${Gui}MaterialEditor.cpp
+  Inventor/${Gui}/devices/So${Gui}SpacenavDevice.cpp
   Inventor/${Gui}/devices/So${Gui}Device.cpp
   Inventor/${Gui}/devices/So${Gui}InputFocus.cpp
   Inventor/${Gui}/devices/So${Gui}Keyboard.cpp
@@ -122,6 +174,8 @@ target_include_directories(${PROJECT_NAME}
   PRIVATE
     $<BUILD_INTERFACE:${CMAKE_CURRENT_BINARY_DIR}>
     $<BUILD_INTERFACE:${CMAKE_CURRENT_SOURCE_DIR}>
+    $<BUILD_INTERFACE:${CMAKE_BINARY_DIR}/data>   # materials/materials.h
+    $<$<BOOL:${SO${GUI}_DIRENT_DIR}>:${SO${GUI}_DIRENT_DIR}>   # MSVC: <dirent.h>
   PUBLIC
     ${fltk_INCLUDE_DIRS}
 )
@@ -131,6 +185,35 @@ endif()
 
 #target_link_libraries(${PROJECT_NAME} Coin::Coin ${SOFL_OPENGL_LIBRARIES} ${fltk_LIBRARIES})
 target_link_libraries(${PROJECT_NAME} PUBLIC Coin::Coin ${SO${GUI}_FLTK_GL_LIBRARIES} ${SO${GUI}_FLTK_LIBRARIES} OpenGL::GL)
+
+# The unit tests use SoFl internals (SOFL_INTERNAL). A shared SoFl does not
+# export them, and the tests compile without dllimport, so the tests that
+# need internals link this static copy of the same sources instead.
+if(SO${GUI}_BUILD_SHARED_LIBS AND (SO${GUI}_BUILD_TESTS OR SO${GUI}_BUILD_UNIT_TESTS))
+  add_library(SoFlInternal STATIC ${HDRS} ${COMMON_HDRS} ${SRCS} ${COMMON_SRCS} ${COMMON_RESOURCES})
+  target_compile_definitions(SoFlInternal PRIVATE HAVE_CONFIG_H SO${GUI}_INTERNAL SO${GUI}_DEBUG=$<CONFIG:Debug>)
+  target_compile_options(SoFlInternal PRIVATE
+    $<$<CXX_COMPILER_ID:GNU,Clang,AppleClang>:-Wall -Wextra>
+    $<$<CXX_COMPILER_ID:MSVC>:/W4>
+  )
+  target_include_directories(SoFlInternal
+    PRIVATE
+      $<BUILD_INTERFACE:${CMAKE_CURRENT_BINARY_DIR}>
+      $<BUILD_INTERFACE:${CMAKE_CURRENT_SOURCE_DIR}>
+      $<BUILD_INTERFACE:${CMAKE_BINARY_DIR}/data>
+      $<$<BOOL:${SO${GUI}_DIRENT_DIR}>:${SO${GUI}_DIRENT_DIR}>
+    PUBLIC
+      ${fltk_INCLUDE_DIRS}
+  )
+  if(WIN32)
+    # a static library: no dllexport/dllimport
+    target_compile_definitions(SoFlInternal PUBLIC SO${GUI}_NOT_DLL)
+    if(MSVC)
+      target_compile_definitions(SoFlInternal PRIVATE _CRT_NONSTDC_NO_DEPRECATE _CRT_SECURE_NO_DEPRECATE _CRT_SECURE_NO_WARNINGS _USE_MATH_DEFINES)
+    endif()
+  endif()
+  target_link_libraries(SoFlInternal PUBLIC Coin::Coin ${SO${GUI}_FLTK_GL_LIBRARIES} ${SO${GUI}_FLTK_LIBRARIES} OpenGL::GL)
+endif()
 
 # Add a target to generate API documentation with Doxygen
 if(SO${GUI}_BUILD_DOCUMENTATION)
@@ -280,8 +363,19 @@ set(INST_HDRS
   "${CMAKE_CURRENT_BINARY_DIR}/Inventor/${Gui}/So${Gui}Cursor.h"
   "${CMAKE_CURRENT_BINARY_DIR}/Inventor/${Gui}/So${Gui}GLWidget.h"
   "${CMAKE_CURRENT_BINARY_DIR}/Inventor/${Gui}/So${Gui}MaterialEditor.h"
+  "${CMAKE_CURRENT_BINARY_DIR}/Inventor/${Gui}/So${Gui}MaterialList.h"
   "${CMAKE_CURRENT_BINARY_DIR}/Inventor/${Gui}/So${Gui}Object.h"
   "${CMAKE_CURRENT_BINARY_DIR}/Inventor/${Gui}/So${Gui}RenderArea.h"
+  Inventor/${Gui}/So${Gui}Clipboard.h
+  Inventor/${Gui}/So${Gui}DirectionalLightEditor.h
+  Inventor/${Gui}/So${Gui}GraphEditor.h
+  Inventor/${Gui}/So${Gui}PrintDialog.h
+  Inventor/${Gui}/So${Gui}Slider.h
+  Inventor/${Gui}/So${Gui}SliderSetBase.h
+  Inventor/${Gui}/So${Gui}SliderSet.h
+  Inventor/${Gui}/So${Gui}LightSliderSet.h
+  Inventor/${Gui}/So${Gui}MaterialSliderSet.h
+  Inventor/${Gui}/So${Gui}TransformSliderSet.h
 )
 
 set(INST_DEVICES_HDRS
@@ -289,12 +383,13 @@ set(INST_DEVICES_HDRS
   "${CMAKE_CURRENT_BINARY_DIR}/Inventor/${Gui}/devices/So${Gui}InputFocus.h"
   "${CMAKE_CURRENT_BINARY_DIR}/Inventor/${Gui}/devices/So${Gui}Keyboard.h"
   "${CMAKE_CURRENT_BINARY_DIR}/Inventor/${Gui}/devices/So${Gui}Mouse.h"
+  "${CMAKE_CURRENT_BINARY_DIR}/Inventor/${Gui}/devices/So${Gui}SpacenavDevice.h"
 )
 
 
 set(INST_EDITORS_HDRS
-  "${CMAKE_CURRENT_BINARY_DIR}/Inventor/${Gui}/editors/So${Gui}ColorEditor.h"
-  "${CMAKE_CURRENT_BINARY_DIR}/Inventor/${Gui}/editors/So${Gui}MaterialEditor.h"
+  "${CMAKE_CURRENT_SOURCE_DIR}/Inventor/${Gui}/editors/So${Gui}ColorEditor.h"
+  "${CMAKE_CURRENT_SOURCE_DIR}/Inventor/${Gui}/editors/So${Gui}MaterialEditor.h"
 )
 
 set(INST_NODES_HDRS
@@ -309,7 +404,7 @@ set(INST_VIEWERS_HDRS
   "${CMAKE_CURRENT_BINARY_DIR}/Inventor/${Gui}/viewers/So${Gui}FullViewer.h"
   "${CMAKE_CURRENT_BINARY_DIR}/Inventor/${Gui}/viewers/So${Gui}PlaneViewer.h"
   "${CMAKE_CURRENT_BINARY_DIR}/Inventor/${Gui}/viewers/So${Gui}Viewer.h"
-  #"${CMAKE_CURRENT_BINARY_DIR}/Inventor/${Gui}/viewers/So${Gui}WalkViewer.h"
+  "${CMAKE_CURRENT_SOURCE_DIR}/Inventor/${Gui}/viewers/So${Gui}WalkViewer.h"
 )
 
 set(INST_WIDGETS_HDRS

@@ -115,19 +115,49 @@ SoFlComponentP::invokeVisibilityCallbacks(SbBool visible)
         cb.first(cb.second, visible);
 }
 
+ShellWindow::~ShellWindow()
+{
+    if (this->owner) this->owner->shellDestroyed();
+}
+
+void
+SoFlComponentP::shellDestroyed()
+{
+    // The base widget is a child of the shell: it goes with it.
+    if (this->widget) {
+        PUBLIC(this)->unregisterWidget(this->widget);
+        this->widget = nullptr;
+    }
+    this->ownshell = nullptr;
+    this->parent = nullptr;
+    this->widgetClosed();
+}
+
 #undef PUBLIC
+
+void
+SoFlComponentP::installCloseCallback(Fl_Window * shell)
+{
+    if (!shell) return;
+    shell->callback(SoFlComponentP::windowCloseCB, this);
+    if (shell != this->closecbwindow) {
+        this->closecbwindow = shell;
+        this->closecbtracker.reset(new Fl_Widget_Tracker(shell));
+    }
+}
 
 bool
 SoFlComponentP::fillsParent() const
 {
-    return this->parent && this->widget &&
-           this->parent != this->widget &&
-           this->parent->children() == 1 &&
-           this->parent->child(0) == this->widget;
+    Fl_Window * parent = this->parentWindow();
+    return parent && this->widget &&
+           parent != this->widget &&
+           parent->children() == 1 &&
+           parent->child(0) == this->widget;
 }
 
 bool
 SoFlComponentP::fillsTopLevelParent() const
 {
-    return this->fillsParent() && this->parent->parent() == nullptr;
+    return this->fillsParent() && this->parentWindow()->parent() == nullptr;
 }

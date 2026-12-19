@@ -85,9 +85,12 @@ SoFlKeyboard::translateEvent(int event) {
     kbdevent->setKey(map->to);
     char printable = map->printable;
     const char * text = Fl::event_text();
+    // The text honours shift and caps lock; control characters (ESC,
+    // Tab, Ctrl+letter...) are not printable.
     if (keypress && text && text[0] && !text[1] &&
-        static_cast<unsigned char>(text[0]) < 0x80)
-        printable = text[0]; // honours shift / caps lock
+        static_cast<unsigned char>(text[0]) >= 0x20 &&
+        static_cast<unsigned char>(text[0]) < 0x7f)
+        printable = text[0];
     kbdevent->setPrintableCharacter(printable);
     kbdevent->setState(keypress ? SoButtonEvent::DOWN : SoButtonEvent::UP);
 

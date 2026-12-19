@@ -30,6 +30,7 @@
  * OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 \**************************************************************************/
 
+#define BOOST_TEST_NO_LIB 1
 #include <boost/test/unit_test.hpp>
 
 #include <Inventor/Fl/SoFl.h>
@@ -41,6 +42,8 @@
 #undef private
 #include <FL/Fl_Window.H>
 #include <FL/Fl_RGB_Image.H>
+#include <FL/Fl_Slider.H>
+#include <FL/Fl_Group.H>
 
 namespace
 {
@@ -56,9 +59,9 @@ namespace
 
 BOOST_AUTO_TEST_SUITE(TestSoFlThumbWheel)
 
-BOOST_AUTO_TEST_CASE(test_wheels_initialization) {
+BOOST_AUTO_TEST_CASE(shouldInitializeTheWheels) {
     auto window = new Fl_Window(WINDOW_WIDTH, WINDOW_HEIGHT,
-        "test_wheels_initialization");
+        "shouldInitializeTheWheels");
 
     auto viewer =
         new SoFlFullViewer(window,
@@ -105,7 +108,7 @@ BOOST_AUTO_TEST_CASE(test_wheels_initialization) {
     delete window;
 }
 
-BOOST_AUTO_TEST_CASE(test_wheels_size_horizontal)
+BOOST_AUTO_TEST_CASE(shouldHaveTheSizeOfAHorizontalWheel)
 {
     auto window = new Fl_Window(WINDOW_WIDTH, WINDOW_HEIGHT,
         "test_wheels_size");
@@ -115,7 +118,7 @@ BOOST_AUTO_TEST_CASE(test_wheels_size_horizontal)
     delete window;
 }
 
-BOOST_AUTO_TEST_CASE(test_wheels_size_vertical)
+BOOST_AUTO_TEST_CASE(shouldHaveTheSizeOfAVerticalWheel)
 {
     auto window = new Fl_Window(THUMBWHEEL_WIDTH, THUMBWHEEL_HEIGHT, "test_wheels_size");
     auto wheel = new SoFlThumbWheel(SoFlThumbWheel::Vertical, SbVec2s(10,10));
@@ -124,7 +127,7 @@ BOOST_AUTO_TEST_CASE(test_wheels_size_vertical)
     delete window;
 }
 
-BOOST_AUTO_TEST_CASE(test_wheels_getPosition_vertical)
+BOOST_AUTO_TEST_CASE(shouldGetThePositionOfAVerticalWheel)
 {
     auto window = new Fl_Window(THUMBWHEEL_WIDTH, THUMBWHEEL_HEIGHT, "test_wheels_size");
     auto wheel = new SoFlThumbWheel(SoFlThumbWheel::Vertical, SbVec2s(10,10));
@@ -141,7 +144,7 @@ BOOST_AUTO_TEST_CASE(test_wheels_getPosition_vertical)
     delete window;
 }
 
-BOOST_AUTO_TEST_CASE(test_wheels_getPosition_horizontal)
+BOOST_AUTO_TEST_CASE(shouldGetThePositionOfAHorizontalWheel)
 {
     auto window = new Fl_Window(THUMBWHEEL_WIDTH, THUMBWHEEL_HEIGHT, "test_wheels_size");
     auto wheel = new SoFlThumbWheel(SoFlThumbWheel::Horizontal, SbVec2s(10,10));
@@ -161,7 +164,41 @@ BOOST_AUTO_TEST_CASE(test_wheels_getPosition_horizontal)
 
 
 
-BOOST_AUTO_TEST_CASE(test_wheels_pixels_are_opaque_gray)
+namespace
+{
+    // The value of wheel after a mouse wheel step (dx, dy) over it.
+    float valueAfterScroll(SoFlThumbWheel::Orientation orientation, int dx, int dy)
+    {
+        auto wheel = new SoFlThumbWheel(orientation, SbVec2s(0, 0));
+        Fl::e_dx = dx;
+        Fl::e_dy = dy;
+        wheel->handle(FL_MOUSEWHEEL);
+        Fl::e_dx = Fl::e_dy = 0;
+        const float value = wheel->value();
+        delete wheel;
+        return value;
+    }
+}
+
+// A common mouse has only the vertical scroll: it turns the horizontal
+// wheels too (RotY of the examiner viewer), up increasing the value.
+BOOST_AUTO_TEST_CASE(shouldTurnEveryWheelWithTheVerticalScroll)
+{
+    BOOST_CHECK_GT(valueAfterScroll(SoFlThumbWheel::Vertical, 0, -1), 0.0f);
+    BOOST_CHECK_LT(valueAfterScroll(SoFlThumbWheel::Vertical, 0, 1), 0.0f);
+    BOOST_CHECK_GT(valueAfterScroll(SoFlThumbWheel::Horizontal, 0, -1), 0.0f);
+    BOOST_CHECK_LT(valueAfterScroll(SoFlThumbWheel::Horizontal, 0, 1), 0.0f);
+}
+
+// The horizontal scroll turns a horizontal wheel, right increasing it, and
+// wins over the vertical scroll.
+BOOST_AUTO_TEST_CASE(shouldTurnOnlyHorizontalWheelsWithTheHorizontalScroll)
+{
+    BOOST_CHECK_GT(valueAfterScroll(SoFlThumbWheel::Horizontal, 1, 0), 0.0f);
+    BOOST_CHECK_LT(valueAfterScroll(SoFlThumbWheel::Horizontal, -1, 0), 0.0f);
+    BOOST_CHECK_GT(valueAfterScroll(SoFlThumbWheel::Horizontal, 1, 1), 0.0f);
+}
+BOOST_AUTO_TEST_CASE(shouldDrawOpaqueGrayPixels)
 {
     // FLTK reads RGBA bytes: the wheel bitmap must be gray (R == G == B)
     // and opaque, otherwise the wheel is drawn with a wrong color.
@@ -187,7 +224,7 @@ BOOST_AUTO_TEST_CASE(test_wheels_pixels_are_opaque_gray)
     delete window;
 }
 
-BOOST_AUTO_TEST_CASE(test_wheels_orientation_change_rebuilds_pixmaps)
+BOOST_AUTO_TEST_CASE(shouldRebuildThePixmapsWhenTheOrientationChanges)
 {
     auto window = new Fl_Window(THUMBWHEEL_WIDTH, THUMBWHEEL_HEIGHT, "test_wheels_orientation");
     auto wheel = new SoFlThumbWheel(SbVec2s(0,0));
@@ -205,7 +242,7 @@ BOOST_AUTO_TEST_CASE(test_wheels_orientation_change_rebuilds_pixmaps)
     delete window;
 }
 
-BOOST_AUTO_TEST_CASE(test_wheels_value_and_boundary)
+BOOST_AUTO_TEST_CASE(shouldKeepValueAndBoundaryHandling)
 {
     auto window = new Fl_Window(THUMBWHEEL_WIDTH, THUMBWHEEL_HEIGHT, "test_wheels_value");
     auto wheel = new SoFlThumbWheel(SoFlThumbWheel::Horizontal, SbVec2s(0,0));
@@ -219,6 +256,74 @@ BOOST_AUTO_TEST_CASE(test_wheels_value_and_boundary)
     BOOST_CHECK(!wheel->isEnabled());
     wheel->setEnabled(true);
     BOOST_CHECK(wheel->isEnabled());
+    delete wheel;
+    delete window;
+}
+
+
+// The mouse wheel over a wheel must behave as a drag: a press, a move and
+// a release on the bound SoFlFullViewer callbacks, with the value changed
+// towards the scrolling direction. Sent as FL_MOUSEWHEEL through handle().
+BOOST_AUTO_TEST_CASE(shouldTurnWithTheMouseWheel)
+{
+    auto window = new Fl_Window(THUMBWHEEL_WIDTH, THUMBWHEEL_HEIGHT,
+                                "test_wheels_mouse_wheel");
+    auto wheel = new SoFlThumbWheel(SoFlThumbWheel::Vertical, SbVec2s(0,0));
+    wheel->initWheel(THUMBWHEEL_PIXMAP_WIDTH, THUMBWHEEL_PIXMAP_HEIGHT);
+
+    const float start = wheel->value();
+    const float delta = 0.5f;
+
+    // Deliver FL_MOUSEWHEEL through the widget's own event handling: this
+    // is the path a real mouse wheel takes through the FLTK event loop.
+    Fl::e_dy = 1;                      // one step: wheel scrolled down
+    const int handled = wheel->handle(FL_MOUSEWHEEL);
+    BOOST_CHECK(handled != 0);         // the wheel claims the event
+
+    // The value must have changed, in the direction of the scroll (down:
+    // value decreases, as a drag of a few pixels towards the middle).
+    const float after_down = wheel->value();
+    BOOST_CHECK(after_down != start);
+    BOOST_CHECK_LT(after_down, start);
+
+    // Scrolling up moves the value back up.
+    Fl::e_dy = -1;
+    BOOST_CHECK(wheel->handle(FL_MOUSEWHEEL) != 0);
+    const float after_up = wheel->value();
+    BOOST_CHECK_GT(after_up, after_down);
+
+    // A zero-length scroll (dy == 0) is a no-op for the value.
+    const float before_zero = wheel->value();
+    Fl::e_dy = 0;
+    BOOST_CHECK(wheel->handle(FL_MOUSEWHEEL) != 0);   // consumed, nothing happens
+    BOOST_CHECK_EQUAL(wheel->value(), before_zero);
+
+    (void)delta;
+    delete wheel;
+    delete window;
+}
+
+// The horizontal wheel follows the horizontal wheel deltas.
+BOOST_AUTO_TEST_CASE(shouldTurnWithTheHorizontalMouseWheel)
+{
+    auto window = new Fl_Window(THUMBWHEEL_WIDTH, THUMBWHEEL_HEIGHT,
+                                "test_wheels_mouse_wheel_h");
+    auto wheel = new SoFlThumbWheel(SoFlThumbWheel::Horizontal, SbVec2s(0,0));
+    wheel->initWheel(THUMBWHEEL_PIXMAP_WIDTH, THUMBWHEEL_PIXMAP_HEIGHT);
+
+    const float start = wheel->value();
+    Fl::e_dx = 1;   // horizontal delta: value increases (drag to the right)
+    BOOST_CHECK(wheel->handle(FL_MOUSEWHEEL) != 0);
+    BOOST_CHECK_GT(wheel->value(), start);
+
+    // While dragging (state != Idle) a wheel event is ignored.
+    Fl::e_dy = 1;
+    wheel->handle(FL_PUSH);            // enters Dragging
+    const float dragging_value = wheel->value();
+    BOOST_CHECK(wheel->handle(FL_MOUSEWHEEL) != 0); // consumed but no-op
+    BOOST_CHECK_EQUAL(wheel->value(), dragging_value);
+    wheel->handle(FL_RELEASE);         // back to Idle
+
     delete wheel;
     delete window;
 }

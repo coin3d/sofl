@@ -39,6 +39,7 @@
 
 #include <FL/Fl_Menu_Item.H>
 #include <cstring>
+#include <string>
 #include <vector>
 
 BOOST_AUTO_TEST_SUITE(TestFlNativePopupMenu)
@@ -116,6 +117,63 @@ BOOST_AUTO_TEST_CASE(radioGroupItems) {
     BOOST_CHECK(items[1].radio());
     BOOST_CHECK(items[0].value() == 0);
     BOOST_CHECK(items[1].value() != 0);
+}
+
+// Building, changing and deleting a menu with its submenus: a detached
+// submenu or item must be deleted too, an attached one only once.
+BOOST_AUTO_TEST_CASE(popupMenuLifeCycle) {
+    FlNativePopupMenu * menu = new FlNativePopupMenu;
+
+    const int root = menu->newMenu("root", 0);
+    const int sub = menu->newMenu("sub");
+    const int sub2 = menu->newMenu("sub2");
+
+    const int item1 = menu->newMenuItem("item1");
+    const int item2 = menu->newMenuItem("item2");
+    const int item3 = menu->newMenuItem("item3");
+
+    // submenus appended and inserted at a position
+    menu->addMenu(root, sub);
+    menu->addMenu(root, sub2, 0);
+
+    // separators appended (default position) and inserted
+    menu->addMenuItem(root, item1);
+    menu->addSeparator(root);
+    menu->addSeparator(root, 1);
+    menu->addMenuItem(sub, item2);
+    menu->addMenuItem(sub2, item3);
+
+    // items are not marked unless requested
+    BOOST_CHECK(!menu->getMenuItemMarked(item1));
+    menu->setMenuItemMarked(item1, TRUE);
+    BOOST_CHECK(menu->getMenuItemMarked(item1));
+    menu->setMenuItemMarked(item1, FALSE);
+    BOOST_CHECK(!menu->getMenuItemMarked(item1));
+
+    // enabling does not change the mark
+    BOOST_CHECK(menu->getMenuItemEnabled(item2));
+    menu->setMenuItemEnabled(item2, FALSE);
+    BOOST_CHECK(!menu->getMenuItemEnabled(item2));
+    BOOST_CHECK(!menu->getMenuItemMarked(item2));
+    menu->setMenuItemEnabled(item2, TRUE);
+    BOOST_CHECK(menu->getMenuItemEnabled(item2));
+
+    // titles
+    menu->setMenuItemTitle(item1, "first");
+    BOOST_CHECK_EQUAL(std::string(menu->getMenuItemTitle(item1)), "first");
+    menu->setMenuTitle(sub, "submenu");
+    BOOST_CHECK_EQUAL(std::string(menu->getMenuTitle(sub)), "submenu");
+
+    // detach and attach again
+    menu->removeMenuItem(item1);
+    menu->addMenuItem(root, item1);
+    menu->removeMenu(sub2);
+    menu->addMenu(root, sub2);
+    // a detached submenu must be deleted too
+    menu->removeMenu(sub);
+
+    // must not double delete the attached submenus
+    delete menu;
 }
 
 BOOST_AUTO_TEST_SUITE_END()

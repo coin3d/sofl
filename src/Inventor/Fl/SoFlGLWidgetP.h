@@ -37,6 +37,7 @@
 
 #include <Inventor/SbVec2s.h>
 
+#include <FL/Fl.H>
 #include <FL/Fl_Window.H>
 
 class SoFlGLArea;
@@ -68,9 +69,17 @@ public:
     // buffers itself after draw(), so glSwapBuffers() must not swap again.
     bool indraw{false};
 
+    // Reset by glAreaDeleted(): the application can delete the window
+    // that contains the GL area before the component.
     Fl_Window * currentglwidget{};
     SoFlGLArea * currentglarea{};
     Fl_Window * glparent{};
+    // SoAny::registerGLContext() was called (with the GL area): kept when
+    // the application deletes the area, unregistered by ~SoFlGLWidget.
+    bool glcontextregistered{false};
+
+    // Called by ~SoFlGLArea: the GL area is gone.
+    void glAreaDeleted();
 
     int borderthickness{0};
 

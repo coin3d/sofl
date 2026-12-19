@@ -1,0 +1,62 @@
+# LeakSanitizer suppressions for the tests (SOFL_SANITIZE_ADDRESS=ON).
+#
+# Only third-party libraries are suppressed: process-wide caches and
+# objects that they allocate once and never free (font configuration and
+# cache, X11/Wayland connections, OpenGL drivers). A leak with a SoFl
+# frame below one of these libraries is still hidden: check new reports
+# without this file when in doubt.
+leak:libfontconfig.so
+leak:libexpat.so
+leak:libfreetype.so
+leak:libpango-1.0.so
+leak:libpangoft2-1.0.so
+leak:libpangocairo-1.0.so
+leak:libcairo.so
+leak:libharfbuzz.so
+leak:libglib-2.0.so
+leak:libgobject-2.0.so
+leak:libgio-2.0.so
+leak:libdbus
+leak:libX11.so
+leak:libXft.so
+leak:libXrender.so
+leak:libXcursor.so
+leak:libxkbcommon.so
+leak:libwayland-client.so
+leak:libdecor
+leak:libGLX
+leak:libGL.so
+leak:libEGL
+leak:libgallium
+leak:libLLVM
+
+# Coin: the bookkeeping of the display lists of a render cache is freed
+# only when its GL context is current again, which never happens after
+# the GL area is destroyed (the GL objects themselves are freed by the
+# driver with the context). 40 bytes for each destroyed GL area.
+leak:SoGLRenderCache::open
+# Coin 4.0: the per-context GL glue (cc_glglue_instance) is never freed,
+# SoContextHandler::destructingContext() only removes it from its
+# dictionary (BUGS.txt). With the offscreen rendering of SoFl
+# (SoFlOffscreen.cpp) one more instance per SoOffscreenRenderer context.
+leak:cc_glglue_instance
+# sogui (src/Inventor/Fl/common/nodes/SceneTexture2.cpp.in): the destructor
+# of SoGuiSceneTexture2 does not delete its private data (40 bytes per
+# node). To be fixed upstream in coin3d/sogui.
+leak:SoGuiSceneTexture2::SoGuiSceneTexture2
+# sogui (src/Inventor/Fl/common/nodes/ColorEditor.cpp.in): the private part
+# of SoGuiColorEditor does not unref its scene (sliders, textures, sensors).
+# SoFlColorEditor creates the node only for getEditor() (material editor).
+# To be fixed upstream in coin3d/sogui.
+leak:SoGuiColorEditor::SoGuiColorEditor
+# sogui (src/Inventor/Fl/common/nodes/MaterialEditor.cpp.in): the private
+# part of SoGuiMaterialEditor deletes only one of its sensors (the others
+# stay allocated, and a scheduled one would run on the deleted node:
+# SoFlMaterialEditor processes the delay queue before it unrefs the node).
+# SoFlMaterialEditor creates the node only for getEditor(). To be fixed
+# upstream in coin3d/sogui.
+leak:SoGuiMaterialEditor::SoGuiMaterialEditor
+# Coin 4.0: the display list of a texture (SoGLImage) is freed only when
+# its GL context is destroyed, which Coin never sees for a context of
+# FLTK (TestSoFlOffscreen draws a SoGuiSceneTexture2 on screen).
+leak:SoGLImageP::createGLDisplayList
