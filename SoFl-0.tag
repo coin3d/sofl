@@ -3736,6 +3736,10 @@
     <filename>namespaceanonymous__namespace_02SoFlComponent_8cpp_03.html</filename>
   </compound>
   <compound kind="namespace">
+    <name>anonymous_namespace{SoFlDevice.cpp}</name>
+    <filename>namespaceanonymous__namespace_02SoFlDevice_8cpp_03.html</filename>
+  </compound>
+  <compound kind="namespace">
     <name>anonymous_namespace{SoFlMouse.cpp}</name>
     <filename>namespaceanonymous__namespace_02SoFlMouse_8cpp_03.html</filename>
   </compound>
