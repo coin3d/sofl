@@ -48,7 +48,7 @@ SOFL_OBJECT_ABSTRACT_SOURCE(SoFlGLWidget);
 #define PRIVATE(obj) ((obj)->pimpl)
 #define PUBLIC(obj) ((obj)->pub)
 
-SoFlGLWidget::SoFlGLWidget(Fl_Window *const parent,
+SoFlGLWidget::SoFlGLWidget(Fl_Widget *const parent,
                            const char *const name,
                            const SbBool embed,
                            const int glmodes,
@@ -65,8 +65,8 @@ SoFlGLWidget::SoFlGLWidget(Fl_Window *const parent,
     }
 
     this->setClassName("SoFlGLWidget");
-    Fl_Window *parent_widget = this->getParentWidget();
-    Fl_Window *widget = this->buildWidget(parent_widget);
+    Fl_Widget *parent_widget = this->getParentWidget();
+    Fl_Widget *widget = this->buildWidget(parent_widget);
     this->setBaseWidget(widget);
 }
 
@@ -298,19 +298,19 @@ SoFlGLWidget::getSampleBuffers() const
     return (PRIVATE(this)->gl_attributes & FL_MULTISAMPLE) ? PRIVATE(this)->numsamples : 0;
 }
 
-Fl_Window *
+Fl_Widget *
 SoFlGLWidget::getGLWidget() const
 {
     return (PRIVATE(this)->currentglwidget);
 }
 
-Fl_Window *
+Fl_Widget *
 SoFlGLWidget::getNormalWidget() const
 {
     return (PRIVATE(this)->currentglwidget);
 }
 
-Fl_Window *
+Fl_Widget *
 SoFlGLWidget::getOverlayWidget() const
 {
     return (nullptr);
@@ -342,8 +342,8 @@ SoFlGLWidget::processEvent(int /*event*/)
     // expose events are handled by SoFlGLArea.
 }
 
-Fl_Window *
-SoFlGLWidget::buildWidget(Fl_Window *parent)
+Fl_Widget *
+SoFlGLWidget::buildWidget(Fl_Widget *parent)
 {
     assert(parent != nullptr && "parent can not be null");
     PRIVATE(this)->glparent = parent;
@@ -380,7 +380,7 @@ SoFlGLWidget::sizeChanged(const SbVec2s & /*size*/)
 }
 
 void
-SoFlGLWidget::widgetChanged(Fl_Window *w)
+SoFlGLWidget::widgetChanged(Fl_Widget *w)
 {
     if (w) w->redraw();
 }

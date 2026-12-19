@@ -77,7 +77,7 @@ struct ScrollView {
 // A render area that keeps the scroll position when it is resized.
 class ScrollRenderArea : public SoFlRenderArea {
 public:
-  ScrollRenderArea(Fl_Window * parent, ScrollView * view)
+  ScrollRenderArea(Fl_Widget * parent, ScrollView * view)
     : SoFlRenderArea(parent), view(view) {}
 
 protected:

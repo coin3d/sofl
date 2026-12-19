@@ -64,7 +64,7 @@ public:
         EVERYTHING =    0x07
     };
 
-    SoFlGraphEditor(Fl_Window* const parent = (Fl_Window *) NULL,
+    SoFlGraphEditor(Fl_Widget* const parent = (Fl_Widget *) NULL,
                     const char * const name = (char *) NULL,
                     const SbBool embed = TRUE,
                     const int parts = EVERYTHING);
@@ -74,13 +74,13 @@ public:
     SoNode * getSceneGraph(void) const;
 
 protected:
-    SoFlGraphEditor(Fl_Window* const parent, const char * const name,
+    SoFlGraphEditor(Fl_Widget* const parent, const char * const name,
                     const SbBool embed, const int parts, const SbBool build);
 
-    Fl_Window* buildWidget(Fl_Window* parent);
-    virtual Fl_Window* buildMenuBarWidget(Fl_Group* parent);
-    virtual Fl_Window* buildGraphEditorWidget(Fl_Group* parent);
-    virtual Fl_Window* buildStatusBarWidget(Fl_Group* parent);
+    Fl_Widget* buildWidget(Fl_Widget* parent);
+    virtual Fl_Widget* buildMenuBarWidget(Fl_Group* parent);
+    virtual Fl_Widget* buildGraphEditorWidget(Fl_Group* parent);
+    virtual Fl_Widget* buildStatusBarWidget(Fl_Group* parent);
     virtual void sizeChanged(const SbVec2s & size);
 
     virtual void buildSceneGraphTree(void);
@@ -112,10 +112,10 @@ protected:
     Fl_Input * fieldvalue;          // value of the selected field
     Fl_Box * statusmessage;         // message line (STATUSBAR)
     Fl_Box * fieldlabel;            // label of the selected field
-    Fl_Window* editorbase;          // the Fl_Flex built by buildWidget
-    Fl_Window* menubar;             // the "File" menu bar (MENUBAR)
-    Fl_Window* grapheditor;         // tree + field editor (GRAPHEDITOR)
-    Fl_Window* statusbar;           // status bar (STATUSBAR)
+    Fl_Widget* editorbase;          // the Fl_Flex built by buildWidget
+    Fl_Widget* menubar;             // the "File" menu bar (MENUBAR)
+    Fl_Widget* grapheditor;         // tree + field editor (GRAPHEDITOR)
+    Fl_Widget* statusbar;           // status bar (STATUSBAR)
 
 private:
     void constructor(const SbBool build, const int parts);

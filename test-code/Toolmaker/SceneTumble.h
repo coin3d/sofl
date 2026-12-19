@@ -40,7 +40,7 @@
  *
  *  Header file for "SceneTumble" component.
  *
- *  SoFl port: Widget becomes Fl_Window*, the Motif scale an Fl_Hor_Slider.
+ *  SoFl port: Widget becomes Fl_Widget*, the Motif scale an Fl_Hor_Slider.
  *------------------------------------------------------------*/
 
 #ifndef _SCENE_TUMBLE_
@@ -63,7 +63,7 @@ class SceneTumble : public SoFlRenderArea {
 
    // Constructor for public consumption
    SceneTumble(
-      Fl_Window *parent = NULL,
+      Fl_Widget *parent = NULL,
       const char *name = NULL,
       SbBool buildInsideParent = TRUE);
    ~SceneTumble();
@@ -80,12 +80,12 @@ class SceneTumble : public SoFlRenderArea {
    // widget built right away (i.e. the subclass wants to create
    // a container widget first.)
    SceneTumble(
-      Fl_Window *parent,
+      Fl_Widget *parent,
       const char *name,
       SbBool buildInsideParent,
       SbBool buildNow);
 
-   Fl_Window *buildWidget(Fl_Window *parent);
+   Fl_Widget *buildWidget(Fl_Widget *parent);
 
    void doTumbleAnimation();
    void setSpeed(int s) { speed = s; }

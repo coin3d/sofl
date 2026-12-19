@@ -128,7 +128,7 @@ SOFL_OBJECT_SOURCE(SoFlGraphEditor);
 /*!
   Public constructor. \a parts is a combination of BuildFlag values.
 */
-SoFlGraphEditor::SoFlGraphEditor(Fl_Window* const parent,
+SoFlGraphEditor::SoFlGraphEditor(Fl_Widget* const parent,
                                  const char * const name,
                                  const SbBool embed,
                                  const int parts)
@@ -139,7 +139,7 @@ SoFlGraphEditor::SoFlGraphEditor(Fl_Window* const parent,
 /*!
   Protected constructor: with \a build FALSE the widget is not built.
 */
-SoFlGraphEditor::SoFlGraphEditor(Fl_Window* const parent,
+SoFlGraphEditor::SoFlGraphEditor(Fl_Widget* const parent,
                                  const char * const name,
                                  const SbBool embed,
                                  const int parts,
@@ -168,7 +168,7 @@ SoFlGraphEditor::constructor(const SbBool build,
     this->setClassName("SoFlGraphEditor");
 
     if (! build) return;
-    Fl_Window* editor = this->buildWidget(this->getParentWidget());
+    Fl_Widget* editor = this->buildWidget(this->getParentWidget());
     this->setBaseWidget(editor);
     this->setSize(SbVec2s(350, 450));
 }
@@ -352,8 +352,8 @@ SoFlGraphEditor::writeSceneGraph(const char * filename) {
   the graph editor taking all remaining space and a fixed-height status
   bar.
 */
-Fl_Window*
-SoFlGraphEditor::buildWidget(Fl_Window* parent) {
+Fl_Widget*
+SoFlGraphEditor::buildWidget(Fl_Widget* parent) {
     Fl_Group* current = Fl_Group::current();
     Fl_Group::current(NULL);
     Fl_Flex* base = new Fl_Flex(0, 0, parent->w(), parent->h(), Fl_Flex::COLUMN);
@@ -374,19 +374,19 @@ SoFlGraphEditor::buildWidget(Fl_Window* parent) {
     Fl_Group::current(current);
     SoFlInternal::addToParent(parent, base);
     base->set_visible();
-    this->editorbase = (Fl_Window *) base;
+    this->editorbase = base;
     return this->editorbase;
 }
 
 /*!
   Builds the menu bar: a "File" menu with "Save..." and "Close".
 */
-Fl_Window*
+Fl_Widget*
 SoFlGraphEditor::buildMenuBarWidget(Fl_Group* parent) {
     Fl_Menu_Bar* bar = new Fl_Menu_Bar(0, 0, parent->w(), kMenubarHeight);
     bar->add("File/Save...", FL_CTRL + 's', SoFlGraphEditor::menuCB, this);
     bar->add("File/Close", FL_CTRL + 'q', SoFlGraphEditor::menuCB, this);
-    this->menubar = (Fl_Window *) bar;
+    this->menubar = bar;
     return this->menubar;
 }
 
@@ -394,7 +394,7 @@ SoFlGraphEditor::buildMenuBarWidget(Fl_Group* parent) {
   Builds the graph editor: the tree of the scene graph and, below it, the
   editor of the selected field.
 */
-Fl_Window*
+Fl_Widget*
 SoFlGraphEditor::buildGraphEditorWidget(Fl_Group* parent) {
     Fl_Flex* panel = new Fl_Flex(0, 0, parent->w(), parent->h(), Fl_Flex::COLUMN);
     panel->begin();
@@ -432,19 +432,19 @@ SoFlGraphEditor::buildGraphEditorWidget(Fl_Group* parent) {
     panel->end();
     this->fieldvalue->deactivate();
     set->deactivate();
-    this->grapheditor = (Fl_Window *) panel;
+    this->grapheditor = panel;
     return this->grapheditor;
 }
 
 /*!
   Builds the status bar.
 */
-Fl_Window*
+Fl_Widget*
 SoFlGraphEditor::buildStatusBarWidget(Fl_Group* parent) {
     Fl_Box* bar = new Fl_Box(FL_FLAT_BOX, 0, 0, parent->w(), kStatusbarHeight, "");
     bar->align(FL_ALIGN_LEFT | FL_ALIGN_INSIDE | FL_ALIGN_CLIP);
     this->statusmessage = bar;
-    this->statusbar = (Fl_Window *) bar;
+    this->statusbar = bar;
     return this->statusbar;
 }
 

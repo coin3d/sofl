@@ -60,7 +60,7 @@ material_cb(void * closure, const SoMaterial * material)
 int
 main(int argc, char ** argv)
 {
-  Fl_Window * window = SoFl::init(argv[0]);
+  Fl_Widget * window = SoFl::init(argv[0]);
 
   SoSeparator * root = new SoSeparator;
   root->ref();

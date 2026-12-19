@@ -76,7 +76,7 @@ SoFlExaminerViewerP::constructor(const SbBool build) {
     PUBLIC(this)->setBottomWheelString("RotY");
 
     if (build) {
-        Fl_Window *widget = PUBLIC(this)->buildWidget(PUBLIC(this)->getParentWidget());
+        Fl_Widget *widget = PUBLIC(this)->buildWidget(PUBLIC(this)->getParentWidget());
         PUBLIC(this)->setBaseWidget(widget);
         // Default size of a top-level examiner viewer; an embedded viewer
         // fills its parent.

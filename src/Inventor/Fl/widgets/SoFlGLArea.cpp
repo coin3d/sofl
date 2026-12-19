@@ -72,7 +72,7 @@ SoFlGLArea::isRealized() const
 
 #include "sofldefs.h"
 
-SoFlGLArea::SoFlGLArea(Fl_Window *parent,
+SoFlGLArea::SoFlGLArea(Fl_Widget *parent,
                        SoFlGLWidgetP *parentW,
                        Fl_Mode attributes)
     : Fl_Gl_Window(0,
@@ -181,7 +181,7 @@ SoFlGLArea::deferredRedrawCB(void * closure)
 {
     auto * area = static_cast<SoFlGLArea *>(closure);
     area->redraw();
-    if (Fl_Window * parent = area->window())
+    if (Fl_Widget * parent = area->window())
         parent->redraw();
 }
 

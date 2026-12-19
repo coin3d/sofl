@@ -285,7 +285,7 @@ SoFlGLWidgetP::applyGLMode()
 }
 
 void
-SoFlGLWidgetP::eventHandler(Fl_Window * /*widget*/, void *closure, int event, bool *)
+SoFlGLWidgetP::eventHandler(Fl_Widget * /*widget*/, void *closure, int event, bool *)
 {
     // closure: the render area (a SoFlGLWidget) given to
     // SoFlDevice::enable() by SoFlRenderArea::registerDevice() and

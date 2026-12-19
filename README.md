@@ -142,7 +142,7 @@ A minimal program displaying a red cone with a trackball manipulator:
 
 int main(int, char** argv)
 {
-    Fl_Window* window = SoFl::init(argv[0]);
+    Fl_Widget* window = SoFl::init(argv[0]);
     if (!window) return 1;
 
     SoSeparator* root = new SoSeparator;

@@ -76,9 +76,9 @@ public:
 
     // Reset by glAreaDeleted(): the application can delete the window
     // that contains the GL area before the component.
-    Fl_Window * currentglwidget{};
+    Fl_Widget * currentglwidget{};
     SoFlGLArea * currentglarea{};
-    Fl_Window * glparent{};
+    Fl_Widget * glparent{};
     // SoAny::registerGLContext() was called (with the GL area): kept when
     // the application deletes the area, unregistered by ~SoFlGLWidget.
     bool glcontextregistered{false};
@@ -99,7 +99,7 @@ public:
     void onKey(int);
 
     // Required by the common code
-    static void eventHandler(Fl_Window*, void*, int, bool*);
+    static void eventHandler(Fl_Widget*, void*, int, bool*);
 
 protected:
     virtual SbBool isDirectRendering(void);

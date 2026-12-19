@@ -153,7 +153,7 @@ makeButton(Fl_Button* button, Fl_Image* image, Fl_Callback* cb,
 
 } // namespace
 
-SoFlFullViewer::SoFlFullViewer(Fl_Window* parent,
+SoFlFullViewer::SoFlFullViewer(Fl_Widget* parent,
                                const char* name,
                                SbBool embed,
                                BuildFlag buildFlag,
@@ -199,7 +199,7 @@ SoFlFullViewer::SoFlFullViewer(Fl_Window* parent,
     if (!build) return;
 
     this->setClassName("SoFlFullViewer");
-    Fl_Window* viewer = this->buildWidget(this->getParentWidget());
+    Fl_Widget* viewer = this->buildWidget(this->getParentWidget());
     this->setBaseWidget(viewer);
 }
 
@@ -228,8 +228,8 @@ SoFlFullViewer::~SoFlFullViewer()
     delete this->prefmenu;
 }
 
-Fl_Window*
-SoFlFullViewer::buildWidget(Fl_Window* parent)
+Fl_Widget*
+SoFlFullViewer::buildWidget(Fl_Widget* parent)
 {
     // This will build the main view widgets, along with the decorations
     // widgets and popup menu if they are enabled.
@@ -249,7 +249,8 @@ SoFlFullViewer::buildWidget(Fl_Window* parent)
 
     this->registerWidget(container);
 
-    PRIVATE(this)->canvas = inherited::buildWidget(container);
+    // The GL area is a window (Fl_Gl_Window).
+    PRIVATE(this)->canvas = inherited::buildWidget(container)->as_window();
 
     this->buildDecoration(container);
     PRIVATE(this)->showDecorationWidgets(PRIVATE(this)->decorations);
@@ -307,20 +308,20 @@ SoFlFullViewer::isPopupMenuEnabled() const
     return (PRIVATE(this)->menuenabled);
 }
 
-Fl_Window*
+Fl_Widget*
 SoFlFullViewer::getAppPushButtonParent() const
 {
     return (PRIVATE(this)->viewerwidget);
 }
 
 void
-SoFlFullViewer::addAppPushButton(Fl_Window* newButton)
+SoFlFullViewer::addAppPushButton(Fl_Widget* newButton)
 {
     this->insertAppPushButton(newButton, this->lengthAppPushButton());
 }
 
 void
-SoFlFullViewer::insertAppPushButton(Fl_Window* newButton, int index)
+SoFlFullViewer::insertAppPushButton(Fl_Widget* newButton, int index)
 {
     if (!newButton) return;
     auto & buttons = PRIVATE(this)->appbuttons;
@@ -334,7 +335,7 @@ SoFlFullViewer::insertAppPushButton(Fl_Window* newButton, int index)
 }
 
 void
-SoFlFullViewer::removeAppPushButton(Fl_Window* oldButton)
+SoFlFullViewer::removeAppPushButton(Fl_Widget* oldButton)
 {
     auto & buttons = PRIVATE(this)->appbuttons;
     for (auto it = buttons.begin(); it != buttons.end(); ++it) {
@@ -350,7 +351,7 @@ SoFlFullViewer::removeAppPushButton(Fl_Window* oldButton)
 }
 
 int
-SoFlFullViewer::findAppPushButton(Fl_Window* oldButton) const
+SoFlFullViewer::findAppPushButton(Fl_Widget* oldButton) const
 {
     const auto & buttons = PRIVATE(this)->appbuttons;
     for (size_t i = 0; i < buttons.size(); ++i)
@@ -364,7 +365,7 @@ SoFlFullViewer::lengthAppPushButton() const
     return static_cast<int>(PRIVATE(this)->appbuttons.size());
 }
 
-Fl_Window*
+Fl_Widget*
 SoFlFullViewer::getRenderAreaWidget() const
 {
     return (PRIVATE(this)->canvas);
@@ -388,7 +389,7 @@ SoFlFullViewer::setViewing(SbBool enable)
 }
 
 void
-SoFlFullViewer::buildDecoration(Fl_Window* parent) {
+SoFlFullViewer::buildDecoration(Fl_Widget* parent) {
 
     this->leftDecoration = this->buildLeftTrim(parent);
     this->bottomDecoration = this->buildBottomTrim(parent);
@@ -398,8 +399,8 @@ SoFlFullViewer::buildDecoration(Fl_Window* parent) {
     PRIVATE(this)->initThumbWheelEvent();
 }
 
-Fl_Window*
-SoFlFullViewer::buildLeftTrim(Fl_Window* parent)
+Fl_Widget*
+SoFlFullViewer::buildLeftTrim(Fl_Widget* parent)
 {
     auto t = new SoFlThumbWheel(SoFlThumbWheel::Vertical, SbVec2s(0,0));
     t->setRangeBoundaryHandling(SoFlThumbWheel::ACCUMULATE);
@@ -409,8 +410,8 @@ SoFlFullViewer::buildLeftTrim(Fl_Window* parent)
     return t;
 }
 
-Fl_Window*
-SoFlFullViewer::buildBottomTrim(Fl_Window* parent)
+Fl_Widget*
+SoFlFullViewer::buildBottomTrim(Fl_Widget* parent)
 {
     auto t = new SoFlThumbWheel(SoFlThumbWheel::Horizontal, SbVec2s(0,0));
     t->setRangeBoundaryHandling(SoFlThumbWheel::ACCUMULATE);
@@ -420,8 +421,8 @@ SoFlFullViewer::buildBottomTrim(Fl_Window* parent)
     return t;
 }
 
-Fl_Window*
-SoFlFullViewer::buildRightTrim(Fl_Window* parent)
+Fl_Widget*
+SoFlFullViewer::buildRightTrim(Fl_Widget* parent)
 {
     auto t = new SoFlThumbWheel(SoFlThumbWheel::Vertical, SbVec2s(0,0));
     t->setRangeBoundaryHandling(SoFlThumbWheel::ACCUMULATE);
@@ -431,23 +432,26 @@ SoFlFullViewer::buildRightTrim(Fl_Window* parent)
     return t;
 }
 
-Fl_Window*
-SoFlFullViewer::buildAppButtons(Fl_Window* parent)
+Fl_Widget*
+SoFlFullViewer::buildAppButtons(Fl_Widget* parent)
 {
     // The application buttons are laid out in the left trim of the
     // viewer container (see SoFlFullViewerP::layout()).
     return (parent);
 }
 
-Fl_Window*
-SoFlFullViewer::buildViewerButtons(Fl_Window* parent)
+Fl_Widget*
+SoFlFullViewer::buildViewerButtons(Fl_Widget* parent)
 {
     if (!parent) return nullptr;
 
+    Fl_Group* group = parent->as_group();
+    if (!group) return nullptr;
+
     Fl_Group* current = Fl_Group::current();
-    parent->begin();
+    group->begin();
     this->createViewerButtons(parent, &PRIVATE(this)->viewerbuttons);
-    parent->end();
+    group->end();
     Fl_Group::current(current);
 
     PRIVATE(this)->updateViewerButtons();
@@ -456,7 +460,7 @@ SoFlFullViewer::buildViewerButtons(Fl_Window* parent)
 }
 
 void
-SoFlFullViewer::createViewerButtons(Fl_Window* parent,
+SoFlFullViewer::createViewerButtons(Fl_Widget* parent,
                                     SbPList* button_list)
 {
     if (!parent || !button_list) return;
@@ -516,8 +520,8 @@ SoFlFullViewer::openPopupMenu(const SbVec2s position)
 
     // position is in pixels with origin in the lower left corner of
     // the GL canvas; FLTK wants units relative to the window.
-    Fl_Window* gl = this->getGLWidget();
-    const float scale = SoFlInternal::pixelsPerUnit(gl);
+    Fl_Widget* gl = this->getGLWidget();
+    const float scale = SoFlInternal::pixelsPerUnit(SoFlInternal::windowOf(gl));
     const int height = gl ? gl->h() : static_cast<int>(this->getGLSize()[1] / scale);
     const int x = static_cast<int>(position[0] / scale);
     const int y = height - static_cast<int>(position[1] / scale) - 1;

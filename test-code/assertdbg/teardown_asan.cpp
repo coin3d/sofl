@@ -124,7 +124,7 @@ static void run(void*) {
 }
 
 int main(int argc, char** argv) {
-    Fl_Window* top = SoFl::init(argc, argv, "teardown-asan");
+    Fl_Widget* top = SoFl::init(argc, argv, "teardown-asan");
     if (!top) return 2;
     SoFl::show(top);   // a visible window is required for Fl::run()
     if (const char* env = std::getenv("TEARDOWN_ONLY")) onlySection = atoi(env);

@@ -246,13 +246,13 @@ BOOST_AUTO_TEST_CASE(shouldTranslateOnlyVerticalWheel) {
 namespace {
     class MyDevice : public SoFlDevice {
     public:
-        void enable(Fl_Window * w, SoFlEventHandler * h, void * c) override {
+        void enable(Fl_Widget * w, SoFlEventHandler * h, void * c) override {
             this->addEventHandler(w, h, c);
             this->lasthandler = h;
             this->lastclosure = c;
         }
         // handler NULL: the last registration (SoFlRenderArea::unregisterDevice())
-        void disable(Fl_Window * w, SoFlEventHandler * h, void * c) override {
+        void disable(Fl_Widget * w, SoFlEventHandler * h, void * c) override {
             if (h == nullptr) {
                 h = this->lasthandler;
                 c = this->lastclosure;
@@ -267,10 +267,10 @@ namespace {
     };
 
     std::vector<int> received;
-    Fl_Window * receivedwindow = nullptr;
+    Fl_Widget * receivedwindow = nullptr;
 
     void
-    handler(Fl_Window * w, void * closure, int event, bool *)
+    handler(Fl_Widget * w, void * closure, int event, bool *)
     {
         received.push_back(event + *static_cast<int *>(closure));
         receivedwindow = w;

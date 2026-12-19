@@ -109,7 +109,8 @@ namespace {
     }
 
     bool
-    hasLabel(Fl_Group * group, const char * label) {
+    hasLabel(Fl_Widget * widget, const char * label) {
+        Fl_Group * group = widget->as_group();
         for (int i = 0; i < group->children(); i++) {
             Fl_Widget * w = group->child(i);
             if (dynamic_cast<Fl_Box *>(w) && w->label() && !std::strcmp(w->label(), label))
@@ -239,7 +240,7 @@ BOOST_AUTO_TEST_CASE(shouldHaveDefaultTitlesAndOwnWindows) {
             BOOST_CHECK(e.set->getNode() != NULL);
             e.set->show();
             processEvents();
-            Fl_Window * shell = e.set->getShellWidget();
+            Fl_Widget * shell = e.set->getShellWidget();
             BOOST_REQUIRE(shell != NULL);
             BOOST_CHECK_EQUAL(std::string(shell->label()), e.title);
             int width = 0, height = 0;

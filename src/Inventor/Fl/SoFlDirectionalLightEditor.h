@@ -79,7 +79,7 @@ SOFL_OBJECT_HEADER(SoFlDirectionalLightEditor, SoFlComponent);
 
 public:
     SoFlDirectionalLightEditor(
-            Fl_Window* parent = NULL,
+            Fl_Widget* parent = NULL,
             const char * const name = NULL,
             SbBool embed = TRUE);
     ~SoFlDirectionalLightEditor();
@@ -101,7 +101,7 @@ public:
 
 protected:
     SoFlDirectionalLightEditor(
-            Fl_Window* parent,
+            Fl_Widget* parent,
             const char * const name,
             SbBool embed,
             SbBool build);
@@ -132,7 +132,7 @@ protected:
     void copyLight(SoDirectionalLight * dst, const SoDirectionalLight * src);
     void updateLocalComponents(void);
 
-    Fl_Window* buildWidget(Fl_Window* parent);
+    Fl_Widget* buildWidget(Fl_Widget* parent);
 
 private:
     friend class SoFlDirectionalLightEditorForm;

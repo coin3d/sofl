@@ -53,12 +53,12 @@ SoFlKeyboard::~SoFlKeyboard(void) {
 }
 
 void
-SoFlKeyboard::enable(Fl_Window * /*widget*/, SoFlEventHandler * /*handler*/, void * /*closure*/) {
+SoFlKeyboard::enable(Fl_Widget * /*widget*/, SoFlEventHandler * /*handler*/, void * /*closure*/) {
     // Nothing to do: the events are dispatched by SoFlGLArea::handle().
 }
 
 void
-SoFlKeyboard::disable(Fl_Window * /*widget*/, SoFlEventHandler * /*handler*/, void * /*closure*/) {
+SoFlKeyboard::disable(Fl_Widget * /*widget*/, SoFlEventHandler * /*handler*/, void * /*closure*/) {
     // Nothing to do: the events are dispatched by SoFlGLArea::handle().
 }
 

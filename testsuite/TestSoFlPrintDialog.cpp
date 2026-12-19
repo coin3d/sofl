@@ -132,7 +132,8 @@ namespace {
 
     // the label of the first box under group that starts with text
     std::string
-    boxLabel(Fl_Group * group, const char * text) {
+    boxLabel(Fl_Widget * widget, const char * text) {
+        Fl_Group * group = widget->as_group();
         for (int i = 0; i < group->children(); i++) {
             Fl_Widget * w = group->child(i);
             if (dynamic_cast<Fl_Box *>(w) && w->label() &&
@@ -232,7 +233,7 @@ BOOST_AUTO_TEST_CASE(shouldHaveTitleDefaultsAndTooltips) {
     BOOST_CHECK(!dialog->isLandscape());
     dialog->show();
     processEvents();
-    Fl_Window * shell = dialog->getShellWidget();
+    Fl_Widget * shell = dialog->getShellWidget();
     BOOST_REQUIRE(shell != NULL);
     BOOST_CHECK_EQUAL(std::string(shell->label()), "Print Dialog");
     const char * const controls[] = {

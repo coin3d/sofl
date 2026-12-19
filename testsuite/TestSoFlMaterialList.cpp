@@ -337,7 +337,7 @@ BOOST_AUTO_TEST_CASE(shouldEmbedInApplicationWindow) {
     Fl_Window * window = new Fl_Window(300, 400);
     window->end();
     SoFlMaterialList * list = new SoFlMaterialList(window, NULL, TRUE, dir.root.c_str());
-    Fl_Window * panel = list->getBaseWidget();
+    Fl_Widget * panel = list->getBaseWidget();
     BOOST_REQUIRE(panel != NULL);
     BOOST_CHECK(panel->parent() == window);
     BOOST_CHECK(findWidget<Fl_Choice>(panel, NULL) != NULL);

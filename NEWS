@@ -6,6 +6,12 @@ SoFl 0.11.1 (unreleased):
     default); CMake option HAVE_JOYSTICK_LINUX (ON)
   - 6DOFEvents.h: the event numbers of the 6DOF devices (installed)
 * changed:
+  - The widget type of the API is Fl_Widget* instead of Fl_Window*
+    (ABI and source change), as QWidget* in SoQt: any FLTK widget can be
+    passed where SoFl takes a widget (e.g. an Fl_Button to
+    SoFlFullViewer::addAppPushButton()), and any Fl_Group can be the
+    parent of a component. SoFl::init() still builds an Fl_Window: use
+    as_window() to call the window methods on it
   - SoFlSliderSet::updateLayout() is public, as in SoXt
 * bugfixes:
   - A device that dispatched events to its handlers (invokeHandlers())

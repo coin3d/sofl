@@ -42,7 +42,7 @@
 int
 main(int argc, char ** argv)
 {
-  Fl_Window * mainwin = SoFl::init(argc, argv, argv[0]);
+  Fl_Widget * mainwin = SoFl::init(argc, argv, argv[0]);
 
   SoSeparator * root = new SoSeparator;
   root->ref();

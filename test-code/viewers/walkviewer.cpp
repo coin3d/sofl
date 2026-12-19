@@ -105,7 +105,7 @@ makeCourtyard(void)
 int
 main(int argc, char ** argv)
 {
-  Fl_Window * window = SoFl::init(argc, argv, "SoFlWalkViewer");
+  Fl_Widget * window = SoFl::init(argc, argv, "SoFlWalkViewer");
   if (window == NULL) return 1;
 
   SoSeparator * root = NULL;

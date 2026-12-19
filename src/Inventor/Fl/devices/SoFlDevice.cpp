@@ -50,7 +50,7 @@ namespace {
     // can set its last argument to stop the dispatching, which FLTK does
     // not need (the return value is ignored, as in SoXt).
     SbBool
-    invokeHandlerCB(SoFlEventHandler * handler, Fl_Window * widget,
+    invokeHandlerCB(SoFlEventHandler * handler, Fl_Widget * widget,
                     int event, void * closure)
     {
         bool dispatch = true;

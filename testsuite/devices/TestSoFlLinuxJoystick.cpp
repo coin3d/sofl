@@ -176,7 +176,7 @@ namespace {
     };
 
     void
-    noHandler(Fl_Window *, void *, int, bool *) {}
+    noHandler(Fl_Widget *, void *, int, bool *) {}
 
     // the value of an axis as the device reports it (square response)
     const float SHAPED = static_cast<float>(32767 * 32767 / 0x8000);

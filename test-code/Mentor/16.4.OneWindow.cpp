@@ -66,7 +66,7 @@
 #include <Inventor/nodes/SoSphere.h>
 
 // A cell of the form: a window that the component built in it fills
-static Fl_Window *
+static Fl_Widget *
 addCell(Fl_Grid *form, int column)
 {
    form->begin();
@@ -81,7 +81,7 @@ int
 main(int , char **argv)
 {
    // Initialize Inventor and FLTK
-   Fl_Window * myWindow = SoFl::init(argv[0]);
+   Fl_Window * myWindow = SoFl::init(argv[0])->as_window();
 
    // Build the form to hold both components, laid out in two columns
    // (render area 40%, editor 60%)
@@ -96,8 +96,8 @@ main(int , char **argv)
    myWindow->end();
 
    // Each component gets its own window in the form
-   Fl_Window *renderPanel = addCell(myForm, 0);
-   Fl_Window *editorPanel = addCell(myForm, 1);
+   Fl_Widget *renderPanel = addCell(myForm, 0);
+   Fl_Widget *editorPanel = addCell(myForm, 1);
 
    // Build the render area and Material Editor
    SoFlRenderArea *myRenderArea = new SoFlRenderArea(renderPanel);

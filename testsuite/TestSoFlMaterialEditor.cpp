@@ -140,8 +140,9 @@ BOOST_AUTO_TEST_CASE(shouldBuildInOwnWindow) {
     BOOST_CHECK(find<Fl_Button>(editor, "Apply the changes") != NULL);
     // the preview: a window of its own inside the form
     bool preview = false;
-    for (int i = 0; i < editor->getBaseWidget()->children(); i++) {
-        Fl_Widget * w = editor->getBaseWidget()->child(i);
+    Fl_Group * base = editor->getBaseWidget()->as_group();
+    for (int i = 0; i < base->children(); i++) {
+        Fl_Widget * w = base->child(i);
         if (w->tooltip() && !std::strncmp(w->tooltip(), "Preview of the material", 23)) preview = true;
     }
     BOOST_CHECK(preview);
@@ -149,7 +150,7 @@ BOOST_AUTO_TEST_CASE(shouldBuildInOwnWindow) {
     editor->show();
     processEvents();
     BOOST_CHECK(editor->isVisible());
-    Fl_Window * shell = editor->getShellWidget();
+    Fl_Widget * shell = editor->getShellWidget();
     BOOST_REQUIRE(shell != NULL);
     BOOST_CHECK_EQUAL(std::string(shell->label()), "Material Editor");
     holdForInspection();
@@ -373,7 +374,7 @@ BOOST_AUTO_TEST_CASE(shouldEmbedInApplicationWindow) {
     Fl_Window * window = new Fl_Window(700, 300);
     window->end();
     SoFlMaterialEditor * editor = new SoFlMaterialEditor(window);
-    Fl_Window * form = editor->getBaseWidget();
+    Fl_Widget * form = editor->getBaseWidget();
     BOOST_REQUIRE(form != NULL);
     BOOST_CHECK(form->parent() == window);
     BOOST_CHECK_EQUAL(form->w(), 700);
@@ -441,7 +442,7 @@ BOOST_AUTO_TEST_CASE(shouldSurviveOwnWindowClosedByUser) {
     editor->attach(material);
     editor->show();
     processEvents();
-    Fl_Window * shell = editor->getShellWidget();
+    Fl_Widget * shell = editor->getShellWidget();
     BOOST_REQUIRE(shell != NULL);
     shell->do_callback();
     processEvents();
@@ -501,7 +502,7 @@ BOOST_AUTO_TEST_CASE(shouldHaveTitlesAndTooltips) {
             BOOST_CHECK_EQUAL(std::string(e.editor->getTitle()), e.title);
             e.editor->show();
             processEvents();
-            Fl_Window * shell = e.editor->getShellWidget();
+            Fl_Widget * shell = e.editor->getShellWidget();
             BOOST_REQUIRE(shell != NULL);
             BOOST_CHECK_EQUAL(std::string(shell->label()), e.title);
             std::vector<std::string> missing;

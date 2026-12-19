@@ -48,7 +48,7 @@
 int
 main(int, char ** argv)
 {
-    Fl_Window* window = SoFl::init(argv[0]);
+    Fl_Widget* window = SoFl::init(argv[0]);
 
     new SoFlFullViewer(window,
                        "Renderarea demonstration",

@@ -104,7 +104,7 @@ SOFL_OBJECT_SOURCE(SoFlMaterialList);
   directory of the palettes; NULL for the default (see the class
   documentation).
 */
-SoFlMaterialList::SoFlMaterialList(Fl_Window* parent,
+SoFlMaterialList::SoFlMaterialList(Fl_Widget* parent,
                                    const char * const name,
                                    SbBool embed,
                                    const char * const dir)
@@ -115,7 +115,7 @@ SoFlMaterialList::SoFlMaterialList(Fl_Window* parent,
 /*!
   Constructor for subclasses: with \a build FALSE the widget is not built.
 */
-SoFlMaterialList::SoFlMaterialList(Fl_Window* parent,
+SoFlMaterialList::SoFlMaterialList(Fl_Widget* parent,
                                    const char * const name,
                                    SbBool embed,
                                    const char * const dir,
@@ -131,7 +131,7 @@ SoFlMaterialList::constructor(const char * const dir,
     this->listwidget = NULL;
     this->setClassName("SoFlMaterialList");
     if (!build) return;
-    Fl_Window* w = this->buildWidget(this->getParentWidget());
+    Fl_Widget* w = this->buildWidget(this->getParentWidget());
     this->setBaseWidget(w);
     this->setSize(SbVec2s(200, 300));
 }
@@ -187,18 +187,16 @@ namespace {
     // SoFlMaterialList (the generated header has no room for FLTK free
     // functions): their member pointer is captured inside a member
     // function of the component and stored here.
-    typedef void (* PaletteTrampoline)(Fl_Window*, void *, void *);
+    typedef void (* PaletteTrampoline)(Fl_Widget*, void *, void *);
 
     PaletteTrampoline palette_trampoline = NULL;
     PaletteTrampoline selection_trampoline = NULL;
 
-    // FLTK callback of the palette control (exact FLTK signature): the
-    // widget pointer is carried as-is and decoded by the component.
+    // FLTK callback of the palette control.
     void
     palette_flcb(Fl_Widget * w, void * closure) {
         if (palette_trampoline)
-            palette_trampoline(reinterpret_cast<Fl_Window *>(w),
-                               closure, NULL);
+            palette_trampoline(w, closure, NULL);
     }
 
     // FLTK callback of the materials list: the selected line (1-based,
@@ -207,7 +205,7 @@ namespace {
     selection_flcb(Fl_Widget * w, void * closure) {
         const int line = static_cast<Fl_Browser *>(w)->value();
         if (line > 0 && selection_trampoline)
-            selection_trampoline(reinterpret_cast<Fl_Window *>(w), closure,
+            selection_trampoline(w, closure,
                                  reinterpret_cast<void *>(static_cast<intptr_t>(line - 1)));
     }
 
@@ -219,8 +217,8 @@ namespace {
   Builds the component: the palette control on top and the list of the
   materials of the current palette below.
 */
-Fl_Window*
-SoFlMaterialList::buildWidget(Fl_Window* parent) {
+Fl_Widget*
+SoFlMaterialList::buildWidget(Fl_Widget* parent) {
     // As in SoFlFullViewer: the base widget is a subwindow of the parent
     // window holding the palette control and the materials list.
     Fl_Group * current = Fl_Group::current();
@@ -247,7 +245,7 @@ SoFlMaterialList::buildWidget(Fl_Window* parent) {
     label->tooltip("The palette of materials shown in the list");
     top->end();
     // buildPulldownMenu() adds its Fl_Choice to the group it is given.
-    this->buildPulldownMenu(reinterpret_cast<Fl_Window *>(top));
+    this->buildPulldownMenu(top);
 
     // The materials of the current palette.
     auto * list = new Fl_Browser(4, 33, 192, 263);
@@ -257,8 +255,7 @@ SoFlMaterialList::buildWidget(Fl_Window* parent) {
     list->when(FL_WHEN_CHANGED);
     selection_trampoline = &SoFlMaterialList::selection_cb;
     list->callback(selection_flcb, this);
-    this->listwidget =
-        reinterpret_cast<Fl_Window *>(static_cast<Fl_Widget *>(list));
+    this->listwidget = list;
     if (dir && dir->numGroups > 0)
         fillList(list, dir->groups[dir->current]);
 
@@ -266,28 +263,27 @@ SoFlMaterialList::buildWidget(Fl_Window* parent) {
     root->resizable(list);
     Fl_Group::current(current);
 
-    return static_cast<Fl_Window*>(root);
+    return root;
 }
 
 /*!
   Builds the control used to choose the palette (an Fl_Choice with the
   palette names; the "Palettes" menu of SoXt).
 */
-Fl_Window*
-SoFlMaterialList::buildPulldownMenu(Fl_Window* parent) {
+Fl_Widget*
+SoFlMaterialList::buildPulldownMenu(Fl_Widget* parent) {
     // parent is the group of the palette row (see buildWidget())
     Fl_Group * current = Fl_Group::current();
     Fl_Group::current(NULL);
     Fl_Choice * choice = new Fl_Choice(60, 4, 136, 25);
-    if (parent) reinterpret_cast<Fl_Group *>(parent)->add(choice);
+    if (parent && parent->as_group()) parent->as_group()->add(choice);
     Fl_Group::current(current);
     choice->tooltip("The palette of materials shown in the list");
     SoFlMaterialDirectory * dir = this->common->getMaterialDirectory();
     if (dir) {
         for (int i = 0; i < dir->numGroups; i++) {
             choice->add(dir->groups[i]->name, 0, NULL);
-            dir->groups[i]->menuitem = reinterpret_cast<Fl_Window *>(
-                static_cast<Fl_Widget *>(choice));
+            dir->groups[i]->menuitem = choice;
         }
         if (dir->numGroups > 0) choice->value(dir->current);
     }
@@ -296,19 +292,15 @@ SoFlMaterialList::buildPulldownMenu(Fl_Window* parent) {
     // callback of the palette control.
     palette_trampoline = &SoFlMaterialList::palette_menu_cb;
     choice->callback(palette_flcb, this);
-    return reinterpret_cast<Fl_Window*>(static_cast<Fl_Widget*>(choice));
+    return choice;
 }
 
 
 // *************************************************************************
 
 void
-SoFlMaterialList::paletteMenuCallback(Fl_Window* w) {
-    // the Fl_Window pointers of the generated header carry Fl_Widgets
-    // (reinterpret_cast): go back through Fl_Widget, a dynamic_cast from
-    // Fl_Window would not find them
-    Fl_Choice * choice =
-        dynamic_cast<Fl_Choice *>(reinterpret_cast<Fl_Widget *>(w));
+SoFlMaterialList::paletteMenuCallback(Fl_Widget* w) {
+    Fl_Choice * choice = dynamic_cast<Fl_Choice *>(w);
     SoFlMaterialDirectory * dir = this->common->getMaterialDirectory();
     if (choice == NULL || dir == NULL) return;
     const int i = choice->value();
@@ -319,12 +311,12 @@ SoFlMaterialList::paletteMenuCallback(Fl_Window* w) {
     }
     dir->current = (short) i;
     Fl_Browser * list =
-        dynamic_cast<Fl_Browser *>(reinterpret_cast<Fl_Widget *>(this->listwidget));
+        dynamic_cast<Fl_Browser *>(this->listwidget);
     if (list) fillList(list, dir->groups[i]);
 }
 
 void
-SoFlMaterialList::palette_menu_cb(Fl_Window* w, void * closure, void *) {
+SoFlMaterialList::palette_menu_cb(Fl_Widget* w, void * closure, void *) {
     static_cast<SoFlMaterialList *>(closure)->paletteMenuCallback(w);
 }
 
@@ -375,7 +367,7 @@ SoFlMaterialList::selectionCallback(int materialid) {
 }
 
 void
-SoFlMaterialList::selection_cb(Fl_Window*, void * closure, void * data) {
+SoFlMaterialList::selection_cb(Fl_Widget*, void * closure, void * data) {
     static_cast<SoFlMaterialList *>(closure)->selectionCallback(
         static_cast<int>(reinterpret_cast<intptr_t>(data)));
 }

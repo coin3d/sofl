@@ -60,11 +60,11 @@ public:
   void updateLayout(void);
 
 protected:
-  SoFlSliderSet(Fl_Window * parent, const char * name, SbBool embed,
+  SoFlSliderSet(Fl_Widget * parent, const char * name, SbBool embed,
                 SoNode * editNode);
   ~SoFlSliderSet();
 
-  Fl_Window * buildWidget(Fl_Window * parent);
+  Fl_Widget * buildWidget(Fl_Widget * parent);
 
   // Called for each node: adds the groups and the sliders of the node.
   virtual void buildSliders(SoNode * node) = 0;

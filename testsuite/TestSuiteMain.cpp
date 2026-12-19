@@ -43,7 +43,7 @@ namespace utf = boost::unit_test;
 
 int main(int argc, char* argv[])
 {
-    Fl_Window * window = SoFl::init("SoFlTest");
+    Fl_Widget * window = SoFl::init("SoFlTest");
     // the clipboard of the system needs a window on the display: the
     // clipboard tests then exercise the real channels (and stay on the
     // clipboard of the program when there is no display)

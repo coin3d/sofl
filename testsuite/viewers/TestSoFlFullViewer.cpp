@@ -52,7 +52,7 @@
 namespace {
     class TestViewer : public SoFlExaminerViewer {
     public:
-        explicit TestViewer(Fl_Window * parent) : SoFlExaminerViewer(parent) { }
+        explicit TestViewer(Fl_Widget * parent) : SoFlExaminerViewer(parent) { }
         using SoFlFullViewer::setLeftWheelString;
         using SoFlFullViewer::setBottomWheelString;
         using SoFlFullViewer::setRightWheelString;
@@ -64,7 +64,8 @@ namespace {
 
     // The button with the given tooltip, anywhere below group.
     Fl_Button *
-    findButton(Fl_Group * group, const char * tooltip) {
+    findButton(Fl_Widget * widget, const char * tooltip) {
+        Fl_Group * group = widget->as_group();
         for (int i = 0; i < group->children(); ++i) {
             Fl_Widget * w = group->child(i);
             auto * button = dynamic_cast<Fl_Button *>(w);
@@ -119,6 +120,44 @@ BOOST_AUTO_TEST_CASE(shouldReactToItsOwnButtons) {
     delete viewer;
     BOOST_CHECK(findButton(&window, "Home") == nullptr);
     root->unref();
+}
+
+// Any FLTK widget can be an application button, not only a window.
+BOOST_AUTO_TEST_CASE(shouldAcceptAPlainButtonAsAppPushButton) {
+    Fl_Window window(400, 300, "viewer");
+    window.end();
+    auto * viewer = new TestViewer(&window);
+
+    auto * button = new Fl_Button(0, 0, 30, 30, "A");
+    viewer->addAppPushButton(button);
+    BOOST_CHECK_EQUAL(viewer->lengthAppPushButton(), 1);
+    BOOST_CHECK_EQUAL(viewer->findAppPushButton(button), 0);
+    BOOST_CHECK(button->parent() == viewer->getWidget());
+
+    viewer->removeAppPushButton(button);
+    BOOST_CHECK_EQUAL(viewer->lengthAppPushButton(), 0);
+    BOOST_CHECK(button->parent() == nullptr);
+    delete button;
+    delete viewer;
+}
+
+// A group that is not a window can be the parent: the viewer fills it,
+// in the coordinates of the enclosing window.
+BOOST_AUTO_TEST_CASE(shouldFillAGroupParent) {
+    Fl_Window window(400, 300, "viewer");
+    Fl_Group group(50, 40, 200, 150);
+    group.end();
+    window.end();
+    auto * viewer = new TestViewer(&group);
+
+    Fl_Widget * base = viewer->getWidget();
+    BOOST_REQUIRE(base != nullptr);
+    BOOST_CHECK(base->parent() == &group);
+    BOOST_CHECK_EQUAL(base->x(), 50);
+    BOOST_CHECK_EQUAL(base->y(), 40);
+    BOOST_CHECK_EQUAL(base->w(), 200);
+    BOOST_CHECK_EQUAL(base->h(), 150);
+    delete viewer;
 }
 
 BOOST_AUTO_TEST_SUITE_END()

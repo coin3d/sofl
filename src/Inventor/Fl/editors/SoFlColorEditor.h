@@ -59,7 +59,7 @@ class SOFL_DLL_API SoFlColorEditor : public SoFlComponent {
   SOFL_OBJECT_HEADER(SoFlColorEditor, SoFlComponent);
 
 public:
-  SoFlColorEditor(Fl_Window * parent = NULL, const char * name = NULL,
+  SoFlColorEditor(Fl_Widget * parent = NULL, const char * name = NULL,
                   SbBool embed = TRUE);
   ~SoFlColorEditor(void);
 
@@ -103,9 +103,9 @@ public:
   SoGuiColorEditor * getEditor(void) const;
 
 protected:
-  SoFlColorEditor(Fl_Window * parent, const char * name, SbBool embed,
+  SoFlColorEditor(Fl_Widget * parent, const char * name, SbBool embed,
                   SbBool build);
-  Fl_Window * buildWidget(Fl_Window * parent);
+  Fl_Widget * buildWidget(Fl_Widget * parent);
 
   virtual const char * getDefaultWidgetName(void) const;
   virtual const char * getDefaultTitle(void) const;

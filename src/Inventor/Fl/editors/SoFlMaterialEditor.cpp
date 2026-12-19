@@ -82,7 +82,7 @@
   int
   main(int, char ** argv)
   {
-      Fl_Window * window = SoFl::init(argv[0]);
+      Fl_Widget * window = SoFl::init(argv[0]);
 
       SoSeparator * root = new SoSeparator;
       root->ref();
@@ -362,7 +362,7 @@ public:
     bool hasWidgets() const {
         return this->form && this->formTracker && !this->formTracker->deleted();
     }
-    Fl_Window * build(Fl_Window * parent);
+    Fl_Widget * build(Fl_Widget * parent);
     void layout();
     int naturalHeight() const;
     void updateWidgets();
@@ -478,8 +478,8 @@ SoFlMaterialEditorP::syncNode() {
         this->node->index.setValue(static_cast<short>(this->index));
 }
 
-Fl_Window *
-SoFlMaterialEditorP::build(Fl_Window * parent) {
+Fl_Widget *
+SoFlMaterialEditorP::build(Fl_Widget * parent) {
     // Built outside of any group, then added to the parent: the group of
     // the application (if any) is left untouched.
     Fl_Group * current = Fl_Group::current();
@@ -837,7 +837,7 @@ SOFL_OBJECT_SOURCE(SoFlMaterialEditor);
 /*!
   Constructor: the editor in \a parent (embedded) or in its own window.
 */
-SoFlMaterialEditor::SoFlMaterialEditor(Fl_Window * parent, const char * name, SbBool embed)
+SoFlMaterialEditor::SoFlMaterialEditor(Fl_Widget * parent, const char * name, SbBool embed)
         : SoFlComponent(parent, name, embed) {
     PRIVATE(this) = new SoFlMaterialEditorP(this);
     PRIVATE(this)->embedded = (parent != nullptr && embed);
@@ -848,7 +848,7 @@ SoFlMaterialEditor::SoFlMaterialEditor(Fl_Window * parent, const char * name, Sb
   Protected constructor, for the derived classes: with \a build FALSE they
   build the widgets themselves.
 */
-SoFlMaterialEditor::SoFlMaterialEditor(Fl_Window * parent, const char * const name,
+SoFlMaterialEditor::SoFlMaterialEditor(Fl_Widget * parent, const char * const name,
                                        SbBool embed, SbBool build)
         : SoFlComponent(parent, name, embed) {
     PRIVATE(this) = new SoFlMaterialEditorP(this);
@@ -860,7 +860,7 @@ void
 SoFlMaterialEditor::constructor(SbBool build) {
     this->setClassName("SoFlMaterialEditor");
     if (build) {
-        Fl_Window * w = this->buildWidget(this->getParentWidget());
+        Fl_Widget * w = this->buildWidget(this->getParentWidget());
         this->setBaseWidget(w);
         PRIVATE(this)->updateLayout();
     }
@@ -887,8 +887,8 @@ SoFlMaterialEditor::~SoFlMaterialEditor(void) {
 /*!
   Builds the widgets of the editor in \a parent.
 */
-Fl_Window *
-SoFlMaterialEditor::buildWidget(Fl_Window * parent) {
+Fl_Widget *
+SoFlMaterialEditor::buildWidget(Fl_Widget * parent) {
     return PRIVATE(this)->build(parent);
 }
 

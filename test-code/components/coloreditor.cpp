@@ -53,7 +53,7 @@ makescene(void)
 int
 main(int argc, char ** argv)
 {
-  Fl_Window* w = SoFl::init(argc, argv, "SoFlColorEditor");
+  Fl_Widget* w = SoFl::init(argc, argv, "SoFlColorEditor");
   SoFlExaminerViewer * viewer = new SoFlExaminerViewer(w);
   viewer->setSceneGraph(makescene());
   viewer->show();

@@ -45,7 +45,7 @@ int main(int argc, char ** argv)
 {
   const bool decorate = argc > 1 && std::strcmp(argv[1], "--on") == 0;
 
-  Fl_Window * window = SoFl::init(argv[0]);
+  Fl_Widget * window = SoFl::init(argv[0]);
 
   SoFlExaminerViewer * viewer = new SoFlExaminerViewer
     (window, "Examiner Viewer", TRUE,

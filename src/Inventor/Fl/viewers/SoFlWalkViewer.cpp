@@ -77,7 +77,7 @@
   int
   main(int, char ** argv)
   {
-      Fl_Window * window = SoFl::init(argv[0]);
+      Fl_Widget * window = SoFl::init(argv[0]);
 
       SoSeparator * root = new SoSeparator;
       root->ref();
@@ -341,7 +341,7 @@ SOFL_OBJECT_SOURCE(SoFlWalkViewer);
 /*!
   Public constructor.
 */
-SoFlWalkViewer::SoFlWalkViewer(Fl_Window* parent, const char * name, SbBool embed,
+SoFlWalkViewer::SoFlWalkViewer(Fl_Widget* parent, const char * name, SbBool embed,
                                SoFlFullViewer::BuildFlag flag, SoFlViewer::Type type)
         : inherited(parent, name, embed, flag, type, FALSE) {
     this->constructor(TRUE);
@@ -350,7 +350,7 @@ SoFlWalkViewer::SoFlWalkViewer(Fl_Window* parent, const char * name, SbBool embe
 /*!
   Protected constructor, for the viewers derived from SoFlWalkViewer.
 */
-SoFlWalkViewer::SoFlWalkViewer(Fl_Window* parent, const char * const name, SbBool embed,
+SoFlWalkViewer::SoFlWalkViewer(Fl_Widget* parent, const char * const name, SbBool embed,
                                SoFlFullViewer::BuildFlag flag, SoFlViewer::Type type,
                                SbBool build)
         : inherited(parent, name, embed, flag, type, FALSE) {
@@ -366,7 +366,7 @@ SoFlWalkViewer::constructor(SbBool build) {
     this->setClassName("SoFlWalkViewer");
     this->setPopupMenuString("Walk Viewer");
     if (build) {
-        Fl_Window* viewer = this->buildWidget(this->getParentWidget());
+        Fl_Widget* viewer = this->buildWidget(this->getParentWidget());
         this->setBaseWidget(viewer);
         // Default size of a top-level walk viewer; an embedded viewer fills
         // its parent.
@@ -569,11 +569,11 @@ SoFlWalkViewer::rightWheelMotion(float value) {
   above it, as in SoXtWalkViewer. The wheel is connected through the same
   WheelFunctions used by SoFlFullViewerP for the other wheels.
 */
-Fl_Window*
-SoFlWalkViewer::buildLeftTrim(Fl_Window* parent) {
+Fl_Widget*
+SoFlWalkViewer::buildLeftTrim(Fl_Widget* parent) {
     // Let the superclass create the "Tilt" wheel and its label, then add
     // the "Height" wheel above them, inside the same decoration column.
-    Fl_Window* trim = inherited::buildLeftTrim(parent);
+    Fl_Widget* trim = inherited::buildLeftTrim(parent);
 
     auto * wheel = new SoFlThumbWheel(SoFlThumbWheel::Vertical, SbVec2s(0, 0),
                                       "height thumb wheel");

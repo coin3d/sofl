@@ -84,7 +84,7 @@ public:
     SoSpaceballButtonEvent * button{nullptr};
 
     struct Registration {
-        Fl_Window * widget;
+        Fl_Widget * widget;
         SoFlEventHandler * handler;
         void * closure;
     };
@@ -202,7 +202,7 @@ SoFlLinuxJoystickP::dispatch(int event)
     if (this->focustowindow) {
         const Fl_Widget * focus = Fl::focus();
         if (focus == nullptr) return;
-        const Fl_Window * top = focus->top_window();
+        const Fl_Widget * top = focus->top_window();
         const bool focused =
             std::any_of(this->registrations.begin(), this->registrations.end(),
                         [top](const Registration & reg) {
@@ -229,7 +229,7 @@ SoFlLinuxJoystick::~SoFlLinuxJoystick()
 }
 
 void
-SoFlLinuxJoystick::enable(Fl_Window * widget, SoFlEventHandler * handler, void * closure)
+SoFlLinuxJoystick::enable(Fl_Widget * widget, SoFlEventHandler * handler, void * closure)
 {
     if (PRIVATE(this)->fd < 0 && !PRIVATE(this)->open()) return;
     PRIVATE(this)->registrations.push_back({widget, handler, closure});
@@ -238,7 +238,7 @@ SoFlLinuxJoystick::enable(Fl_Window * widget, SoFlEventHandler * handler, void *
 
 // handler NULL: every registration of widget (SoFlRenderArea::unregisterDevice()).
 void
-SoFlLinuxJoystick::disable(Fl_Window * widget, SoFlEventHandler * handler, void * closure)
+SoFlLinuxJoystick::disable(Fl_Widget * widget, SoFlEventHandler * handler, void * closure)
 {
     auto & regs = PRIVATE(this)->registrations;
     for (auto it = regs.begin(); it != regs.end();) {

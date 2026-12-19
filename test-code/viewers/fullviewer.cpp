@@ -47,7 +47,7 @@
 // subclassed. This minimal subclass shows the bare full viewer.
 class FullViewer : public SoFlFullViewer {
 public:
-    explicit FullViewer(Fl_Window * parent)
+    explicit FullViewer(Fl_Widget * parent)
         : SoFlFullViewer(parent, "Renderarea demonstration", FALSE,
                          SoFlFullViewer::BUILD_ALL, SoFlViewer::BROWSER,
                          TRUE) {}
@@ -55,7 +55,7 @@ public:
 
 int main()
 {
-    Fl_Window* window = SoFl::init("renderarea");
+    Fl_Widget* window = SoFl::init("renderarea");
 
     SoSeparator* root = new SoSeparator;
     root->ref();

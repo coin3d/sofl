@@ -103,7 +103,7 @@ SOFL_OBJECT_ABSTRACT_SOURCE(SoFlSliderSetBase);
   (isNodeAccepted() of the derived class does not work yet): the derived
   classes call setNode() when they are built.
 */
-SoFlSliderSetBase::SoFlSliderSetBase(Fl_Window * parent, const char * name,
+SoFlSliderSetBase::SoFlSliderSetBase(Fl_Widget * parent, const char * name,
                                      SbBool embed, SoNode * /* editNode */)
         : SoFlComponent(parent, name, embed), editNode(NULL),
           layoutwidth(0), layoutheight(0) {
@@ -381,7 +381,7 @@ SOFL_OBJECT_ABSTRACT_SOURCE(SoFlSliderSet);
   Protected constructor, for the derived classes, which build the widgets
   and set the node.
 */
-SoFlSliderSet::SoFlSliderSet(Fl_Window * parent, const char * name, SbBool embed,
+SoFlSliderSet::SoFlSliderSet(Fl_Widget * parent, const char * name, SbBool embed,
                              SoNode * editNode)
         : SoFlSliderSetBase(parent, name, embed, editNode) {
     this->pimpl = new SoFlSliderSetP;
@@ -409,8 +409,8 @@ SoFlSliderSet::~SoFlSliderSet() {
   Builds the panel of the slider set in \a parent, with the sliders of the
   current node.
 */
-Fl_Window *
-SoFlSliderSet::buildWidget(Fl_Window * parent) {
+Fl_Widget *
+SoFlSliderSet::buildWidget(Fl_Widget * parent) {
     SoFlSliderSetP * p = this->pimpl;
     // the form: one column of group boxes, stacked by addGroup(). A window
     // of its own (a subwindow of the parent): the group of the application
@@ -529,7 +529,7 @@ SoFlSliderSet::addSlider(const char * title, float minimum, float maximum,
     e->put = set;
     e->which = which;
     e->slider->setRange(minimum, maximum);
-    e->slider->buildWidget((Fl_Window *) p->group);
+    e->slider->buildWidget((Fl_Widget *) p->group);
     e->slider->addCallback(SoFlSliderSetP::sliderCB, e);
     p->group->addRow((Fl_Widget *) e->slider->getWidget());
     p->nexty = p->group->y() + p->group->h() + kGroupSpacing;
@@ -743,13 +743,13 @@ namespace {
 // Builds the constructors and the names of a concrete slider set.
 #define SOFL_SLIDERSET_SOURCE(kind, title, icon)                              \
 SOFL_OBJECT_SOURCE(SoFl##kind##SliderSet);                                    \
-SoFl##kind##SliderSet::SoFl##kind##SliderSet(Fl_Window * parent,               \
+SoFl##kind##SliderSet::SoFl##kind##SliderSet(Fl_Widget * parent,               \
         const char * name, SbBool embed, SoNode * newEditNode)                \
         : SoFlSliderSet(parent, name, embed, newEditNode) {                   \
     this->constructor(TRUE);                                                  \
     this->setNode(newEditNode);                                               \
 }                                                                             \
-SoFl##kind##SliderSet::SoFl##kind##SliderSet(Fl_Window * parent,               \
+SoFl##kind##SliderSet::SoFl##kind##SliderSet(Fl_Widget * parent,               \
         const char * name, SbBool embed, SoNode * newEditNode, SbBool build)  \
         : SoFlSliderSet(parent, name, embed, newEditNode) {                   \
     this->constructor(build);                                                 \
@@ -761,7 +761,7 @@ void                                                                          \
 SoFl##kind##SliderSet::constructor(SbBool build) {                            \
     this->setClassName("SoFl" #kind "SliderSet");                             \
     if (build) {                                                              \
-        Fl_Window * w = this->buildWidget(this->getParentWidget());            \
+        Fl_Widget * w = this->buildWidget(this->getParentWidget());            \
         this->setBaseWidget(w);                                               \
     }                                                                         \
 }                                                                             \
@@ -808,7 +808,7 @@ SoFl##kind##SliderSet::getDefaultIconTitle(void) const {                      \
   int
   main(int, char ** argv)
   {
-      Fl_Window * window = SoFl::init(argv[0]);
+      Fl_Widget * window = SoFl::init(argv[0]);
 
       SoSeparator * root = new SoSeparator;
       root->ref();
@@ -843,13 +843,13 @@ SoFl##kind##SliderSet::getDefaultIconTitle(void) const {                      \
 */
 
 /*!
-  \fn SoFlLightSliderSet::SoFlLightSliderSet(Fl_Window * parent, const char * name, SbBool embed, SoNode * newEditNode)
+  \fn SoFlLightSliderSet::SoFlLightSliderSet(Fl_Widget * parent, const char * name, SbBool embed, SoNode * newEditNode)
   Constructor: the slider set, in \a parent or in its own window, editing
   \a newEditNode (NULL: none, see setNode()).
 */
 
 /*!
-  \fn SoFlLightSliderSet::SoFlLightSliderSet(Fl_Window * parent, const char * name, SbBool embed, SoNode * newEditNode, SbBool build)
+  \fn SoFlLightSliderSet::SoFlLightSliderSet(Fl_Widget * parent, const char * name, SbBool embed, SoNode * newEditNode, SbBool build)
   Protected constructor, for the derived classes: with \a build FALSE
   they build the widgets themselves.
 */
@@ -923,7 +923,7 @@ SoFlLightSliderSet::buildSliders(SoNode * node) {
   int
   main(int, char ** argv)
   {
-      Fl_Window * window = SoFl::init(argv[0]);
+      Fl_Widget * window = SoFl::init(argv[0]);
 
       SoSeparator * root = new SoSeparator;
       root->ref();
@@ -956,13 +956,13 @@ SoFlLightSliderSet::buildSliders(SoNode * node) {
 */
 
 /*!
-  \fn SoFlMaterialSliderSet::SoFlMaterialSliderSet(Fl_Window * parent, const char * name, SbBool embed, SoNode * newEditNode)
+  \fn SoFlMaterialSliderSet::SoFlMaterialSliderSet(Fl_Widget * parent, const char * name, SbBool embed, SoNode * newEditNode)
   Constructor: the slider set, in \a parent or in its own window, editing
   \a newEditNode (NULL: none, see setNode()).
 */
 
 /*!
-  \fn SoFlMaterialSliderSet::SoFlMaterialSliderSet(Fl_Window * parent, const char * name, SbBool embed, SoNode * newEditNode, SbBool build)
+  \fn SoFlMaterialSliderSet::SoFlMaterialSliderSet(Fl_Widget * parent, const char * name, SbBool embed, SoNode * newEditNode, SbBool build)
   Protected constructor, for the derived classes: with \a build FALSE
   they build the widgets themselves.
 */
@@ -1026,7 +1026,7 @@ SoFlMaterialSliderSet::buildSliders(SoNode *) {
   int
   main(int, char ** argv)
   {
-      Fl_Window * window = SoFl::init(argv[0]);
+      Fl_Widget * window = SoFl::init(argv[0]);
 
       SoSeparator * root = new SoSeparator;
       root->ref();
@@ -1058,13 +1058,13 @@ SoFlMaterialSliderSet::buildSliders(SoNode *) {
 */
 
 /*!
-  \fn SoFlTransformSliderSet::SoFlTransformSliderSet(Fl_Window * parent, const char * name, SbBool embed, SoNode * newEditNode)
+  \fn SoFlTransformSliderSet::SoFlTransformSliderSet(Fl_Widget * parent, const char * name, SbBool embed, SoNode * newEditNode)
   Constructor: the slider set, in \a parent or in its own window, editing
   \a newEditNode (NULL: none, see setNode()).
 */
 
 /*!
-  \fn SoFlTransformSliderSet::SoFlTransformSliderSet(Fl_Window * parent, const char * name, SbBool embed, SoNode * newEditNode, SbBool build)
+  \fn SoFlTransformSliderSet::SoFlTransformSliderSet(Fl_Widget * parent, const char * name, SbBool embed, SoNode * newEditNode, SbBool build)
   Protected constructor, for the derived classes: with \a build FALSE
   they build the widgets themselves.
 */

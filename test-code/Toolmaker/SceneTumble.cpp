@@ -79,7 +79,7 @@ public:
       if (slider) slider->resize(0, h() - sliderHeight, w(), sliderHeight);
    }
 
-   Fl_Window *glWindow;
+   Fl_Widget *glWindow;
    Fl_Widget *slider;
 };
 
@@ -94,7 +94,7 @@ public:
 //
 
 SceneTumble::SceneTumble(
-   Fl_Window *parent,
+   Fl_Widget *parent,
    const char *name,
    SbBool buildInsideParent)
     : SoFlRenderArea(parent, name, buildInsideParent,
@@ -110,7 +110,7 @@ SceneTumble::SceneTumble(
 //
 
 SceneTumble::SceneTumble(
-   Fl_Window *parent,
+   Fl_Widget *parent,
    const char *name,
    SbBool buildInsideParent,
    SbBool buildNow)
@@ -155,7 +155,7 @@ SceneTumble::constructorCommon(SbBool buildNow)
 
    // If we do not build now, the subclass will build when ready
    if (buildNow) {
-     Fl_Window *w = buildWidget(getParentWidget());
+     Fl_Widget *w = buildWidget(getParentWidget());
      setBaseWidget(w);
    }
 }
@@ -215,8 +215,8 @@ SceneTumble::getSceneGraph()
 // the speed.
 //
 
-Fl_Window *
-SceneTumble::buildWidget(Fl_Window *parent)
+Fl_Widget *
+SceneTumble::buildWidget(Fl_Widget *parent)
 {
    // The form is built outside of any group (the group of the
    // application is left as it was) and added to the parent below.
@@ -237,7 +237,7 @@ SceneTumble::buildWidget(Fl_Window *parent)
    form->end();
    Fl_Group::current(current);
    if (parent) {
-      parent->add(form);
+      parent->as_group()->add(form);
       // created as a hidden top-level window: as a subwindow it must be
       // visible to be shown together with its parent
       form->set_visible();

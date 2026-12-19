@@ -72,8 +72,8 @@ public:
   SoFlLinuxJoystick(int events = SoFlLinuxJoystick::ALL_EVENTS);
   virtual ~SoFlLinuxJoystick();
 
-  virtual void enable(Fl_Window * widget, SoFlEventHandler * handler, void * closure);
-  virtual void disable(Fl_Window * widget, SoFlEventHandler * handler, void * closure);
+  virtual void enable(Fl_Widget * widget, SoFlEventHandler * handler, void * closure);
+  virtual void disable(Fl_Widget * widget, SoFlEventHandler * handler, void * closure);
 
   virtual const SoEvent * translateEvent(int event);
 

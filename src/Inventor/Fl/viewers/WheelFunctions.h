@@ -61,7 +61,7 @@ struct WheelFunctions {
 
     // wheel: a decoration of the viewer, nullptr or not a thumbwheel
     // (a subclass may build its own trims) is ignored.
-    void connect(Fl_Window * wheel) {
+    void connect(Fl_Widget * wheel) {
         if (auto * w = dynamic_cast<SoFlThumbWheel *>(wheel)) {
             w->addWheelPressedCallback(pressed, this);
             w->addWheelMovedCallback(moved, this);
@@ -69,7 +69,7 @@ struct WheelFunctions {
         }
     }
 
-    void disconnect(Fl_Window * wheel) {
+    void disconnect(Fl_Widget * wheel) {
         if (auto * w = dynamic_cast<SoFlThumbWheel *>(wheel)) {
             w->removeWheelPressedCallback(pressed, this);
             w->removeWheelMovedCallback(moved, this);

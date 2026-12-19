@@ -50,9 +50,9 @@ class SOFL_DLL_API SoFlPrintDialog : public SoFlComponent {
   SOFL_OBJECT_HEADER(SoFlPrintDialog, SoFlComponent);
 
 public:
-  SoFlPrintDialog(Fl_Window * parent = NULL, const char * name = NULL,
+  SoFlPrintDialog(Fl_Widget * parent = NULL, const char * name = NULL,
                   SbBool embed = TRUE);
-  SoFlPrintDialog(SoGLRenderAction * action, Fl_Window * parent = NULL,
+  SoFlPrintDialog(SoGLRenderAction * action, Fl_Widget * parent = NULL,
                   const char * name = NULL, SbBool embed = TRUE);
   ~SoFlPrintDialog();
 
@@ -83,10 +83,10 @@ public:
   SbBool print(void);
 
 protected:
-  SoFlPrintDialog(Fl_Window * parent, const char * name, SbBool embed,
+  SoFlPrintDialog(Fl_Widget * parent, const char * name, SbBool embed,
                   SbBool build);
 
-  Fl_Window * buildWidget(Fl_Window * parent);
+  Fl_Widget * buildWidget(Fl_Widget * parent);
 
   virtual const char * getDefaultWidgetName(void) const;
   virtual const char * getDefaultTitle(void) const;

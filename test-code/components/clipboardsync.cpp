@@ -110,7 +110,7 @@ main(int argc, char ** argv)
     }
     argv[ac] = NULL;
 
-    Fl_Window * window = SoFl::init(ac, argv, "clipboardsync");
+    Fl_Widget * window = SoFl::init(ac, argv, "clipboardsync");
     if (window == NULL) return 1;
 
 

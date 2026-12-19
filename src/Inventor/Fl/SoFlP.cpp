@@ -94,7 +94,7 @@ SoFlP::setInitialize(bool i)
 }
 
 void
-SoFlP::initCommon(Fl_Window* mainwindow)
+SoFlP::initCommon(Fl_Widget* mainwindow)
 {
     // Initialize Coin, the nodekits, the interaction nodes and the
     // SoFl classes (implemented in the common code).
@@ -111,7 +111,7 @@ SoFlP::initCommon(Fl_Window* mainwindow)
     this->setInitialize(true);
 }
 
-Fl_Window*
+Fl_Widget*
 SoFlP::buildMainWindow(const char* title, const char* classname)
 {
     if (main_window)
@@ -137,13 +137,13 @@ SoFlP::buildMainWindow(const char* title, const char* classname)
 }
 
 void
-SoFlP::setMainWindow(Fl_Window* mainWindow)
+SoFlP::setMainWindow(Fl_Widget* mainWindow)
 {
     assert(mainWindow != nullptr && "main Window can not be null");
     main_window = mainWindow;
 }
 
-Fl_Window*
+Fl_Widget*
 SoFlP::getMainWindow() const
 {
     return (main_window);

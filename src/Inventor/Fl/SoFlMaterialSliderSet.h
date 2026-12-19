@@ -42,12 +42,12 @@ class SOFL_DLL_API SoFlMaterialSliderSet : public SoFlSliderSet {
   SOFL_OBJECT_HEADER(SoFlMaterialSliderSet, SoFlSliderSet);
 
 public:
-  SoFlMaterialSliderSet(Fl_Window * parent = NULL, const char * name = NULL,
+  SoFlMaterialSliderSet(Fl_Widget * parent = NULL, const char * name = NULL,
                         SbBool embed = TRUE, SoNode * newEditNode = NULL);
   ~SoFlMaterialSliderSet();
 
 protected:
-  SoFlMaterialSliderSet(Fl_Window * parent, const char * name, SbBool embed,
+  SoFlMaterialSliderSet(Fl_Widget * parent, const char * name, SbBool embed,
                         SoNode * newEditNode, SbBool build);
 
   virtual SbBool isNodeAccepted(SoNode * node) const;

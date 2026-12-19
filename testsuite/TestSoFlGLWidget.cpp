@@ -267,7 +267,7 @@ BOOST_AUTO_TEST_CASE(shouldDropUnsupportedModesBeforeBuilding) {
 
 BOOST_AUTO_TEST_CASE(shouldReuseTheGLAreaWhenBuiltAgain) {
     GLWidget w(TRUE);
-    Fl_Window * first = w.getGLWidget();
+    Fl_Widget * first = w.getGLWidget();
     BOOST_REQUIRE(first != NULL);
     BOOST_CHECK(w.buildWidget(w.getParentWidget()) == first);
     BOOST_CHECK(w.getGLWidget() == first);

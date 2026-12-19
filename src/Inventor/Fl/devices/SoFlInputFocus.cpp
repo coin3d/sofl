@@ -54,12 +54,12 @@ SoFlInputFocus::~SoFlInputFocus() {
 }
 
 void 
-SoFlInputFocus::enable(Fl_Window* /*widget*/, SoFlEventHandler * /*handler*/, void * /*closure*/) {
+SoFlInputFocus::enable(Fl_Widget* /*widget*/, SoFlEventHandler * /*handler*/, void * /*closure*/) {
     // Nothing to do: the events are dispatched by SoFlGLArea::handle().
 }
 
 void 
-SoFlInputFocus::disable(Fl_Window* /*widget*/, SoFlEventHandler * /*handler*/, void * /*closure*/) {
+SoFlInputFocus::disable(Fl_Widget* /*widget*/, SoFlEventHandler * /*handler*/, void * /*closure*/) {
     // Nothing to do: the events are dispatched by SoFlGLArea::handle().
 }
 

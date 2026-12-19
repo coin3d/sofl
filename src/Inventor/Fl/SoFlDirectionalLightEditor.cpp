@@ -184,7 +184,7 @@ public:
 /*!
   Public constructor: builds the component now.
 */
-SoFlDirectionalLightEditor::SoFlDirectionalLightEditor(Fl_Window * parent,
+SoFlDirectionalLightEditor::SoFlDirectionalLightEditor(Fl_Widget * parent,
                                                        const char * const name,
                                                        SbBool embed)
         : SoFlComponent(parent, name, embed) {
@@ -194,7 +194,7 @@ SoFlDirectionalLightEditor::SoFlDirectionalLightEditor(Fl_Window * parent,
 /*!
   Protected constructor: subclasses decide when to build the widget.
 */
-SoFlDirectionalLightEditor::SoFlDirectionalLightEditor(Fl_Window * parent,
+SoFlDirectionalLightEditor::SoFlDirectionalLightEditor(Fl_Widget * parent,
                                                        const char * const name,
                                                        SbBool embed,
                                                        SbBool build)
@@ -280,7 +280,7 @@ SoFlDirectionalLightEditor::constructor(SbBool build) {
     this->root->addChild(this->litStuff);
 
     if (build) {
-        Fl_Window * w = this->buildWidget(this->getParentWidget());
+        Fl_Widget * w = this->buildWidget(this->getParentWidget());
         this->setBaseWidget(w);
         this->setSize(SbVec2s(DEFAULT_WIDTH, DEFAULT_HEIGHT));
     }
@@ -311,8 +311,8 @@ SoFlDirectionalLightEditor::~SoFlDirectionalLightEditor() {
   Builds the editor: Color button on top, the preview in the middle and the
   intensity slider at the bottom.
 */
-Fl_Window *
-SoFlDirectionalLightEditor::buildWidget(Fl_Window * parent) {
+Fl_Widget *
+SoFlDirectionalLightEditor::buildWidget(Fl_Widget * parent) {
     // Built outside of any group, then added to the parent: the group of
     // the application (if any) is left untouched.
     Fl_Group * current = Fl_Group::current();

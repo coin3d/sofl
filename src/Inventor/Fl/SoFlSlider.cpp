@@ -69,7 +69,7 @@
   int
   main(int, char ** argv)
   {
-      Fl_Window * window = SoFl::init(argv[0]);
+      Fl_Widget * window = SoFl::init(argv[0]);
 
       SoSeparator * root = new SoSeparator;
       root->ref();
@@ -83,7 +83,7 @@
       slider->setValue(1.0f);
       slider->addCallback(sizeChanged, scale);
 
-      Fl_Window * frame = new Fl_Window(300, 28, "SoFlSlider");
+      Fl_Widget * frame = new Fl_Window(300, 28, "SoFlSlider");
       frame->end();
       slider->buildWidget(frame);
 
@@ -372,8 +372,8 @@ SoFlSlider::getTitle(void) const {
   value out of that is refused; everything within widens also the range of
   the slider (see setValue()).
 */
-Fl_Window *
-SoFlSlider::buildWidget(Fl_Window * parentArg) {
+Fl_Widget *
+SoFlSlider::buildWidget(Fl_Widget * parentArg) {
     SoFlSliderP * p = this->pimpl;
     // the parent is a group in practice (a group box of the slider set, or
     // the window shell): only its w()/h() and add() are used here.
@@ -419,16 +419,16 @@ SoFlSlider::buildWidget(Fl_Window * parentArg) {
     else if (parentArg) { /* a plain window: the row is positioned manually */ row->position(0,0); }
     row->relayout();
     p->updateWidgets();
-    return (Fl_Window *) p->panel;
+    return (Fl_Widget *) p->panel;
 }
 
 /*!
   Returns the group made by buildWidget(), or NULL (not built yet, or
   destroyed with its parent).
 */
-Fl_Window *
+Fl_Widget *
 SoFlSlider::getWidget(void) const {
-    return this->pimpl->hasWidgets() ? (Fl_Window *) this->pimpl->panel : NULL;
+    return this->pimpl->hasWidgets() ? (Fl_Widget *) this->pimpl->panel : NULL;
 }
 
 /*!

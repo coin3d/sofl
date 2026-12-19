@@ -49,7 +49,7 @@
 // Gives access to the protected constructor and trim builders.
 class TrimViewer : public SoFlFullViewer {
 public:
-    explicit TrimViewer(Fl_Window * parent)
+    explicit TrimViewer(Fl_Widget * parent)
         : SoFlFullViewer(parent, "Trims", FALSE,
                          SoFlFullViewer::BUILD_ALL, SoFlViewer::BROWSER,
                          FALSE) {}
@@ -71,7 +71,7 @@ main(int argc, char ** argv)
         return 1;
     }
 
-    Fl_Window * window = SoFl::init(argv[0]);
+    Fl_Window * window = SoFl::init(argv[0])->as_window();
     window->size(400, 400);
     window->begin();
     Fl_Grid * grid = new Fl_Grid(0, 0, 400, 400);
@@ -86,7 +86,7 @@ main(int argc, char ** argv)
     // and then assigned to their cells.
     grid->begin();
     if (left) {
-        Fl_Window * w = viewer->buildLeftTrim(nullptr);
+        Fl_Widget * w = viewer->buildLeftTrim(nullptr);
         grid->widget(w, 0, 0, FL_GRID_FILL);
     }
     Fl_Box * center = new Fl_Box(0, 0, 10, 10, mode);
@@ -94,11 +94,11 @@ main(int argc, char ** argv)
     center->color(fl_rgb_color(0, 160, 0));
     grid->widget(center, 0, 1, FL_GRID_FILL);
     if (right) {
-        Fl_Window * w = viewer->buildRightTrim(nullptr);
+        Fl_Widget * w = viewer->buildRightTrim(nullptr);
         grid->widget(w, 0, 2, FL_GRID_FILL);
     }
     if (bottom) {
-        Fl_Window * w = viewer->buildBottomTrim(nullptr);
+        Fl_Widget * w = viewer->buildBottomTrim(nullptr);
         grid->widget(w, 1, 0, 1, 3, FL_GRID_FILL);
     }
     grid->end();

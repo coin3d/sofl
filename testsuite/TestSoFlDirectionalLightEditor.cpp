@@ -77,7 +77,7 @@ namespace {
     class LightEditor : public SoFlDirectionalLightEditor {
     public:
         LightEditor() : SoFlDirectionalLightEditor() {}
-        LightEditor(Fl_Window * parent) : SoFlDirectionalLightEditor(parent) {}
+        LightEditor(Fl_Widget * parent) : SoFlDirectionalLightEditor(parent) {}
         Fl_Slider * slider() const { return this->intensitySlider; }
         SoDirectionalLightManip * manip() const { return this->dirLightManip; }
         SoFlRenderArea * preview() const { return this->renderArea; }
@@ -158,7 +158,7 @@ BOOST_AUTO_TEST_CASE(shouldFitPreviewViewportToCanvas) {
     editor->show();
     SoFlRenderArea * preview = editor->preview();
     BOOST_REQUIRE(preview != NULL);
-    Fl_Window * canvas = preview->getGLWidget();
+    Fl_Window * canvas = preview->getGLWidget()->as_window();
     BOOST_REQUIRE(canvas != NULL);
     // the first expose comes from the window system: wait for it (2 s at
     // most)

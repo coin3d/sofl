@@ -67,7 +67,7 @@ public:
 
     // The extra "Height" thumb wheel above the "Tilt" wheel of the left
     // trim (an SoFlThumbWheel); null until buildLeftTrim() runs.
-    Fl_Window * heightWheel;
+    Fl_Widget * heightWheel;
     float heightWheelVal;
 
     void setMode(Mode mode);

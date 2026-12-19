@@ -74,7 +74,7 @@ namespace {
     // exposes the protected members the checks drive directly
     class GraphEditor : public SoFlGraphEditor {
     public:
-        GraphEditor(Fl_Window* parent = NULL, int parts = EVERYTHING)
+        GraphEditor(Fl_Widget* parent = NULL, int parts = EVERYTHING)
             : SoFlGraphEditor(parent, NULL, TRUE, parts) {}
         using SoFlGraphEditor::treeCtrl;
         using SoFlGraphEditor::fieldvalue;

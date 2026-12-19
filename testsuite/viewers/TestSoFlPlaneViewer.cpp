@@ -159,8 +159,8 @@ BOOST_AUTO_TEST_CASE(shouldDrawTwoViewersWithTheSameScene) {
     window->show();
     pump();
 
-    BOOST_CHECK(embedded->getGLWidget()->shown());
-    BOOST_CHECK(shelled->getGLWidget()->shown());
+    BOOST_CHECK(embedded->getGLWidget()->as_window()->shown());
+    BOOST_CHECK(shelled->getGLWidget()->as_window()->shown());
     BOOST_CHECK(embedded->getViewportRegion().getWindowSize()[0] > 0);
     BOOST_CHECK(shelled->getViewportRegion().getWindowSize()[0] > 0);
     BOOST_CHECK_NE(embedded->getGLRenderAction()->getCacheContext(), 0u);

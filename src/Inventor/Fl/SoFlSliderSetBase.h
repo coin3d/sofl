@@ -55,7 +55,7 @@ public:
   virtual void show(void);
 
 protected:
-  SoFlSliderSetBase(Fl_Window * parent, const char * name, SbBool embed,
+  SoFlSliderSetBase(Fl_Widget * parent, const char * name, SbBool embed,
                     SoNode * editNode);
   ~SoFlSliderSetBase();
 
