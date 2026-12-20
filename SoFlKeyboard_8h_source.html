@@ -62,7 +62,7 @@
   <td id="projectlogo"><img alt="Logo" src="Coin_logo.png"/></td>
   <td id="projectalign" style="padding-left: 0.5em;">
    <div id="projectname">SoFl
-   &#160;<span id="projectnumber">0.11.1</span>
+   &#160;<span id="projectnumber">1.0.0</span>
    </div>
    <div id="projectbrief">Coin3D GUI toolkit binding</div>
   </td>
@@ -196,8 +196,8 @@ $(function(){initNavTree('SoFlKeyboard_8h_source.html',''); initResizable(); });
 <div class="line"><a id="l00056" name="l00056"></a><span class="lineno">   56</span>  <a class="code hl_class" href="classSoFlKeyboard.html">SoFlKeyboard</a>(<span class="keywordtype">int</span> eventmask = ALL_EVENTS);</div>
 <div class="line"><a id="l00057" name="l00057"></a><span class="lineno">   57</span>  <span class="keyword">virtual</span> <a class="code hl_class" href="classSoFlKeyboard.html">~SoFlKeyboard</a>(<span class="keywordtype">void</span>);</div>
 <div class="line"><a id="l00058" name="l00058"></a><span class="lineno">   58</span> </div>
-<div class="line"><a id="l00059" name="l00059"></a><span class="lineno">   59</span>  <span class="keyword">virtual</span> <span class="keywordtype">void</span> <a class="code hl_function" href="classSoFlDevice.html#a6c24aacc96590b269ec4477849c9f846">enable</a>(Fl_Window* widget, SoFlEventHandler * handler, <span class="keywordtype">void</span> * closure);</div>
-<div class="line"><a id="l00060" name="l00060"></a><span class="lineno">   60</span>  <span class="keyword">virtual</span> <span class="keywordtype">void</span> <a class="code hl_function" href="classSoFlDevice.html#a5bab0ff5bef083936cbea6e9a5c2e4ad">disable</a>(Fl_Window* widget, SoFlEventHandler * handler, <span class="keywordtype">void</span> * closure);</div>
+<div class="line"><a id="l00059" name="l00059"></a><span class="lineno">   59</span>  <span class="keyword">virtual</span> <span class="keywordtype">void</span> <a class="code hl_function" href="classSoFlDevice.html#afb5c9a6124ca301ee7432ee3cad8962e">enable</a>(Fl_Widget* widget, SoFlEventHandler * handler, <span class="keywordtype">void</span> * closure);</div>
+<div class="line"><a id="l00060" name="l00060"></a><span class="lineno">   60</span>  <span class="keyword">virtual</span> <span class="keywordtype">void</span> <a class="code hl_function" href="classSoFlDevice.html#a7c9848eba08717179836d07a1915f074">disable</a>(Fl_Widget* widget, SoFlEventHandler * handler, <span class="keywordtype">void</span> * closure);</div>
 <div class="line"><a id="l00061" name="l00061"></a><span class="lineno">   61</span> </div>
 <div class="line"><a id="l00062" name="l00062"></a><span class="lineno">   62</span>  <span class="keyword">virtual</span> <span class="keyword">const</span> SoEvent * <a class="code hl_function" href="classSoFlDevice.html#af81a5c8c241f7655dcb93689b78d8dc9">translateEvent</a>(<span class="keywordtype">int</span> event);</div>
 <div class="line"><a id="l00063" name="l00063"></a><span class="lineno">   63</span> </div>
@@ -212,9 +212,9 @@ $(function(){initNavTree('SoFlKeyboard_8h_source.html',''); initResizable(); });
 <div class="line"><a id="l00071" name="l00071"></a><span class="lineno">   71</span> </div>
 <div class="line"><a id="l00072" name="l00072"></a><span class="lineno">   72</span><span class="preprocessor">#endif </span><span class="comment">// ! SOFL_KEYBOARD_H</span></div>
 <div class="ttc" id="aclassSoFlDevice_html"><div class="ttname"><a href="classSoFlDevice.html">SoFlDevice</a></div><div class="ttdoc">The SoFlDevice class is the base class for the translation devices.</div><div class="ttdef"><b>Definition</b> SoFlDevice.h:81</div></div>
-<div class="ttc" id="aclassSoFlDevice_html_a5bab0ff5bef083936cbea6e9a5c2e4ad"><div class="ttname"><a href="classSoFlDevice.html#a5bab0ff5bef083936cbea6e9a5c2e4ad">SoFlDevice::disable</a></div><div class="ttdeci">virtual void disable(Fl_Window *w, SoFlEventHandler *handler, void *closure)=0</div></div>
-<div class="ttc" id="aclassSoFlDevice_html_a6c24aacc96590b269ec4477849c9f846"><div class="ttname"><a href="classSoFlDevice.html#a6c24aacc96590b269ec4477849c9f846">SoFlDevice::enable</a></div><div class="ttdeci">virtual void enable(Fl_Window *w, SoFlEventHandler *handler, void *closure)=0</div></div>
+<div class="ttc" id="aclassSoFlDevice_html_a7c9848eba08717179836d07a1915f074"><div class="ttname"><a href="classSoFlDevice.html#a7c9848eba08717179836d07a1915f074">SoFlDevice::disable</a></div><div class="ttdeci">virtual void disable(Fl_Widget *w, SoFlEventHandler *handler, void *closure)=0</div></div>
 <div class="ttc" id="aclassSoFlDevice_html_af81a5c8c241f7655dcb93689b78d8dc9"><div class="ttname"><a href="classSoFlDevice.html#af81a5c8c241f7655dcb93689b78d8dc9">SoFlDevice::translateEvent</a></div><div class="ttdeci">virtual const SoEvent * translateEvent(int event)=0</div></div>
+<div class="ttc" id="aclassSoFlDevice_html_afb5c9a6124ca301ee7432ee3cad8962e"><div class="ttname"><a href="classSoFlDevice.html#afb5c9a6124ca301ee7432ee3cad8962e">SoFlDevice::enable</a></div><div class="ttdeci">virtual void enable(Fl_Widget *w, SoFlEventHandler *handler, void *closure)=0</div></div>
 <div class="ttc" id="aclassSoFlKeyboard_html"><div class="ttname"><a href="classSoFlKeyboard.html">SoFlKeyboard</a></div><div class="ttdoc">The SoFlKeyboard class is the keyboard input device abstraction.</div><div class="ttdef"><b>Definition</b> SoFlKeyboard.h:46</div></div>
 <div class="ttc" id="aclassSoFlKeyboard_html_a9cd90f7b139bce518809ed49b3044cc1"><div class="ttname"><a href="classSoFlKeyboard.html#a9cd90f7b139bce518809ed49b3044cc1">SoFlKeyboard::Events</a></div><div class="ttdeci">Events</div><div class="ttdef"><b>Definition</b> SoFlKeyboard.h:50</div></div>
 </div><!-- fragment --></div><!-- contents -->
@@ -223,7 +223,7 @@ $(function(){initNavTree('SoFlKeyboard_8h_source.html',''); initResizable(); });
 <div id="nav-path" class="navpath"><!-- id is needed for treeview function! -->
   <ul>
     <li class="navelem"><a class="el" href="dir_df97dab5d1cc32c7f18f55606f8fca98.html">src</a></li><li class="navelem"><a class="el" href="dir_733a86af3e8e4f6518adbe2d3b6c05d0.html">Inventor</a></li><li class="navelem"><a class="el" href="dir_3f4bbd64e6bd7186aad6faee0dd402b4.html">Fl</a></li><li class="navelem"><a class="el" href="dir_3f22f19b6fffb3b1df107fc6d0d6860f.html">devices</a></li><li class="navelem"><b>SoFlKeyboard.h</b></li>
-    <li class="footer">Generated on Sat Dec 19 2026 12:21:21 for SoFl by <a href="https://www.doxygen.org/index.html"><img class="footer" src="doxygen.svg" width="104" height="31" alt="doxygen"/></a> 1.10.0 </li>
+    <li class="footer">Generated on Sun Dec 20 2026 10:55:46 for SoFl by <a href="https://www.doxygen.org/index.html"><img class="footer" src="doxygen.svg" width="104" height="31" alt="doxygen"/></a> 1.10.0 </li>
   </ul>
 </div>
 </body>

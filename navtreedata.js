@@ -51,8 +51,8 @@ var NAVTREE =
 var NAVTREEINDEX =
 [
 "SoFlBasic_8h_source.html",
-"classSoFlFullViewer.html#a78fb8557567728be927b138dd95c48ab",
-"classSoFlRenderArea.html#a4a29acda489ca53d64543e9a4146f28e",
+"classSoFlFullViewer.html#a76e14ec922f08896a941ef5a7468650d",
+"classSoFlRenderArea.html#a49d6b54be262344f71801c8912965cf2",
 "classSoFlViewer.html#acd915cb2e3f015e5a4436d249e4e0558ab4b88a637f4f92cbb52c2ae9e99bf9fd"
 ];
 

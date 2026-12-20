@@ -37,7 +37,7 @@ var classSoFlViewer =
       [ "BROWSER", "classSoFlViewer.html#a722566b44fd9892be4f5e1de60c9670dad9c3a6f306d4456397e536cb24642735", null ],
       [ "EDITOR", "classSoFlViewer.html#a722566b44fd9892be4f5e1de60c9670da91423f2ab02564417c18d9f7edb91bd9", null ]
     ] ],
-    [ "SoFlViewer", "classSoFlViewer.html#a0a47517975ca56889d1942fa31fbc834", null ],
+    [ "SoFlViewer", "classSoFlViewer.html#a4289c42c400b80507ed32cb9d320eb44", null ],
     [ "~SoFlViewer", "classSoFlViewer.html#ac03bc6f463c26eb0562f452f1ef6bfb2", null ],
     [ "actualRedraw", "classSoFlViewer.html#ae1e096750aaa689f216eb408995c1e51", null ],
     [ "addFinishCallback", "classSoFlViewer.html#a4bb1c289a2b86dac647ff4850234604f", null ],

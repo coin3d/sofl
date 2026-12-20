@@ -62,7 +62,7 @@
   <td id="projectlogo"><img alt="Logo" src="Coin_logo.png"/></td>
   <td id="projectalign" style="padding-left: 0.5em;">
    <div id="projectname">SoFl
-   &#160;<span id="projectnumber">0.11.1</span>
+   &#160;<span id="projectnumber">1.0.0</span>
    </div>
    <div id="projectbrief">Coin3D GUI toolkit binding</div>
   </td>
@@ -263,9 +263,9 @@ $(function(){initNavTree('SoFlGLWidget_8h_source.html',''); initResizable(); });
 <div class="line"><a id="l00125" name="l00125"></a><span class="lineno">  125</span>  <span class="keywordtype">void</span> setStealFocus(SbBool enable);</div>
 <div class="line"><a id="l00126" name="l00126"></a><span class="lineno">  126</span>  SbBool isStealFocus(<span class="keywordtype">void</span>) <span class="keyword">const</span>;</div>
 <div class="line"><a id="l00127" name="l00127"></a><span class="lineno">  127</span> </div>
-<div class="line"><a id="l00128" name="l00128"></a><span class="lineno">  128</span>  Fl_Window* getGLWidget(<span class="keywordtype">void</span>) <span class="keyword">const</span>;</div>
-<div class="line"><a id="l00129" name="l00129"></a><span class="lineno">  129</span>  Fl_Window* getNormalWidget(<span class="keywordtype">void</span>) <span class="keyword">const</span>;</div>
-<div class="line"><a id="l00130" name="l00130"></a><span class="lineno">  130</span>  Fl_Window* getOverlayWidget(<span class="keywordtype">void</span>) <span class="keyword">const</span>;</div>
+<div class="line"><a id="l00128" name="l00128"></a><span class="lineno">  128</span>  Fl_Widget* getGLWidget(<span class="keywordtype">void</span>) <span class="keyword">const</span>;</div>
+<div class="line"><a id="l00129" name="l00129"></a><span class="lineno">  129</span>  Fl_Widget* getNormalWidget(<span class="keywordtype">void</span>) <span class="keyword">const</span>;</div>
+<div class="line"><a id="l00130" name="l00130"></a><span class="lineno">  130</span>  Fl_Widget* getOverlayWidget(<span class="keywordtype">void</span>) <span class="keyword">const</span>;</div>
 <div class="line"><a id="l00131" name="l00131"></a><span class="lineno">  131</span> </div>
 <div class="line"><a id="l00132" name="l00132"></a><span class="lineno">  132</span>  SbBool hasOverlayGLArea(<span class="keywordtype">void</span>) <span class="keyword">const</span>;</div>
 <div class="line"><a id="l00133" name="l00133"></a><span class="lineno">  133</span>  SbBool hasNormalGLArea(<span class="keywordtype">void</span>) <span class="keyword">const</span>;</div>
@@ -277,7 +277,7 @@ $(function(){initNavTree('SoFlGLWidget_8h_source.html',''); initResizable(); });
 <div class="line"><a id="l00139" name="l00139"></a><span class="lineno">  139</span>  <span class="keywordtype">void</span> getLineWidthLimits(SbVec2f &amp; range, <span class="keywordtype">float</span> &amp; granularity);</div>
 <div class="line"><a id="l00140" name="l00140"></a><span class="lineno">  140</span> </div>
 <div class="line"><a id="l00141" name="l00141"></a><span class="lineno">  141</span><span class="keyword">protected</span>:</div>
-<div class="line"><a id="l00142" name="l00142"></a><span class="lineno">  142</span>  <a class="code hl_class" href="classSoFlGLWidget.html">SoFlGLWidget</a>(Fl_Window* <span class="keyword">const</span> parent = NULL,</div>
+<div class="line"><a id="l00142" name="l00142"></a><span class="lineno">  142</span>  <a class="code hl_class" href="classSoFlGLWidget.html">SoFlGLWidget</a>(Fl_Widget* <span class="keyword">const</span> parent = NULL,</div>
 <div class="line"><a id="l00143" name="l00143"></a><span class="lineno">  143</span>                  <span class="keyword">const</span> <span class="keywordtype">char</span> * <span class="keyword">const</span> name = NULL,</div>
 <div class="line"><a id="l00144" name="l00144"></a><span class="lineno">  144</span>                  <span class="keyword">const</span> SbBool embed = TRUE,</div>
 <div class="line"><a id="l00145" name="l00145"></a><span class="lineno">  145</span>                  <span class="keyword">const</span> <span class="keywordtype">int</span> glmodes = SO_GL_RGB,</div>
@@ -286,7 +286,7 @@ $(function(){initNavTree('SoFlGLWidget_8h_source.html',''); initResizable(); });
 <div class="line"><a id="l00148" name="l00148"></a><span class="lineno">  148</span> </div>
 <div class="line"><a id="l00149" name="l00149"></a><span class="lineno">  149</span>  <span class="keyword">virtual</span> <span class="keywordtype">void</span> processEvent(<span class="keywordtype">int</span> event);</div>
 <div class="line"><a id="l00150" name="l00150"></a><span class="lineno">  150</span> </div>
-<div class="line"><a id="l00151" name="l00151"></a><span class="lineno">  151</span>  Fl_Window* buildWidget(Fl_Window* parent);</div>
+<div class="line"><a id="l00151" name="l00151"></a><span class="lineno">  151</span>  Fl_Widget* buildWidget(Fl_Widget* parent);</div>
 <div class="line"><a id="l00152" name="l00152"></a><span class="lineno">  152</span> </div>
 <div class="line"><a id="l00153" name="l00153"></a><span class="lineno"><a class="line" href="classSoFlGLWidget.html#a08b22853cee1e066e05ee9b049cd580d">  153</a></span>  <span class="keyword">virtual</span> <span class="keywordtype">void</span> <a class="code hl_function" href="classSoFlGLWidget.html#a08b22853cee1e066e05ee9b049cd580d">redraw</a>(<span class="keywordtype">void</span>) = 0;</div>
 <div class="line"><a id="l00154" name="l00154"></a><span class="lineno">  154</span>  <span class="keyword">virtual</span> <span class="keywordtype">void</span> redrawOverlay(<span class="keywordtype">void</span>);</div>
@@ -295,7 +295,7 @@ $(function(){initNavTree('SoFlGLWidget_8h_source.html',''); initResizable(); });
 <div class="line"><a id="l00157" name="l00157"></a><span class="lineno">  157</span>  <span class="keyword">virtual</span> <span class="keywordtype">void</span> initOverlayGraphic(<span class="keywordtype">void</span>);</div>
 <div class="line"><a id="l00158" name="l00158"></a><span class="lineno">  158</span> </div>
 <div class="line"><a id="l00159" name="l00159"></a><span class="lineno">  159</span>  <span class="keyword">virtual</span> <span class="keywordtype">void</span> <a class="code hl_function" href="classSoFlComponent.html#a01f9c38e615f2b5c011937d90128be30">sizeChanged</a>(<span class="keyword">const</span> SbVec2s &amp; size);</div>
-<div class="line"><a id="l00160" name="l00160"></a><span class="lineno">  160</span>  <span class="keyword">virtual</span> <span class="keywordtype">void</span> widgetChanged(Fl_Window* w);</div>
+<div class="line"><a id="l00160" name="l00160"></a><span class="lineno">  160</span>  <span class="keyword">virtual</span> <span class="keywordtype">void</span> widgetChanged(Fl_Widget* w);</div>
 <div class="line"><a id="l00161" name="l00161"></a><span class="lineno">  161</span> </div>
 <div class="line"><a id="l00162" name="l00162"></a><span class="lineno">  162</span>  <span class="keywordtype">void</span> setGLSize(<span class="keyword">const</span> SbVec2s size);</div>
 <div class="line"><a id="l00163" name="l00163"></a><span class="lineno">  163</span>  SbVec2s getGLSize(<span class="keywordtype">void</span>) <span class="keyword">const</span>;</div>
@@ -367,7 +367,7 @@ $(function(){initNavTree('SoFlGLWidget_8h_source.html',''); initResizable(); });
 <div class="line"><a id="l00228" name="l00228"></a><span class="lineno">  228</span> </div>
 <div class="line"><a id="l00229" name="l00229"></a><span class="lineno">  229</span><span class="preprocessor">#endif </span><span class="comment">// ! SOFL_GLWIDGET_H</span></div>
 <div class="ttc" id="aclassSoFlComponent_html"><div class="ttname"><a href="classSoFlComponent.html">SoFlComponent</a></div><div class="ttdoc">The SoFlComponent class is the base class for all GUI components.</div><div class="ttdef"><b>Definition</b> SoFlComponent.h:69</div></div>
-<div class="ttc" id="aclassSoFlComponent_html_a01f9c38e615f2b5c011937d90128be30"><div class="ttname"><a href="classSoFlComponent.html#a01f9c38e615f2b5c011937d90128be30">SoFlComponent::sizeChanged</a></div><div class="ttdeci">virtual void sizeChanged(const SbVec2s &amp;size)</div><div class="ttdef"><b>Definition</b> SoFlComponent.cpp:532</div></div>
+<div class="ttc" id="aclassSoFlComponent_html_a01f9c38e615f2b5c011937d90128be30"><div class="ttname"><a href="classSoFlComponent.html#a01f9c38e615f2b5c011937d90128be30">SoFlComponent::sizeChanged</a></div><div class="ttdeci">virtual void sizeChanged(const SbVec2s &amp;size)</div><div class="ttdef"><b>Definition</b> SoFlComponent.cpp:538</div></div>
 <div class="ttc" id="aclassSoFlGLWidget_html"><div class="ttname"><a href="classSoFlGLWidget.html">SoFlGLWidget</a></div><div class="ttdoc">The SoFlGLWidget class manages OpenGL contexts.</div><div class="ttdef"><b>Definition</b> SoFlGLWidget.h:93</div></div>
 <div class="ttc" id="aclassSoFlGLWidget_html_a08b22853cee1e066e05ee9b049cd580d"><div class="ttname"><a href="classSoFlGLWidget.html#a08b22853cee1e066e05ee9b049cd580d">SoFlGLWidget::redraw</a></div><div class="ttdeci">virtual void redraw(void)=0</div></div>
 <div class="ttc" id="aclassSoFlGLWidget_html_a144c65e64c90a0481f0a6298fd5c3524"><div class="ttname"><a href="classSoFlGLWidget.html#a144c65e64c90a0481f0a6298fd5c3524">SoFlGLWidget::waitForExpose</a></div><div class="ttdeci">SbBool waitForExpose</div><div class="ttdef"><b>Definition</b> SoFlGLWidget.h:176</div></div>
@@ -381,7 +381,7 @@ $(function(){initNavTree('SoFlGLWidget_8h_source.html',''); initResizable(); });
 <div id="nav-path" class="navpath"><!-- id is needed for treeview function! -->
   <ul>
     <li class="navelem"><a class="el" href="dir_df97dab5d1cc32c7f18f55606f8fca98.html">src</a></li><li class="navelem"><a class="el" href="dir_733a86af3e8e4f6518adbe2d3b6c05d0.html">Inventor</a></li><li class="navelem"><a class="el" href="dir_3f4bbd64e6bd7186aad6faee0dd402b4.html">Fl</a></li><li class="navelem"><b>SoFlGLWidget.h</b></li>
-    <li class="footer">Generated on Sat Dec 19 2026 12:21:21 for SoFl by <a href="https://www.doxygen.org/index.html"><img class="footer" src="doxygen.svg" width="104" height="31" alt="doxygen"/></a> 1.10.0 </li>
+    <li class="footer">Generated on Sun Dec 20 2026 10:55:46 for SoFl by <a href="https://www.doxygen.org/index.html"><img class="footer" src="doxygen.svg" width="104" height="31" alt="doxygen"/></a> 1.10.0 </li>
   </ul>
 </div>
 </body>

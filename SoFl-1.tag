@@ -132,8 +132,8 @@
       <type>static void</type>
       <name>createSimpleErrorDialog</name>
       <anchorfile>classSoFl.html</anchorfile>
-      <anchor>a42ba379eb934b6dbf5685830ac9be370</anchor>
-      <arglist>(Fl_Window *widget, const char *title, const char *string1, const char *string2=NULL)</arglist>
+      <anchor>a33947b2a3656149e47edff00e51e4367</anchor>
+      <arglist>(Fl_Widget *widget, const char *title, const char *string1, const char *string2=NULL)</arglist>
     </member>
     <member kind="function" static="yes">
       <type>static void</type>
@@ -157,10 +157,10 @@
       <arglist>(void)</arglist>
     </member>
     <member kind="function" static="yes">
-      <type>static Fl_Window *</type>
+      <type>static Fl_Widget *</type>
       <name>getTopLevelWidget</name>
       <anchorfile>classSoFl.html</anchorfile>
-      <anchor>ade454798679e2261844053dfb42223d2</anchor>
+      <anchor>abbec04ccb27459c9eaf22922b3fbac65</anchor>
       <arglist>(void)</arglist>
     </member>
     <member kind="function" static="yes">
@@ -185,24 +185,24 @@
       <arglist>(void)</arglist>
     </member>
     <member kind="function" static="yes">
-      <type>static Fl_Window *</type>
+      <type>static Fl_Widget *</type>
       <name>init</name>
       <anchorfile>classSoFl.html</anchorfile>
-      <anchor>a2b2591e2813b65b0c0684c4d448f7334</anchor>
+      <anchor>a98959775cfd2082adc4dd43cb3c6711e</anchor>
       <arglist>(const char *appname, const char *classname=&quot;SoFl&quot;)</arglist>
     </member>
     <member kind="function" static="yes">
       <type>static void</type>
       <name>init</name>
       <anchorfile>classSoFl.html</anchorfile>
-      <anchor>a760f284b4d5dfd4fefc6da213e8fc1a2</anchor>
-      <arglist>(Fl_Window *toplevelwidget)</arglist>
+      <anchor>a060e4735015406d2747ea1253a6f2e78</anchor>
+      <arglist>(Fl_Widget *toplevelwidget)</arglist>
     </member>
     <member kind="function" static="yes">
-      <type>static Fl_Window *</type>
+      <type>static Fl_Widget *</type>
       <name>init</name>
       <anchorfile>classSoFl.html</anchorfile>
-      <anchor>a91d0034bae821a7b8a918b5233a01478</anchor>
+      <anchor>a5393c359108328a145eec494e330fc5a</anchor>
       <arglist>(int &amp;argc, char **argv, const char *appname, const char *classname=&quot;SoFl&quot;)</arglist>
     </member>
     <member kind="function" static="yes">
@@ -260,10 +260,10 @@
       <arglist>()</arglist>
     </member>
     <member kind="function">
-      <type>Fl_Window *</type>
+      <type>Fl_Widget *</type>
       <name>getBaseWidget</name>
       <anchorfile>classSoFlComponent.html</anchorfile>
-      <anchor>a86539e8f0f1fa615f090e5ba878775e8</anchor>
+      <anchor>a1a6b54f5efc736a200ebdbff36ce1a3d</anchor>
       <arglist>(void) const</arglist>
     </member>
     <member kind="function">
@@ -281,17 +281,17 @@
       <arglist>(void) const</arglist>
     </member>
     <member kind="function">
-      <type>Fl_Window *</type>
+      <type>Fl_Widget *</type>
       <name>getParentWidget</name>
       <anchorfile>classSoFlComponent.html</anchorfile>
-      <anchor>adcb1e57fef9b919ed46938f56854f85c</anchor>
+      <anchor>a1069efb391b31da52b2cf2ebc36fb45d</anchor>
       <arglist>(void) const</arglist>
     </member>
     <member kind="function">
-      <type>Fl_Window *</type>
+      <type>Fl_Widget *</type>
       <name>getShellWidget</name>
       <anchorfile>classSoFlComponent.html</anchorfile>
-      <anchor>acbee2a9aa4f75bed1d3190f2acce0238</anchor>
+      <anchor>a005ec267735bc3d8990086997d8aa2e9</anchor>
       <arglist>(void) const</arglist>
     </member>
     <member kind="function">
@@ -309,10 +309,10 @@
       <arglist>(void) const</arglist>
     </member>
     <member kind="function">
-      <type>Fl_Window *</type>
+      <type>Fl_Widget *</type>
       <name>getWidget</name>
       <anchorfile>classSoFlComponent.html</anchorfile>
-      <anchor>a4da1f5a63af8db00eb2c8e65cfed55be</anchor>
+      <anchor>a853ebc53711fd3c7a9d3552e9239eb73</anchor>
       <arglist>(void) const</arglist>
     </member>
     <member kind="function">
@@ -403,8 +403,8 @@
       <type>static SoFlComponent *</type>
       <name>getComponent</name>
       <anchorfile>classSoFlComponent.html</anchorfile>
-      <anchor>afa195fc876523e33ec1335dd0defc058</anchor>
-      <arglist>(Fl_Window *widget)</arglist>
+      <anchor>a04f513b6a3056ffabc68d113f336553a</anchor>
+      <arglist>(Fl_Widget *widget)</arglist>
     </member>
     <member kind="function" static="yes">
       <type>static void</type>
@@ -417,15 +417,15 @@
       <type>static void</type>
       <name>setWidgetCursor</name>
       <anchorfile>classSoFlComponent.html</anchorfile>
-      <anchor>a3de82b827dd077ea9cb94b7bfc58b0b3</anchor>
-      <arglist>(Fl_Window *w, const SoFlCursor &amp;cursor)</arglist>
+      <anchor>a75782dabb86d844253e1adfbb63f5ae2</anchor>
+      <arglist>(Fl_Widget *w, const SoFlCursor &amp;cursor)</arglist>
     </member>
     <member kind="function" protection="protected">
       <type></type>
       <name>SoFlComponent</name>
       <anchorfile>classSoFlComponent.html</anchorfile>
-      <anchor>a1d6f4e8c5b376bc3d9db2e045c4a8eaa</anchor>
-      <arglist>(Fl_Window *const parent=NULL, const char *const name=NULL, const SbBool embed=TRUE)</arglist>
+      <anchor>a0e8cb0a0866b4a4f04f38637687848fc</anchor>
+      <arglist>(Fl_Widget *const parent=NULL, const char *const name=NULL, const SbBool embed=TRUE)</arglist>
     </member>
     <member kind="function" protection="protected">
       <type>void</type>
@@ -466,8 +466,8 @@
       <type>void</type>
       <name>registerWidget</name>
       <anchorfile>classSoFlComponent.html</anchorfile>
-      <anchor>a2109385cfe4664beef13bf43c3124887</anchor>
-      <arglist>(Fl_Window *widget)</arglist>
+      <anchor>a4af2aa2f8a519edb9aaba515421c6476</anchor>
+      <arglist>(Fl_Widget *widget)</arglist>
     </member>
     <member kind="function" protection="protected">
       <type>void</type>
@@ -480,8 +480,8 @@
       <type>void</type>
       <name>setBaseWidget</name>
       <anchorfile>classSoFlComponent.html</anchorfile>
-      <anchor>a10d17b7fc83f1ee18ca1e9a17d666684</anchor>
-      <arglist>(Fl_Window *widget)</arglist>
+      <anchor>ac93d74640eae75edb59a085db1ecb0eb</anchor>
+      <arglist>(Fl_Widget *widget)</arglist>
     </member>
     <member kind="function" protection="protected">
       <type>void</type>
@@ -501,8 +501,8 @@
       <type>void</type>
       <name>unregisterWidget</name>
       <anchorfile>classSoFlComponent.html</anchorfile>
-      <anchor>a38243ecb985685d85bf0c53d5cc288c1</anchor>
-      <arglist>(Fl_Window *widget)</arglist>
+      <anchor>aff0f0c503ea90c0f6af3c884017e09d6</anchor>
+      <arglist>(Fl_Widget *widget)</arglist>
     </member>
   </compound>
   <compound kind="class">
@@ -548,8 +548,8 @@
       <type></type>
       <name>SoFlConstrainedViewer</name>
       <anchorfile>classSoFlConstrainedViewer.html</anchorfile>
-      <anchor>a1160ff3a2b44fc8e2557e422e6883422</anchor>
-      <arglist>(Fl_Window *parent, const char *const name, SbBool embed, SoFlFullViewer::BuildFlag flag, SoFlViewer::Type type, SbBool build)</arglist>
+      <anchor>a1e8504aea6489659165fc7bdd933df9b</anchor>
+      <arglist>(Fl_Widget *parent, const char *const name, SbBool embed, SoFlFullViewer::BuildFlag flag, SoFlViewer::Type type, SbBool build)</arglist>
     </member>
     <member kind="function" protection="protected">
       <type></type>
@@ -779,15 +779,15 @@
       <type>virtual void</type>
       <name>disable</name>
       <anchorfile>classSoFlDevice.html</anchorfile>
-      <anchor>a5bab0ff5bef083936cbea6e9a5c2e4ad</anchor>
-      <arglist>(Fl_Window *w, SoFlEventHandler *handler, void *closure)=0</arglist>
+      <anchor>a7c9848eba08717179836d07a1915f074</anchor>
+      <arglist>(Fl_Widget *w, SoFlEventHandler *handler, void *closure)=0</arglist>
     </member>
     <member kind="function" virtualness="pure">
       <type>virtual void</type>
       <name>enable</name>
       <anchorfile>classSoFlDevice.html</anchorfile>
-      <anchor>a6c24aacc96590b269ec4477849c9f846</anchor>
-      <arglist>(Fl_Window *w, SoFlEventHandler *handler, void *closure)=0</arglist>
+      <anchor>afb5c9a6124ca301ee7432ee3cad8962e</anchor>
+      <arglist>(Fl_Widget *w, SoFlEventHandler *handler, void *closure)=0</arglist>
     </member>
     <member kind="function">
       <type>SbVec2s</type>
@@ -828,8 +828,8 @@
       <type>void</type>
       <name>addEventHandler</name>
       <anchorfile>classSoFlDevice.html</anchorfile>
-      <anchor>ac04a5ef879ec87108341ba033dee4a0e</anchor>
-      <arglist>(Fl_Window *, SoFlEventHandler *, void *)</arglist>
+      <anchor>a8d109b3e71aa0a84d5e7baa934401e82</anchor>
+      <arglist>(Fl_Widget *, SoFlEventHandler *, void *)</arglist>
     </member>
     <member kind="function" protection="protected">
       <type>void</type>
@@ -842,8 +842,8 @@
       <type>void</type>
       <name>removeEventHandler</name>
       <anchorfile>classSoFlDevice.html</anchorfile>
-      <anchor>a8319562330366b3fda9d121a845b6fe3</anchor>
-      <arglist>(Fl_Window *, SoFlEventHandler *, void *)</arglist>
+      <anchor>a9d9a59dd8f59cbf50da644cfdefb8a6d</anchor>
+      <arglist>(Fl_Widget *, SoFlEventHandler *, void *)</arglist>
     </member>
     <member kind="function" protection="protected">
       <type>void</type>
@@ -868,8 +868,8 @@
       <type></type>
       <name>SoFlExaminerViewer</name>
       <anchorfile>classSoFlExaminerViewer.html</anchorfile>
-      <anchor>a6a396e606657241a27357ba2b2a84480</anchor>
-      <arglist>(Fl_Window *parent=NULL, const char *name=NULL, SbBool embed=TRUE, SoFlFullViewer::BuildFlag flag=BUILD_ALL, SoFlViewer::Type type=BROWSER)</arglist>
+      <anchor>aaec6ebe3f78eb35a58180c3f187f6232</anchor>
+      <arglist>(Fl_Widget *parent=NULL, const char *name=NULL, SbBool embed=TRUE, SoFlFullViewer::BuildFlag flag=BUILD_ALL, SoFlViewer::Type type=BROWSER)</arglist>
     </member>
     <member kind="function">
       <type>int</type>
@@ -952,8 +952,8 @@
       <type></type>
       <name>SoFlExaminerViewer</name>
       <anchorfile>classSoFlExaminerViewer.html</anchorfile>
-      <anchor>a52037734ecb8e8d2f3c6959743568355</anchor>
-      <arglist>(Fl_Window *parent, const char *name, SbBool embed, SoFlFullViewer::BuildFlag flag, SoFlViewer::Type type, SbBool build)</arglist>
+      <anchor>a3a987e099d178b5d978d179f81c9692c</anchor>
+      <arglist>(Fl_Widget *parent, const char *name, SbBool embed, SoFlFullViewer::BuildFlag flag, SoFlViewer::Type type, SbBool build)</arglist>
     </member>
     <member kind="function" protection="protected" virtualness="virtual">
       <type>virtual void</type>
@@ -980,8 +980,8 @@
       <type>virtual void</type>
       <name>createViewerButtons</name>
       <anchorfile>classSoFlExaminerViewer.html</anchorfile>
-      <anchor>afb5d822fa0c37cf038466ceb08c9bee5</anchor>
-      <arglist>(Fl_Window *parent, SbPList *buttonlist)</arglist>
+      <anchor>acdb4d372ca8a2f299683fd2e7ee9a97b</anchor>
+      <arglist>(Fl_Widget *parent, SbPList *buttonlist)</arglist>
     </member>
     <member kind="function" protection="protected" virtualness="virtual">
       <type>virtual const char *</type>
@@ -1041,8 +1041,8 @@
       <type></type>
       <name>SoFlFlyViewer</name>
       <anchorfile>classSoFlFlyViewer.html</anchorfile>
-      <anchor>ad966d9d3538332fbc35b8cce35c97021</anchor>
-      <arglist>(Fl_Window *parent=NULL, const char *name=NULL, SbBool embed=TRUE, SoFlFullViewer::BuildFlag flag=BUILD_ALL, SoFlViewer::Type type=BROWSER)</arglist>
+      <anchor>a09b3abb9feb2e92f23f4df90ba57dce7</anchor>
+      <arglist>(Fl_Widget *parent=NULL, const char *name=NULL, SbBool embed=TRUE, SoFlFullViewer::BuildFlag flag=BUILD_ALL, SoFlViewer::Type type=BROWSER)</arglist>
     </member>
     <member kind="function">
       <type></type>
@@ -1097,8 +1097,8 @@
       <type></type>
       <name>SoFlFlyViewer</name>
       <anchorfile>classSoFlFlyViewer.html</anchorfile>
-      <anchor>a7ab1eeb7ad1b7a29b72dac5b97fa762b</anchor>
-      <arglist>(Fl_Window *parent, const char *const name, SbBool embed, SoFlFullViewer::BuildFlag flag, SoFlViewer::Type type, SbBool build)</arglist>
+      <anchor>a8502a48f08dc2c4a3012db6246fac3fc</anchor>
+      <arglist>(Fl_Widget *parent, const char *const name, SbBool embed, SoFlFullViewer::BuildFlag flag, SoFlViewer::Type type, SbBool build)</arglist>
     </member>
     <member kind="function" protection="protected" virtualness="virtual">
       <type>virtual void</type>
@@ -1220,36 +1220,36 @@
       <type>void</type>
       <name>addAppPushButton</name>
       <anchorfile>classSoFlFullViewer.html</anchorfile>
-      <anchor>adcc93e2f048c2e4aec1396f867595806</anchor>
-      <arglist>(Fl_Window *newButton)</arglist>
+      <anchor>a5092700b6b157bc816d935fd005d80f5</anchor>
+      <arglist>(Fl_Widget *newButton)</arglist>
     </member>
     <member kind="function">
       <type>int</type>
       <name>findAppPushButton</name>
       <anchorfile>classSoFlFullViewer.html</anchorfile>
-      <anchor>a75e92f000e59f1bba6a85926a54c4616</anchor>
-      <arglist>(Fl_Window *oldButton) const</arglist>
+      <anchor>af81b83d9de47d06ad71e17bf95d51f40</anchor>
+      <arglist>(Fl_Widget *oldButton) const</arglist>
     </member>
     <member kind="function">
-      <type>Fl_Window *</type>
+      <type>Fl_Widget *</type>
       <name>getAppPushButtonParent</name>
       <anchorfile>classSoFlFullViewer.html</anchorfile>
-      <anchor>aa84603f11f3c3b5bd3cf7a2fe9d47912</anchor>
+      <anchor>a67df7eca37f27e6315ac4e176e5d92f5</anchor>
       <arglist>(void) const</arglist>
     </member>
     <member kind="function">
-      <type>Fl_Window *</type>
+      <type>Fl_Widget *</type>
       <name>getRenderAreaWidget</name>
       <anchorfile>classSoFlFullViewer.html</anchorfile>
-      <anchor>acde9f48f2f4b2804d07481a0b8909d81</anchor>
+      <anchor>aefd753828115b7aba93a98298c1fa7bf</anchor>
       <arglist>(void) const</arglist>
     </member>
     <member kind="function">
       <type>void</type>
       <name>insertAppPushButton</name>
       <anchorfile>classSoFlFullViewer.html</anchorfile>
-      <anchor>aeaf4950a3fbbf0fff47af09010637ca1</anchor>
-      <arglist>(Fl_Window *newButton, int index)</arglist>
+      <anchor>a3d1bc24b9a1236a56378c69b82d4d642</anchor>
+      <arglist>(Fl_Widget *newButton, int index)</arglist>
     </member>
     <member kind="function">
       <type>SbBool</type>
@@ -1276,8 +1276,8 @@
       <type>void</type>
       <name>removeAppPushButton</name>
       <anchorfile>classSoFlFullViewer.html</anchorfile>
-      <anchor>a885cce0fbf60ca2f640ca513f41c11cd</anchor>
-      <arglist>(Fl_Window *oldButton)</arglist>
+      <anchor>a76e14ec922f08896a941ef5a7468650d</anchor>
+      <arglist>(Fl_Widget *oldButton)</arglist>
     </member>
     <member kind="function" virtualness="virtual">
       <type>virtual void</type>
@@ -1311,8 +1311,8 @@
       <type></type>
       <name>SoFlFullViewer</name>
       <anchorfile>classSoFlFullViewer.html</anchorfile>
-      <anchor>a3219cd94c30013c18208d06de148318e</anchor>
-      <arglist>(Fl_Window *parent, const char *name, SbBool embed, BuildFlag flag, Type type, SbBool build)</arglist>
+      <anchor>a43cbef7cf18eb549cfdee12fa28157b1</anchor>
+      <arglist>(Fl_Widget *parent, const char *name, SbBool embed, BuildFlag flag, Type type, SbBool build)</arglist>
     </member>
     <member kind="function" protection="protected">
       <type></type>
@@ -1343,32 +1343,32 @@
       <arglist>(void)</arglist>
     </member>
     <member kind="function" protection="protected">
-      <type>Fl_Window *</type>
+      <type>Fl_Widget *</type>
       <name>buildAppButtons</name>
       <anchorfile>classSoFlFullViewer.html</anchorfile>
-      <anchor>ae51e14c95e1b38c6366d8bd0c328f36e</anchor>
-      <arglist>(Fl_Window *parent)</arglist>
+      <anchor>a7716c3569fccc404ea60d57eb5491861</anchor>
+      <arglist>(Fl_Widget *parent)</arglist>
     </member>
     <member kind="function" protection="protected" virtualness="virtual">
-      <type>virtual Fl_Window *</type>
+      <type>virtual Fl_Widget *</type>
       <name>buildBottomTrim</name>
       <anchorfile>classSoFlFullViewer.html</anchorfile>
-      <anchor>a23dfc6fab13881f3de103eaaadef6c8b</anchor>
-      <arglist>(Fl_Window *parent)</arglist>
+      <anchor>a9f28a715a793e277552d7601dd851965</anchor>
+      <arglist>(Fl_Widget *parent)</arglist>
     </member>
     <member kind="function" protection="protected" virtualness="virtual">
       <type>virtual void</type>
       <name>buildDecoration</name>
       <anchorfile>classSoFlFullViewer.html</anchorfile>
-      <anchor>ae4a73e96732d7f39e5ebe01070e28c18</anchor>
-      <arglist>(Fl_Window *parent)</arglist>
+      <anchor>a595386c9d1051a6bb0b48e3f6f5be43f</anchor>
+      <arglist>(Fl_Widget *parent)</arglist>
     </member>
     <member kind="function" protection="protected" virtualness="virtual">
-      <type>virtual Fl_Window *</type>
+      <type>virtual Fl_Widget *</type>
       <name>buildLeftTrim</name>
       <anchorfile>classSoFlFullViewer.html</anchorfile>
-      <anchor>a87a05bddcb214f4d2183c60783cb448f</anchor>
-      <arglist>(Fl_Window *parent)</arglist>
+      <anchor>a1b8e84923fd5e75ebbb6a39c7cc2838d</anchor>
+      <arglist>(Fl_Widget *parent)</arglist>
     </member>
     <member kind="function" protection="protected" virtualness="virtual">
       <type>virtual void</type>
@@ -1378,31 +1378,31 @@
       <arglist>(void)</arglist>
     </member>
     <member kind="function" protection="protected" virtualness="virtual">
-      <type>virtual Fl_Window *</type>
+      <type>virtual Fl_Widget *</type>
       <name>buildRightTrim</name>
       <anchorfile>classSoFlFullViewer.html</anchorfile>
-      <anchor>a6d874fed00daa6ede32bddf6ee2d90cd</anchor>
-      <arglist>(Fl_Window *parent)</arglist>
+      <anchor>abd8aa5677e898161d40dba457b63fea5</anchor>
+      <arglist>(Fl_Widget *parent)</arglist>
     </member>
     <member kind="function" protection="protected">
-      <type>Fl_Window *</type>
+      <type>Fl_Widget *</type>
       <name>buildViewerButtons</name>
       <anchorfile>classSoFlFullViewer.html</anchorfile>
-      <anchor>a0ab19f4461d2cd117da482d1d95856b7</anchor>
-      <arglist>(Fl_Window *parent)</arglist>
+      <anchor>ab661c130cae1a41f8243f77f03f825a9</anchor>
+      <arglist>(Fl_Widget *parent)</arglist>
     </member>
     <member kind="function" protection="protected" virtualness="virtual">
       <type>virtual void</type>
       <name>createViewerButtons</name>
       <anchorfile>classSoFlFullViewer.html</anchorfile>
-      <anchor>a3d3eec94dbf5589830f3d045e5003b56</anchor>
-      <arglist>(Fl_Window *parent, SbPList *buttonlist)</arglist>
+      <anchor>a93bab345c91c8e48d22df8f49805d679</anchor>
+      <arglist>(Fl_Widget *parent, SbPList *buttonlist)</arglist>
     </member>
     <member kind="function" protection="protected">
-      <type>Fl_Window *</type>
+      <type>Fl_Widget *</type>
       <name>getBottomWheelLabelWidget</name>
       <anchorfile>classSoFlFullViewer.html</anchorfile>
-      <anchor>a21e4a15bf3f4b68ab8e78075d8901464</anchor>
+      <anchor>a71ab302d0b09cd559d317c2974a15d9d</anchor>
       <arglist>(void) const</arglist>
     </member>
     <member kind="function" protection="protected">
@@ -1413,10 +1413,10 @@
       <arglist>(void) const</arglist>
     </member>
     <member kind="function" protection="protected">
-      <type>Fl_Window *</type>
+      <type>Fl_Widget *</type>
       <name>getLeftWheelLabelWidget</name>
       <anchorfile>classSoFlFullViewer.html</anchorfile>
-      <anchor>acab4e494c740aeb64615c2144945afc5</anchor>
+      <anchor>a9bde89e40c16e179b49984bdeaefe763</anchor>
       <arglist>(void) const</arglist>
     </member>
     <member kind="function" protection="protected">
@@ -1427,10 +1427,10 @@
       <arglist>(void) const</arglist>
     </member>
     <member kind="function" protection="protected">
-      <type>Fl_Window *</type>
+      <type>Fl_Widget *</type>
       <name>getRightWheelLabelWidget</name>
       <anchorfile>classSoFlFullViewer.html</anchorfile>
-      <anchor>a0871ccc2c567055edb22701b7b4a09a1</anchor>
+      <anchor>a200883fc67bd7679d752e76648883ba8</anchor>
       <arglist>(void) const</arglist>
     </member>
     <member kind="function" protection="protected">
@@ -1553,24 +1553,24 @@
       <arglist>(const SbVec2s &amp;size)</arglist>
     </member>
     <member kind="variable" protection="protected">
-      <type>Fl_Window *</type>
+      <type>Fl_Widget *</type>
       <name>bottomDecoration</name>
       <anchorfile>classSoFlFullViewer.html</anchorfile>
-      <anchor>a30f5117d6eac35205160159abcf304a9</anchor>
+      <anchor>ab8c2cc52cfaf3529dcd20e1641810fc6</anchor>
       <arglist></arglist>
     </member>
     <member kind="variable" protection="protected">
-      <type>Fl_Window *</type>
+      <type>Fl_Widget *</type>
       <name>bottomWheel</name>
       <anchorfile>classSoFlFullViewer.html</anchorfile>
-      <anchor>ac7c941f97ce0e4a449e2148495adae38</anchor>
+      <anchor>ab6a2aecc18a25b2bf57711a041406b58</anchor>
       <arglist></arglist>
     </member>
     <member kind="variable" protection="protected">
-      <type>Fl_Window *</type>
+      <type>Fl_Widget *</type>
       <name>bottomWheelLabel</name>
       <anchorfile>classSoFlFullViewer.html</anchorfile>
-      <anchor>a97fce442deb2e027cd01fcc28cc7fc98</anchor>
+      <anchor>aae6ac6e409f43442b5bd50fc6b8c691b</anchor>
       <arglist></arglist>
     </member>
     <member kind="variable" protection="protected">
@@ -1588,24 +1588,24 @@
       <arglist></arglist>
     </member>
     <member kind="variable" protection="protected">
-      <type>Fl_Window *</type>
+      <type>Fl_Widget *</type>
       <name>leftDecoration</name>
       <anchorfile>classSoFlFullViewer.html</anchorfile>
-      <anchor>a9ab9c996a3d27d6b2bb77a6311ec7a2d</anchor>
+      <anchor>a0bdd20c1f60ee3f14295b03e2e33b800</anchor>
       <arglist></arglist>
     </member>
     <member kind="variable" protection="protected">
-      <type>Fl_Window *</type>
+      <type>Fl_Widget *</type>
       <name>leftWheel</name>
       <anchorfile>classSoFlFullViewer.html</anchorfile>
-      <anchor>a2d90758a8a37214549090794145723ae</anchor>
+      <anchor>a30d0f554b7a2580f4ea99bb9ef65e19c</anchor>
       <arglist></arglist>
     </member>
     <member kind="variable" protection="protected">
-      <type>Fl_Window *</type>
+      <type>Fl_Widget *</type>
       <name>leftWheelLabel</name>
       <anchorfile>classSoFlFullViewer.html</anchorfile>
-      <anchor>a7051a7812ed558863ad4261ce215200e</anchor>
+      <anchor>a201f56b34ba319befa540e22ed85a191</anchor>
       <arglist></arglist>
     </member>
     <member kind="variable" protection="protected">
@@ -1630,24 +1630,24 @@
       <arglist></arglist>
     </member>
     <member kind="variable" protection="protected">
-      <type>Fl_Window *</type>
+      <type>Fl_Widget *</type>
       <name>rightDecoration</name>
       <anchorfile>classSoFlFullViewer.html</anchorfile>
-      <anchor>ab70e1ccbb8d3e8303344ec8f00448ea8</anchor>
+      <anchor>a07bc2304c7fc7f6521cc136acfcf92bc</anchor>
       <arglist></arglist>
     </member>
     <member kind="variable" protection="protected">
-      <type>Fl_Window *</type>
+      <type>Fl_Widget *</type>
       <name>rightWheel</name>
       <anchorfile>classSoFlFullViewer.html</anchorfile>
-      <anchor>a64da38fc941acb75f2f30b888f53414d</anchor>
+      <anchor>af9c44bbf531b1624af722351cb3dae2b</anchor>
       <arglist></arglist>
     </member>
     <member kind="variable" protection="protected">
-      <type>Fl_Window *</type>
+      <type>Fl_Widget *</type>
       <name>rightWheelLabel</name>
       <anchorfile>classSoFlFullViewer.html</anchorfile>
-      <anchor>a21dfd76b227064df7bfebc07580a0cae</anchor>
+      <anchor>a54cddf0f52a7707074d533fb73b5ea65</anchor>
       <arglist></arglist>
     </member>
     <member kind="variable" protection="protected">
@@ -1684,10 +1684,10 @@
       <arglist>(void) const</arglist>
     </member>
     <member kind="function">
-      <type>Fl_Window *</type>
+      <type>Fl_Widget *</type>
       <name>getGLWidget</name>
       <anchorfile>classSoFlGLWidget.html</anchorfile>
-      <anchor>ab4b911e9e36906632c740e0f982d6d97</anchor>
+      <anchor>acc7ab7c008631dd08112d082dcb02726</anchor>
       <arglist>(void) const</arglist>
     </member>
     <member kind="function">
@@ -1698,10 +1698,10 @@
       <arglist>(SbVec2f &amp;range, float &amp;granularity)</arglist>
     </member>
     <member kind="function">
-      <type>Fl_Window *</type>
+      <type>Fl_Widget *</type>
       <name>getNormalWidget</name>
       <anchorfile>classSoFlGLWidget.html</anchorfile>
-      <anchor>a763a138db4a11008a17da6f4c6a1096d</anchor>
+      <anchor>a2fcf4cae3c955660935b34b6e8232271</anchor>
       <arglist>(void) const</arglist>
     </member>
     <member kind="function">
@@ -1712,10 +1712,10 @@
       <arglist>(void)</arglist>
     </member>
     <member kind="function">
-      <type>Fl_Window *</type>
+      <type>Fl_Widget *</type>
       <name>getOverlayWidget</name>
       <anchorfile>classSoFlGLWidget.html</anchorfile>
-      <anchor>a31de4ef79d48076e0cb747b26bf50e1e</anchor>
+      <anchor>a4d01e63c138e9f688d9a13d33983bbe3</anchor>
       <arglist>(void) const</arglist>
     </member>
     <member kind="function">
@@ -1869,8 +1869,8 @@
       <type></type>
       <name>SoFlGLWidget</name>
       <anchorfile>classSoFlGLWidget.html</anchorfile>
-      <anchor>a506ccbff1ac147bb696637406afd325c</anchor>
-      <arglist>(Fl_Window *const parent=NULL, const char *const name=NULL, const SbBool embed=TRUE, const int glmodes=SO_GL_RGB, const SbBool build=TRUE)</arglist>
+      <anchor>a5dd278c3b832571ec569b4655e36adda</anchor>
+      <arglist>(Fl_Widget *const parent=NULL, const char *const name=NULL, const SbBool embed=TRUE, const int glmodes=SO_GL_RGB, const SbBool build=TRUE)</arglist>
     </member>
     <member kind="function" protection="protected">
       <type></type>
@@ -1880,11 +1880,11 @@
       <arglist>()</arglist>
     </member>
     <member kind="function" protection="protected">
-      <type>Fl_Window *</type>
+      <type>Fl_Widget *</type>
       <name>buildWidget</name>
       <anchorfile>classSoFlGLWidget.html</anchorfile>
-      <anchor>ac31f1c4256957463d3666a46f287c17d</anchor>
-      <arglist>(Fl_Window *parent)</arglist>
+      <anchor>a11c613c0bad44abfb3463befbdd3244b</anchor>
+      <arglist>(Fl_Widget *parent)</arglist>
     </member>
     <member kind="function" protection="protected">
       <type>float</type>
@@ -2044,8 +2044,8 @@
       <type>virtual void</type>
       <name>widgetChanged</name>
       <anchorfile>classSoFlGLWidget.html</anchorfile>
-      <anchor>a7a96b9714efa7bd46dad5704125caf2c</anchor>
-      <arglist>(Fl_Window *w)</arglist>
+      <anchor>a67b371486e620b1bfc900d62cdb70575</anchor>
+      <arglist>(Fl_Widget *w)</arglist>
     </member>
     <member kind="variable" protection="protected">
       <type>SbBool</type>
@@ -2127,15 +2127,15 @@
       <type>virtual void</type>
       <name>disable</name>
       <anchorfile>classSoFlKeyboard.html</anchorfile>
-      <anchor>a2c8065a7aa50c5cfd358bd7012c867bf</anchor>
-      <arglist>(Fl_Window *widget, SoFlEventHandler *handler, void *closure)</arglist>
+      <anchor>af24c5aaa37250e04e4f8526ad72f3d79</anchor>
+      <arglist>(Fl_Widget *widget, SoFlEventHandler *handler, void *closure)</arglist>
     </member>
     <member kind="function" virtualness="virtual">
       <type>virtual void</type>
       <name>enable</name>
       <anchorfile>classSoFlKeyboard.html</anchorfile>
-      <anchor>a3cef35834877e1e6e7ba02891b1e8127</anchor>
-      <arglist>(Fl_Window *widget, SoFlEventHandler *handler, void *closure)</arglist>
+      <anchor>a11a45e7b338981ddd4bc05dcc38fc42f</anchor>
+      <arglist>(Fl_Widget *widget, SoFlEventHandler *handler, void *closure)</arglist>
     </member>
     <member kind="function" virtualness="virtual">
       <type>virtual const SoEvent *</type>
@@ -2234,15 +2234,15 @@
       <type>virtual void</type>
       <name>disable</name>
       <anchorfile>classSoFlMouse.html</anchorfile>
-      <anchor>a223edc2e95d641a2768d3425900a8b5b</anchor>
-      <arglist>(Fl_Window *widget, SoFlEventHandler *handler, void *closure)</arglist>
+      <anchor>a9fccd1d36d5b91f407e01163bc1de2da</anchor>
+      <arglist>(Fl_Widget *widget, SoFlEventHandler *handler, void *closure)</arglist>
     </member>
     <member kind="function" virtualness="virtual">
       <type>virtual void</type>
       <name>enable</name>
       <anchorfile>classSoFlMouse.html</anchorfile>
-      <anchor>a95f8e011f85cd853e9621c5e47b998b9</anchor>
-      <arglist>(Fl_Window *widget, SoFlEventHandler *handler, void *closure)</arglist>
+      <anchor>a7ed3d983c4b5d89f4de06e583fd89eab</anchor>
+      <arglist>(Fl_Widget *widget, SoFlEventHandler *handler, void *closure)</arglist>
     </member>
     <member kind="function" virtualness="virtual">
       <type>virtual const SoEvent *</type>
@@ -2299,8 +2299,8 @@
       <type></type>
       <name>SoFlPlaneViewer</name>
       <anchorfile>classSoFlPlaneViewer.html</anchorfile>
-      <anchor>a8cb3c707b05865e55243ad848765e5b5</anchor>
-      <arglist>(Fl_Window *parent=NULL, const char *const name=NULL, SbBool embed=TRUE, SoFlFullViewer::BuildFlag flag=BUILD_ALL, SoFlViewer::Type type=BROWSER)</arglist>
+      <anchor>ac1b2d654f435328fda8e94d4e13fad1a</anchor>
+      <arglist>(Fl_Widget *parent=NULL, const char *const name=NULL, SbBool embed=TRUE, SoFlFullViewer::BuildFlag flag=BUILD_ALL, SoFlViewer::Type type=BROWSER)</arglist>
     </member>
     <member kind="function">
       <type></type>
@@ -2334,8 +2334,8 @@
       <type></type>
       <name>SoFlPlaneViewer</name>
       <anchorfile>classSoFlPlaneViewer.html</anchorfile>
-      <anchor>a7ee9fa6ba1ccf1c0ea089fa35262ce9f</anchor>
-      <arglist>(Fl_Window *parent, const char *const name, SbBool embed, SoFlFullViewer::BuildFlag flag, SoFlViewer::Type type, SbBool build)</arglist>
+      <anchor>a7852598aad96af57ab7014399c45d3d6</anchor>
+      <arglist>(Fl_Widget *parent, const char *const name, SbBool embed, SoFlFullViewer::BuildFlag flag, SoFlViewer::Type type, SbBool build)</arglist>
     </member>
     <member kind="function" protection="protected" virtualness="virtual">
       <type>virtual void</type>
@@ -2383,8 +2383,8 @@
       <type>virtual void</type>
       <name>createViewerButtons</name>
       <anchorfile>classSoFlPlaneViewer.html</anchorfile>
-      <anchor>a24e9eea56c874c12adc30200f4395384</anchor>
-      <arglist>(Fl_Window *parent, SbPList *buttons)</arglist>
+      <anchor>a4b060f6cd45f95f21541049b1ff0b857</anchor>
+      <arglist>(Fl_Widget *parent, SbPList *buttons)</arglist>
     </member>
     <member kind="function" protection="protected" virtualness="virtual">
       <type>virtual const char *</type>
@@ -2472,8 +2472,8 @@
       <type></type>
       <name>SoFlRenderArea</name>
       <anchorfile>classSoFlRenderArea.html</anchorfile>
-      <anchor>a9181fda80887ded6722e0fe8b917d073</anchor>
-      <arglist>(Fl_Window *parent=NULL, const char *name=NULL, SbBool embed=TRUE, SbBool mouseInput=TRUE, SbBool keyboardInput=TRUE)</arglist>
+      <anchor>a70aa17616cab5d34173f40be9eede092</anchor>
+      <arglist>(Fl_Widget *parent=NULL, const char *name=NULL, SbBool embed=TRUE, SbBool mouseInput=TRUE, SbBool keyboardInput=TRUE)</arglist>
     </member>
     <member kind="function">
       <type></type>
@@ -2808,8 +2808,8 @@
       <type></type>
       <name>SoFlRenderArea</name>
       <anchorfile>classSoFlRenderArea.html</anchorfile>
-      <anchor>aabe03480559730bec1cc7c40c07770ac</anchor>
-      <arglist>(Fl_Window *parent, const char *name, SbBool embed, SbBool mouseInput, SbBool keyboardInput, SbBool build)</arglist>
+      <anchor>a476eb3ffa5eb6b2e4d9916a0ffbc86c7</anchor>
+      <arglist>(Fl_Widget *parent, const char *name, SbBool embed, SbBool mouseInput, SbBool keyboardInput, SbBool build)</arglist>
     </member>
     <member kind="function" protection="protected" virtualness="virtual">
       <type>virtual void</type>
@@ -2913,8 +2913,8 @@
       <type>virtual void</type>
       <name>widgetChanged</name>
       <anchorfile>classSoFlRenderArea.html</anchorfile>
-      <anchor>ae644dd9bd9f064e0b27f3429041c6900</anchor>
-      <arglist>(Fl_Window *widget)</arglist>
+      <anchor>ab4e000b292361bbdfbfdd024d51fd581</anchor>
+      <arglist>(Fl_Widget *widget)</arglist>
     </member>
   </compound>
   <compound kind="class">
@@ -3568,8 +3568,8 @@
       <type></type>
       <name>SoFlViewer</name>
       <anchorfile>classSoFlViewer.html</anchorfile>
-      <anchor>a0a47517975ca56889d1942fa31fbc834</anchor>
-      <arglist>(Fl_Window *parent, const char *name, SbBool embed, Type type, SbBool build)</arglist>
+      <anchor>a4289c42c400b80507ed32cb9d320eb44</anchor>
+      <arglist>(Fl_Widget *parent, const char *name, SbBool embed, Type type, SbBool build)</arglist>
     </member>
     <member kind="function" protection="protected">
       <type></type>

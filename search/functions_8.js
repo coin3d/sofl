@@ -1,11 +1,11 @@
 var searchData=
 [
-  ['init_0',['init',['../classSoFl.html#a2b2591e2813b65b0c0684c4d448f7334',1,'SoFl::init(const char *appname, const char *classname=&quot;SoFl&quot;)'],['../classSoFl.html#a91d0034bae821a7b8a918b5233a01478',1,'SoFl::init(int &amp;argc, char **argv, const char *appname, const char *classname=&quot;SoFl&quot;)'],['../classSoFl.html#a760f284b4d5dfd4fefc6da213e8fc1a2',1,'SoFl::init(Fl_Window *toplevelwidget)'],['../classSoFlObject.html#a2f481414c308248a12f53bc8380fb045',1,'SoFlObject::init(void)']]],
+  ['init_0',['init',['../classSoFl.html#a98959775cfd2082adc4dd43cb3c6711e',1,'SoFl::init(const char *appname, const char *classname=&quot;SoFl&quot;)'],['../classSoFl.html#a5393c359108328a145eec494e330fc5a',1,'SoFl::init(int &amp;argc, char **argv, const char *appname, const char *classname=&quot;SoFl&quot;)'],['../classSoFl.html#a060e4735015406d2747ea1253a6f2e78',1,'SoFl::init(Fl_Widget *toplevelwidget)'],['../classSoFlObject.html#a2f481414c308248a12f53bc8380fb045',1,'SoFlObject::init(void)']]],
   ['initclass_1',['initClass',['../classSoFlObject.html#aa2e9186ecbe7166de9220bbf35eb6f7c',1,'SoFlObject']]],
   ['initclasses_2',['initClasses',['../classSoFlComponent.html#aab90fa16893fb2d99e111dc796f922cf',1,'SoFlComponent::initClasses()'],['../classSoFlDevice.html#a75db916007773c0440c40586041b61eb',1,'SoFlDevice::initClasses()']]],
   ['initgraphic_3',['initGraphic',['../classSoFlGLWidget.html#a511943e2bedf710b1df379c47d98faf9',1,'SoFlGLWidget::initGraphic()'],['../classSoFlRenderArea.html#a0eb2842f55630690f36a6c6f6f5511a4',1,'SoFlRenderArea::initGraphic()']]],
   ['initoverlaygraphic_4',['initOverlayGraphic',['../classSoFlGLWidget.html#a3b4efee8bdad460ac4314372259fa489',1,'SoFlGLWidget::initOverlayGraphic()'],['../classSoFlRenderArea.html#a05dd765f77a56894a4b00df577fe950f',1,'SoFlRenderArea::initOverlayGraphic()']]],
-  ['insertapppushbutton_5',['insertAppPushButton',['../classSoFlFullViewer.html#aeaf4950a3fbbf0fff47af09010637ca1',1,'SoFlFullViewer']]],
+  ['insertapppushbutton_5',['insertAppPushButton',['../classSoFlFullViewer.html#a3d1bc24b9a1236a56378c69b82d4d642',1,'SoFlFullViewer']]],
   ['interactivecountdec_6',['interactiveCountDec',['../classSoFlViewer.html#a85b8f28c8ff7ef8bd117ae95d4118ad9',1,'SoFlViewer']]],
   ['interactivecountinc_7',['interactiveCountInc',['../classSoFlViewer.html#a8459e2d3b5b4152bdd426d8834b1069c',1,'SoFlViewer']]],
   ['invokehandlers_8',['invokeHandlers',['../classSoFlDevice.html#a3f29e08b46923dcaa18d4630e8fdedc9',1,'SoFlDevice']]],

@@ -9,7 +9,7 @@ var classSoFlMouse =
     ] ],
     [ "SoFlMouse", "classSoFlMouse.html#a620107aed27ca2e7f1008b4e8befd99a", null ],
     [ "~SoFlMouse", "classSoFlMouse.html#a8b3488ba7314c6d59199ca551f907287", null ],
-    [ "disable", "classSoFlMouse.html#a223edc2e95d641a2768d3425900a8b5b", null ],
-    [ "enable", "classSoFlMouse.html#a95f8e011f85cd853e9621c5e47b998b9", null ],
+    [ "disable", "classSoFlMouse.html#a9fccd1d36d5b91f407e01163bc1de2da", null ],
+    [ "enable", "classSoFlMouse.html#a7ed3d983c4b5d89f4de06e583fd89eab", null ],
     [ "translateEvent", "classSoFlMouse.html#aa784eb562eac35adb701f87f69c28e93", null ]
 ];

@@ -3,12 +3,12 @@ var group__devices =
     [ "SoFlDevice", "classSoFlDevice.html", [
       [ "~SoFlDevice", "classSoFlDevice.html#a34ff170de4317afbd9071ab9de0cd22c", null ],
       [ "SoFlDevice", "classSoFlDevice.html#abe2acbc1331a2496b9af94b744bc82d2", null ],
-      [ "addEventHandler", "classSoFlDevice.html#ac04a5ef879ec87108341ba033dee4a0e", null ],
-      [ "disable", "classSoFlDevice.html#a5bab0ff5bef083936cbea6e9a5c2e4ad", null ],
-      [ "enable", "classSoFlDevice.html#a6c24aacc96590b269ec4477849c9f846", null ],
+      [ "addEventHandler", "classSoFlDevice.html#a8d109b3e71aa0a84d5e7baa934401e82", null ],
+      [ "disable", "classSoFlDevice.html#a7c9848eba08717179836d07a1915f074", null ],
+      [ "enable", "classSoFlDevice.html#afb5c9a6124ca301ee7432ee3cad8962e", null ],
       [ "getWindowSize", "classSoFlDevice.html#ac1a76fdb4f67434f0200aa7850582ed1", null ],
       [ "invokeHandlers", "classSoFlDevice.html#a3f29e08b46923dcaa18d4630e8fdedc9", null ],
-      [ "removeEventHandler", "classSoFlDevice.html#a8319562330366b3fda9d121a845b6fe3", null ],
+      [ "removeEventHandler", "classSoFlDevice.html#a9d9a59dd8f59cbf50da644cfdefb8a6d", null ],
       [ "setEventPosition", "classSoFlDevice.html#a5e4b0f0581e802210a6def44fb1d5333", null ],
       [ "setWindowSize", "classSoFlDevice.html#a43dc7d3fc51026ec2b221c91c4108bf5", null ],
       [ "translateEvent", "classSoFlDevice.html#af81a5c8c241f7655dcb93689b78d8dc9", null ]
@@ -21,8 +21,8 @@ var group__devices =
       ] ],
       [ "SoFlKeyboard", "classSoFlKeyboard.html#a72628317c0036536cb7b18b450dd2ee0", null ],
       [ "~SoFlKeyboard", "classSoFlKeyboard.html#ae42dc31c59a26b576920be21a292f5b0", null ],
-      [ "disable", "classSoFlKeyboard.html#a2c8065a7aa50c5cfd358bd7012c867bf", null ],
-      [ "enable", "classSoFlKeyboard.html#a3cef35834877e1e6e7ba02891b1e8127", null ],
+      [ "disable", "classSoFlKeyboard.html#af24c5aaa37250e04e4f8526ad72f3d79", null ],
+      [ "enable", "classSoFlKeyboard.html#a11a45e7b338981ddd4bc05dcc38fc42f", null ],
       [ "translateEvent", "classSoFlKeyboard.html#a38f9ca821076b6f96c45b6125f4b4561", null ]
     ] ],
     [ "SoFlMouse", "classSoFlMouse.html", [
@@ -35,8 +35,8 @@ var group__devices =
       ] ],
       [ "SoFlMouse", "classSoFlMouse.html#a620107aed27ca2e7f1008b4e8befd99a", null ],
       [ "~SoFlMouse", "classSoFlMouse.html#a8b3488ba7314c6d59199ca551f907287", null ],
-      [ "disable", "classSoFlMouse.html#a223edc2e95d641a2768d3425900a8b5b", null ],
-      [ "enable", "classSoFlMouse.html#a95f8e011f85cd853e9621c5e47b998b9", null ],
+      [ "disable", "classSoFlMouse.html#a9fccd1d36d5b91f407e01163bc1de2da", null ],
+      [ "enable", "classSoFlMouse.html#a7ed3d983c4b5d89f4de06e583fd89eab", null ],
       [ "translateEvent", "classSoFlMouse.html#aa784eb562eac35adb701f87f69c28e93", null ]
     ] ]
 ];

@@ -7,7 +7,7 @@ var classSoFlKeyboard =
     ] ],
     [ "SoFlKeyboard", "classSoFlKeyboard.html#a72628317c0036536cb7b18b450dd2ee0", null ],
     [ "~SoFlKeyboard", "classSoFlKeyboard.html#ae42dc31c59a26b576920be21a292f5b0", null ],
-    [ "disable", "classSoFlKeyboard.html#a2c8065a7aa50c5cfd358bd7012c867bf", null ],
-    [ "enable", "classSoFlKeyboard.html#a3cef35834877e1e6e7ba02891b1e8127", null ],
+    [ "disable", "classSoFlKeyboard.html#af24c5aaa37250e04e4f8526ad72f3d79", null ],
+    [ "enable", "classSoFlKeyboard.html#a11a45e7b338981ddd4bc05dcc38fc42f", null ],
     [ "translateEvent", "classSoFlKeyboard.html#a38f9ca821076b6f96c45b6125f4b4561", null ]
 ];

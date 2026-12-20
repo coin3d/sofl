@@ -1,19 +1,19 @@
 var classSoFlGLWidget =
 [
-    [ "SoFlGLWidget", "classSoFlGLWidget.html#a506ccbff1ac147bb696637406afd325c", null ],
+    [ "SoFlGLWidget", "classSoFlGLWidget.html#a5dd278c3b832571ec569b4655e36adda", null ],
     [ "~SoFlGLWidget", "classSoFlGLWidget.html#a7c77dba18d8028c11811e5f2d9b1f076", null ],
-    [ "buildWidget", "classSoFlGLWidget.html#ac31f1c4256957463d3666a46f287c17d", null ],
+    [ "buildWidget", "classSoFlGLWidget.html#a11c613c0bad44abfb3463befbdd3244b", null ],
     [ "getAccumulationBuffer", "classSoFlGLWidget.html#a8448963404ba712b64ae7e9633c2b163", null ],
     [ "getAlphaChannel", "classSoFlGLWidget.html#aebf19207c533b60831c9a8bd976583a1", null ],
     [ "getGLAspectRatio", "classSoFlGLWidget.html#aaa8f08b903dfe903568a08858cf853b1", null ],
     [ "getGLSize", "classSoFlGLWidget.html#a1cb94c1e50d2e777009f2d2d88286885", null ],
-    [ "getGLWidget", "classSoFlGLWidget.html#ab4b911e9e36906632c740e0f982d6d97", null ],
+    [ "getGLWidget", "classSoFlGLWidget.html#acc7ab7c008631dd08112d082dcb02726", null ],
     [ "getGlxAspectRatio", "classSoFlGLWidget.html#a244cc014d3d007577dee0ae24781a312", null ],
     [ "getGlxSize", "classSoFlGLWidget.html#ae476c8d2947ba00430acb8a8b4582b31", null ],
     [ "getLineWidthLimits", "classSoFlGLWidget.html#a27397e896adca514d3925232323fb350", null ],
-    [ "getNormalWidget", "classSoFlGLWidget.html#a763a138db4a11008a17da6f4c6a1096d", null ],
+    [ "getNormalWidget", "classSoFlGLWidget.html#a2fcf4cae3c955660935b34b6e8232271", null ],
     [ "getOverlayTransparentPixel", "classSoFlGLWidget.html#a316b07d869cf10675613984ba2c9b775", null ],
-    [ "getOverlayWidget", "classSoFlGLWidget.html#a31de4ef79d48076e0cb747b26bf50e1e", null ],
+    [ "getOverlayWidget", "classSoFlGLWidget.html#a4d01e63c138e9f688d9a13d33983bbe3", null ],
     [ "getPointSizeLimits", "classSoFlGLWidget.html#aefcc02e1c219cd6ed2b5e5b2915964f2", null ],
     [ "getSampleBuffers", "classSoFlGLWidget.html#ac63cd44207dc7ceeb5c0450ed81a939e", null ],
     [ "getStencilBuffer", "classSoFlGLWidget.html#a62692f892fe7dcc253c111e47017c32f", null ],
@@ -53,7 +53,7 @@ var classSoFlGLWidget =
     [ "setStencilBuffer", "classSoFlGLWidget.html#aee14d7c01671140a0be35138e73534da", null ],
     [ "setStereoBuffer", "classSoFlGLWidget.html#ab7b664433d3dd01501daf622bdded02d", null ],
     [ "sizeChanged", "classSoFlGLWidget.html#a7b7463fe41560728a940f487b935d82b", null ],
-    [ "widgetChanged", "classSoFlGLWidget.html#a7a96b9714efa7bd46dad5704125caf2c", null ],
+    [ "widgetChanged", "classSoFlGLWidget.html#a67b371486e620b1bfc900d62cdb70575", null ],
     [ "drawToFrontBuffer", "classSoFlGLWidget.html#af55ef31d1e30b7a1ae74c243b34bc9ac", null ],
     [ "waitForExpose", "classSoFlGLWidget.html#a144c65e64c90a0481f0a6298fd5c3524", null ]
 ];
