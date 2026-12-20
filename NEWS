@@ -1,4 +1,4 @@
-SoFl 1.0.1 (unreleased):
+SoFl 1.0.1 (2026-12-20):
 * bugfixes:
   - SoFlComponent::isVisible(), show() and hide() used the base widget
     after the application deleted it with its window: crash on macOS
