@@ -1,0 +1,248 @@
+name: Release
+
+# Builds the release files for a version tag and attaches them to the GitHub
+# release of the tag:
+#   - sofl-<version>-src.tar.gz / .zip   full sources, submodules included
+#   - sofl-<version>-Ubuntu2404-gcc14-x64.tar.gz
+#   - sofl-<version>-msvc17-x64.zip (experimental)
+#   - sofl-<version>-macOS15-x64.tar.gz (experimental)
+#   - a .md5 and a .sha256 file for each of them
+# The experimental packages are left out if their job fails, as in the CI.
+# The packages contain SoFl only: FLTK 1.4 and Coin are installed apart.
+# A new release is created as a draft, with the notes taken from the section
+# of NEWS for that version: check it and publish it from GitHub. If the
+# release already exists, only the files are uploaded to it.
+
+on:
+  push:
+    tags: [ 'v*' ]
+  workflow_dispatch:  # for a tag pushed before this workflow existed
+    inputs:
+      tag:
+        description: 'Tag to release (e.g. v1.0.0)'
+        required: true
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ${{ github.workflow }}-${{ inputs.tag || github.ref_name }}
+  cancel-in-progress: false
+
+env:
+  TAG: ${{ inputs.tag || github.ref_name }}
+  COIN_RELEASE_URL: https://github.com/coin3d/coin/releases/download/CI-builds
+  SOFL_CI_TESTS: 'OFF'
+
+jobs:
+  source:
+    name: Source archives
+    runs-on: ubuntu-24.04
+    outputs:
+      version: ${{ steps.version.outputs.version }}
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v7
+        with:
+          ref: ${{ env.TAG }}
+          submodules: recursive
+          path: src
+      - name: Check the tag against the version in CMakeLists.txt
+        id: version
+        run: |
+          version="${TAG#v}"
+          get() { sed -n "s/^set(SO\${GUI}_$1_VERSION \([0-9]*\))/\1/p" src/CMakeLists.txt; }
+          cmake_version="$(get MAJOR).$(get MINOR).$(get MICRO)"
+          if [ "$version" != "$cmake_version" ]; then
+            echo "::error::Tag $TAG does not match the version $cmake_version in CMakeLists.txt"
+            exit 1
+          fi
+          echo "version=$version" >> "$GITHUB_OUTPUT"
+      - name: Create the archives
+        run: |
+          name="sofl-${{ steps.version.outputs.version }}"
+          mkdir dist
+          find src -name .git -prune -exec rm -rf {} +
+          mv src "$name"
+          tar czf "dist/$name-src.tar.gz" "$name"
+          zip -qr "dist/$name-src.zip" "$name"
+      - uses: actions/upload-artifact@v7
+        with:
+          name: release-source
+          path: dist/
+
+  ubuntu:
+    name: Ubuntu 24.04 · gcc 14
+    needs: source
+    runs-on: ubuntu-24.04
+    env:
+      DOWNLOAD_FILE_COIN: coin-latest-Ubuntu2404-gcc14-x64.tar.gz
+      PACKAGE: sofl-${{ needs.source.outputs.version }}-Ubuntu2404-gcc14-x64
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v7
+        with:
+          ref: ${{ env.TAG }}
+          submodules: recursive
+      - name: Install dependencies
+        run: |
+          sudo apt-get -y update
+          sudo apt-get -y install ninja-build freeglut3-dev \
+            libx11-dev libxext-dev libxft-dev libxinerama-dev libxcursor-dev \
+            libxfixes-dev libxrender-dev libfontconfig-dev
+      - name: Set up FLTK
+        id: fltk
+        uses: ./.github/actions/setup-fltk
+      - name: Download Coin
+        run: |
+          mkdir -p cmake_download_dir
+          curl -fsSL -o "$DOWNLOAD_FILE_COIN" "$COIN_RELEASE_URL/$DOWNLOAD_FILE_COIN"
+          tar xzf "$DOWNLOAD_FILE_COIN" -C cmake_download_dir
+          echo "SOFL_CI_PREFIX_PATH=${{ github.workspace }}/cmake_download_dir/Coin3D;${{ steps.fltk.outputs.prefix }}" >> "$GITHUB_ENV"
+      - name: Build
+        env:
+          SOFL_CI_INSTALL_DIR: ${{ github.workspace }}/package/SoFl
+        run: .github/scripts/build-and-test.sh ON
+      - name: Create the archive
+        run: |
+          mkdir dist
+          tar czf "dist/$PACKAGE.tar.gz" -C package SoFl
+      - uses: actions/upload-artifact@v7
+        with:
+          name: release-ubuntu
+          path: dist/
+
+  windows:
+    name: Windows · MSVC 17 x64 (experimental)
+    needs: source
+    runs-on: windows-latest
+    continue-on-error: true
+    env:
+      DOWNLOAD_FILE_COIN: coin-latest-msvc17-x64.zip
+      PACKAGE: sofl-${{ needs.source.outputs.version }}-msvc17-x64
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v7
+        with:
+          ref: ${{ env.TAG }}
+          submodules: recursive
+      - name: Set up FLTK
+        id: fltk
+        uses: ./.github/actions/setup-fltk
+      - name: Download Coin
+        shell: bash
+        run: |
+          mkdir -p ../cmake_download_dir
+          curl -fsSL -o "$DOWNLOAD_FILE_COIN" "$COIN_RELEASE_URL/$DOWNLOAD_FILE_COIN"
+          7z x "$DOWNLOAD_FILE_COIN" -o../cmake_download_dir
+      - name: Build
+        shell: pwsh
+        env:
+          SOFL_CI_COIN_DIR: ${{ github.workspace }}/../cmake_download_dir/Coin3D
+          SOFL_CI_FLTK_DIR: ${{ steps.fltk.outputs.prefix }}
+          SOFL_CI_INSTALL_DIR: ${{ github.workspace }}/package/SoFl
+        run: .github/scripts/build-and-test.ps1 -SharedLibs ON
+      - name: Create the archive
+        shell: bash
+        run: |
+          mkdir dist
+          (cd package && 7z a -tzip "../dist/$PACKAGE.zip" SoFl)
+      - uses: actions/upload-artifact@v7
+        with:
+          name: release-windows
+          path: dist/
+
+  macos:
+    name: macOS 15 · x64 (experimental)
+    needs: source
+    runs-on: macos-15-intel  # the Coin CI build for macOS is x86_64
+    continue-on-error: true
+    env:
+      DOWNLOAD_FILE_COIN: coin-latest-macos-sonoma-clang15-x64.tar.gz
+      PACKAGE: sofl-${{ needs.source.outputs.version }}-macOS15-x64
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v7
+        with:
+          ref: ${{ env.TAG }}
+          submodules: recursive
+      - name: Install dependencies
+        run: brew install ninja
+      - name: Set up FLTK
+        id: fltk
+        uses: ./.github/actions/setup-fltk
+      - name: Download Coin
+        run: |
+          mkdir -p cmake_download_dir
+          curl -fsSL -o "$DOWNLOAD_FILE_COIN" "$COIN_RELEASE_URL/$DOWNLOAD_FILE_COIN"
+          tar xzf "$DOWNLOAD_FILE_COIN" -C cmake_download_dir
+          echo "SOFL_CI_PREFIX_PATH=${{ github.workspace }}/cmake_download_dir/Coin3D;${{ steps.fltk.outputs.prefix }};$(brew --prefix)" >> "$GITHUB_ENV"
+      - name: Build
+        env:
+          SOFL_CI_INSTALL_DIR: ${{ github.workspace }}/package/SoFl
+        run: .github/scripts/build-and-test.sh ON
+      - name: Create the archive
+        run: |
+          mkdir dist
+          tar czf "dist/$PACKAGE.tar.gz" -C package SoFl
+      - uses: actions/upload-artifact@v7
+        with:
+          name: release-macos
+          path: dist/
+
+  release:
+    name: Release files
+    needs: [ source, ubuntu, windows, macos ]
+    # windows and macos are experimental: release without them if they failed
+    if: ${{ !cancelled() && needs.source.result == 'success' && needs.ubuntu.result == 'success' }}
+    runs-on: ubuntu-24.04
+    permissions:
+      contents: write  # needed to create the release and upload the files
+    env:
+      GH_TOKEN: ${{ github.token }}
+      GH_REPO: ${{ github.repository }}
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v7
+        with:
+          ref: ${{ env.TAG }}
+      - uses: actions/download-artifact@v7
+        with:
+          pattern: release-*
+          path: dist
+          merge-multiple: true
+      - name: Create the checksums
+        working-directory: dist
+        run: |
+          for f in *; do
+            md5sum "$f" > "$f.md5"
+            sha256sum "$f" > "$f.sha256"
+          done
+      - name: Write the release notes
+        run: |
+          version="${{ needs.source.outputs.version }}"
+          {
+            echo '*Note: Please ignore the "Source code (zip)" & "Source code (tar.gz)" downloads at the bottom of this release.* (They are auto-generated by GitHub and omit the submodules.)'
+            echo
+            echo '### Release Notes'
+            echo
+            echo '```'
+            awk -v header="SoFl $version (" '
+              index($0, header) == 1 { found = 1; next }
+              found && /^SoFl [0-9]/ { exit }
+              found { print }
+            ' NEWS | sed -e '/./,$!d' | sed -e ':a' -e '/^\n*$/{$d;N;ba' -e '}'
+            echo '```'
+          } > notes.md
+          cat notes.md
+      - name: Create the draft release or upload the files
+        run: |
+          if gh release view "$TAG" > /dev/null 2>&1; then
+            gh release upload "$TAG" dist/* --clobber
+          else
+            gh release create "$TAG" dist/* \
+              --title "SoFl ${{ needs.source.outputs.version }}" \
+              --notes-file notes.md \
+              --draft \
+              --verify-tag
+          fi
