@@ -1,3 +1,13 @@
+SoFl 1.0.1 (unreleased):
+* bugfixes:
+  - SoFlComponent::isVisible(), show() and hide() used the base widget
+    after the application deleted it with its window: crash on macOS
+    (e.g. SoFlDirectionalLightEditor::setLight() after the window of the
+    application was deleted)
+* changed:
+  - CI: the macOS job runs on the latest macOS (Apple Silicon, Coin of
+    Homebrew); FLTK is built with one job per core
+
 SoFl 1.0.0 (2026-12-20):
 * new:
   - SoFlLinuxJoystick: Linux joystick device (joydev API, as
