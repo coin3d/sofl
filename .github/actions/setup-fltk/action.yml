@@ -64,4 +64,8 @@ runs:
           -DFLTK_BUILD_EXAMPLES=OFF \
           -DFLTK_BUILD_SHARED_LIBS=ON \
           -DFLTK_BACKEND_WAYLAND=OFF
-        cmake --build "${src_dir}/build" --target install --config Release --parallel
+        # A bare --parallel is an unbounded make -j with the Makefile
+        # generator: on macOS it exhausts the process limit (posix_spawn
+        # EAGAIN). One job per core.
+        jobs="$(nproc 2> /dev/null || sysctl -n hw.ncpu)"
+        cmake --build "${src_dir}/build" --target install --config Release --parallel "${jobs}"
