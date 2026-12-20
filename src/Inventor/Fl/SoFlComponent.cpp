@@ -256,7 +256,7 @@ SoFlComponent::setBaseWidget(Fl_Widget* w)
 void
 SoFlComponent::show()
 {
-    Fl_Widget* widget = PRIVATE(this)->widget;
+    Fl_Widget* widget = this->getBaseWidget();
     if (!widget) {
 #if SOFL_DEBUG
         SoDebugError::postWarning("SoFlComponent::show",
@@ -301,12 +301,13 @@ SoFlComponent::show()
 void
 SoFlComponent::hide()
 {
-    if (!PRIVATE(this)->widget)
+    Fl_Widget* widget = this->getBaseWidget();
+    if (!widget)
         return;
     if (!PRIVATE(this)->embedded && PRIVATE(this)->ownshell)
         PRIVATE(this)->ownshell->hide();
     else
-        PRIVATE(this)->widget->hide();
+        widget->hide();
     PRIVATE(this)->invokeVisibilityCallbacks(FALSE);
 }
 
@@ -383,7 +384,7 @@ SoFlComponent::setFullScreen(const SbBool onoff)
 SbBool
 SoFlComponent::isVisible()
 {
-    Fl_Widget* w = PRIVATE(this)->widget;
+    Fl_Widget* w = this->getBaseWidget();
     return (w && w->visible_r()) ? TRUE : FALSE;
 }
 
