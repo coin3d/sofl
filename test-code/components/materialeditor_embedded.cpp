@@ -52,7 +52,7 @@
 int
 main(int argc, char ** argv)
 {
-  Fl_Window * window = SoFl::init(argc, argv, "Embedded SoFlMaterialEditor");
+  Fl_Window * window = SoFl::init(argc, argv, "Embedded SoFlMaterialEditor")->as_window();
 
   SoSeparator * root = new SoSeparator;
   root->ref();

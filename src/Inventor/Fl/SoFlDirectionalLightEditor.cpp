@@ -36,21 +36,26 @@
 
   The window holds a preview (a lit sphere and an arrow showing where the
   light comes from: drag the arrow to change the direction), a slider for
-  the intensity and a button that opens a SoFlColorEditor for the color.
+  the intensity, a button that opens a SoFlColorEditor for the color and an
+  Edit menu: Copy puts the light on the clipboard (SoFlClipboard, as an
+  Inventor file), Paste sets the light from the first directional light
+  found in the pasted data.
 
   Same API and behaviour as SoXtDirectionalLightEditor of SGI Open
-  Inventor, except the Edit menu: Copy and Paste need SoFlClipboard, which
-  is not connected to the editor yet.
+  Inventor.
 */
 
 #include "Inventor/Fl/SoFlDirectionalLightEditor.h"
 
 #include "sofldefs.h"
+#include "Inventor/Fl/SoFlClipboard.h"
 #include "Inventor/Fl/SoFlInternal.h"
 #include "Inventor/Fl/SoFlRenderArea.h"
 #include "Inventor/Fl/editors/SoFlColorEditor.h"
 
 #include <Inventor/SoFullPath.h>
+#include <Inventor/SoPath.h>
+#include <Inventor/lists/SoPathList.h>
 #include <Inventor/actions/SoSearchAction.h>
 #include <Inventor/draggers/SoDragger.h>
 #include <Inventor/errors/SoDebugError.h>
@@ -75,6 +80,7 @@
 #include <FL/Fl_Box.H>
 #include <FL/Fl_Button.H>
 #include <FL/Fl_Hor_Slider.H>
+#include <FL/Fl_Menu_Button.H>
 #include <FL/Fl_Window.H>
 
 #include <cmath>
@@ -162,13 +168,23 @@ public:
         if (editor) editor->onColorButton();
     }
 
+    static void copyCB(Fl_Widget * w, void *) {
+        SoFlDirectionalLightEditor * editor = ownerOf(w);
+        if (editor) editor->onCopy();
+    }
+
+    static void pasteCB(Fl_Widget * w, void *) {
+        SoFlDirectionalLightEditor * editor = ownerOf(w);
+        if (editor) editor->onPaste();
+    }
+
     SoFlDirectionalLightEditor * owner;
 };
 
 /*!
   Public constructor: builds the component now.
 */
-SoFlDirectionalLightEditor::SoFlDirectionalLightEditor(Fl_Window * parent,
+SoFlDirectionalLightEditor::SoFlDirectionalLightEditor(Fl_Widget * parent,
                                                        const char * const name,
                                                        SbBool embed)
         : SoFlComponent(parent, name, embed) {
@@ -178,7 +194,7 @@ SoFlDirectionalLightEditor::SoFlDirectionalLightEditor(Fl_Window * parent,
 /*!
   Protected constructor: subclasses decide when to build the widget.
 */
-SoFlDirectionalLightEditor::SoFlDirectionalLightEditor(Fl_Window * parent,
+SoFlDirectionalLightEditor::SoFlDirectionalLightEditor(Fl_Widget * parent,
                                                        const char * const name,
                                                        SbBool embed,
                                                        SbBool build)
@@ -200,6 +216,7 @@ SoFlDirectionalLightEditor::constructor(SbBool build) {
     this->intensityLabel = NULL;
     this->intensityValue = NULL;
     this->colorButton = NULL;
+    this->editMenu = NULL;
     this->renderArea = NULL;
     this->form = NULL;
     this->formTracker = NULL;
@@ -263,7 +280,7 @@ SoFlDirectionalLightEditor::constructor(SbBool build) {
     this->root->addChild(this->litStuff);
 
     if (build) {
-        Fl_Window * w = this->buildWidget(this->getParentWidget());
+        Fl_Widget * w = this->buildWidget(this->getParentWidget());
         this->setBaseWidget(w);
         this->setSize(SbVec2s(DEFAULT_WIDTH, DEFAULT_HEIGHT));
     }
@@ -281,6 +298,7 @@ SoFlDirectionalLightEditor::~SoFlDirectionalLightEditor() {
     if (this->form != NULL && !this->formTracker->deleted())
         this->form->owner = NULL;
     delete this->formTracker;
+    delete this->clipboard;
     delete this->renderArea;
     delete this->lightSensor;
     delete this->cameraSensor;
@@ -293,8 +311,8 @@ SoFlDirectionalLightEditor::~SoFlDirectionalLightEditor() {
   Builds the editor: Color button on top, the preview in the middle and the
   intensity slider at the bottom.
 */
-Fl_Window *
-SoFlDirectionalLightEditor::buildWidget(Fl_Window * parent) {
+Fl_Widget *
+SoFlDirectionalLightEditor::buildWidget(Fl_Widget * parent) {
     // Built outside of any group, then added to the parent: the group of
     // the application (if any) is left untouched.
     Fl_Group * current = Fl_Group::current();
@@ -306,6 +324,11 @@ SoFlDirectionalLightEditor::buildWidget(Fl_Window * parent) {
     this->colorButton = new Fl_Button(0, 0, BUTTON_WIDTH, LINE_HEIGHT, "Color...");
     this->colorButton->tooltip("Open the color editor on the color of the light");
     this->colorButton->callback(SoFlDirectionalLightEditorForm::colorCB);
+
+    this->editMenu = new Fl_Menu_Button(0, 0, BUTTON_WIDTH, LINE_HEIGHT, "Edit");
+    this->editMenu->tooltip("Copy the light to the clipboard or paste one from it");
+    this->editMenu->add("Copy", FL_COMMAND + 'c', SoFlDirectionalLightEditorForm::copyCB);
+    this->editMenu->add("Paste", FL_COMMAND + 'v', SoFlDirectionalLightEditorForm::pasteCB);
 
     this->intensityLabel = new Fl_Box(0, 0, LABEL_WIDTH, LINE_HEIGHT, "Inten");
     this->intensityLabel->tooltip("Intensity of the light, from 0 (off) to 1");
@@ -346,6 +369,7 @@ SoFlDirectionalLightEditor::layout(void) {
     const int width = this->form->w();
     const int height = this->form->h();
     this->colorButton->resize(MARGIN, MARGIN, BUTTON_WIDTH, LINE_HEIGHT);
+    this->editMenu->resize(2 * MARGIN + BUTTON_WIDTH, MARGIN, BUTTON_WIDTH, LINE_HEIGHT);
 
     const int bottom = height - MARGIN - LINE_HEIGHT;
     this->intensityLabel->resize(MARGIN, bottom, LABEL_WIDTH, LINE_HEIGHT);
@@ -573,6 +597,52 @@ SoFlDirectionalLightEditor::onColorButton(void) {
     }
     this->colorEditorVisible = TRUE;
     this->colorEditor->show();
+}
+
+SoFlClipboard *
+SoFlDirectionalLightEditor::getClipboard(void) {
+    if (this->clipboard == NULL)
+        this->clipboard = new SoFlClipboard(this->form);
+    return this->clipboard;
+}
+
+// Edit > Copy: a plain directional light with the values of the local one
+// (not the manip, whose dragger would go along).
+void
+SoFlDirectionalLightEditor::onCopy(void) {
+    SoDirectionalLight * light = new SoDirectionalLight;
+    light->ref();
+    this->copyLight(light, this->dirLightManip);
+    this->getClipboard()->copy(light);
+    light->unref();
+}
+
+// Edit > Paste: done in pasteDoneCB, before paste() returns.
+void
+SoFlDirectionalLightEditor::onPaste(void) {
+    this->getClipboard()->paste(SoFlDirectionalLightEditor::pasteDoneCB, this);
+}
+
+// The first directional light of the pasted data becomes the light; data
+// without one is ignored.
+void
+SoFlDirectionalLightEditor::pasteDoneCB(void * user, SoPathList * pathList) {
+    SoFlDirectionalLightEditor * editor = (SoFlDirectionalLightEditor *) user;
+    SoSearchAction search;
+    search.setType(SoDirectionalLight::getClassTypeId());
+    search.setInterest(SoSearchAction::FIRST);
+    for (int i = 0; i < pathList->getLength(); i++) {
+        search.apply((*pathList)[i]);
+        SoPath * found = search.getPath();
+        if (found != NULL) {
+            found->ref();
+            editor->setLight(*(SoDirectionalLight *) ((SoFullPath *) found)->getTail());
+            found->unref();
+            break;
+        }
+        search.reset();
+    }
+    delete pathList;
 }
 
 // The window of the color editor was closed: the user closed it (hide it,

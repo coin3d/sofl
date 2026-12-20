@@ -56,7 +56,7 @@ pasteDone(void * userData, SoPathList * pathList)
 int
 main(int, char ** argv)
 {
-    Fl_Window * window = SoFl::init(argv[0]);
+    Fl_Widget * window = SoFl::init(argv[0]);
 
     SoCube * cube = new SoCube;
     cube->ref();

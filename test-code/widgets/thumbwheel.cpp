@@ -33,9 +33,6 @@
 /*
   This is just a simple test application to try out the functionality
   of the SoFlThumbWheel widget.
-
-  FIXME: this doesn't work at the moment (the SoFlThumbWheel API is
-  not exported in the SoFl library). 20001125 mortene.
 */
 
 

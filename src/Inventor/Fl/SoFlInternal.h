@@ -45,8 +45,18 @@ namespace SoFlInternal {
 // convention, if the current group is the parent or one of its
 // descendants (e.g. an Fl_Tile or Fl_Flex the application is filling),
 // the widget is added to the current group instead.
-// The current group is left unchanged.
-void addToParent(Fl_Group* parent, Fl_Widget* widget);
+// The current group is left unchanged. A parent that is not a group can
+// not hold children: the widget is then left where it is.
+void addToParent(Fl_Widget* parent, Fl_Widget* widget);
+
+// Window showing a widget: the widget itself when it is a window,
+// otherwise the window that contains it (nullptr if none).
+Fl_Window* windowOf(Fl_Widget* widget);
+
+// Places a widget over the whole area of its parent. The children of a
+// window are positioned relative to it, those of any other group in the
+// coordinates of the enclosing window.
+void fillParent(Fl_Widget* widget, Fl_Widget* parent);
 
 // Window that is dispatching the current event to SoFl (set by
 // SoFlGLArea::handle()), used to convert FLTK units to pixels.
@@ -64,7 +74,7 @@ int pixelHeight(Fl_Window* window);
 
 } // namespace SoFlInternal
 
-std::string dumpWindowData(const Fl_Window* window);
+std::string dumpWindowData(const Fl_Widget* window);
 std::string dumpWidgetData(const Fl_Widget* widget);
 
 #endif //SOFL_SOFLINTERNAL_H

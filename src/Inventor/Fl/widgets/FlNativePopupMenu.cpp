@@ -455,7 +455,7 @@ FlNativePopupMenu::build_fltk_menu(int menuid,
 
 // Doc in superclass.
 void
-FlNativePopupMenu::popUp(Fl_Window* /*inside*/, int x, int y)
+FlNativePopupMenu::popUp(Fl_Widget* /*inside*/, int x, int y)
 {
     // x and y are relative to the window that is dispatching the
     // current event (see Fl_Menu_Item::popup()).

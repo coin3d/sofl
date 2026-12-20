@@ -64,9 +64,9 @@ static void check(bool ok, const char* what, const std::string& info = "") {
 // Exposes the protected wheels.
 template <class V> struct Open : V {
     using V::V;
-    Fl_Window* left() { return this->leftWheel; }
-    Fl_Window* bottom() { return this->bottomWheel; }
-    Fl_Window* right() { return this->rightWheel; }
+    Fl_Window* left() { return this->leftWheel->as_window(); }
+    Fl_Window* bottom() { return this->bottomWheel->as_window(); }
+    Fl_Window* right() { return this->rightWheel->as_window(); }
     SbBool seekMode() const { return this->isSeekMode(); }
 };
 
@@ -143,7 +143,7 @@ static void closeMenu(void*) {
 }
 
 static void run(void*) {
-    Fl_Window* gl = viewer->getGLWidget();
+    Fl_Window* gl = viewer->getGLWidget()->as_window();
     const int cx = gl->w() / 2, cy = gl->h() / 2;
     printf("--- %s viewer, GL %dx%d (pixels %dx%d), scale %.2f\n", mode, gl->w(), gl->h(),
            viewer->getViewportRegion().getWindowSize()[0],
@@ -162,7 +162,7 @@ static void run(void*) {
 
     // Layout: the viewer fills the window, the decorations are inside it.
     {
-        Fl_Window* base = viewer->getBaseWidget();
+        Fl_Widget* base = viewer->getBaseWidget();
         check(base && base->w() == top->w() && base->h() == top->h(),
               "the viewer fills the window",
               std::to_string(base ? base->w() : 0) + "x" + std::to_string(base ? base->h() : 0) +
@@ -378,7 +378,7 @@ static void run(void*) {
 
 int main(int argc, char** argv) {
     mode = argc > 1 ? argv[1] : "examiner";
-    top = SoFl::init(argv[0]);
+    top = SoFl::init(argv[0])->as_window();
     SoSeparator* root = new SoSeparator; root->ref();
     root->addChild(new SoCone);
     const bool shell = !strcmp(mode, "examiner-shell");
@@ -387,7 +387,7 @@ int main(int argc, char** argv) {
     else viewer = ex = new Open<SoFlExaminerViewer>(top);
     viewer->setSceneGraph(root);
     viewer->show();
-    if (shell) top = viewer->getShellWidget();
+    if (shell) top = viewer->getShellWidget()->as_window();
     else SoFl::show(top);
     Fl::add_timeout(1.0, run);
     // Watchdog: a check waiting forever must fail, not hang the CI.

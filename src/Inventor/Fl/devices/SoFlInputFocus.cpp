@@ -54,18 +54,18 @@ SoFlInputFocus::~SoFlInputFocus() {
 }
 
 void 
-SoFlInputFocus::enable(Fl_Window* /*widget*/, SoFlEventHandler * /*handler*/, void * /*closure*/) {
+SoFlInputFocus::enable(Fl_Widget* /*widget*/, SoFlEventHandler * /*handler*/, void * /*closure*/) {
     // Nothing to do: the events are dispatched by SoFlGLArea::handle().
 }
 
 void 
-SoFlInputFocus::disable(Fl_Window* /*widget*/, SoFlEventHandler * /*handler*/, void * /*closure*/) {
+SoFlInputFocus::disable(Fl_Widget* /*widget*/, SoFlEventHandler * /*handler*/, void * /*closure*/) {
     // Nothing to do: the events are dispatched by SoFlGLArea::handle().
 }
 
+// Coin has no event class for the focus of a window: FL_ENTER and
+// FL_LEAVE have nothing to be translated to.
 const SoEvent * 
 SoFlInputFocus::translateEvent(int /*event*/) {
-    // FIXME: translate FL_ENTER/FL_LEAVE to SoFlInputFocus events.
-    SOFL_STUB();
     return (nullptr);
 }

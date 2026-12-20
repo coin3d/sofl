@@ -55,7 +55,7 @@ class SOFL_DLL_API SoFlMaterialEditor : public SoFlComponent {
   SOFL_OBJECT_HEADER(SoFlMaterialEditor, SoFlComponent);
 
 public:
-  SoFlMaterialEditor(Fl_Window * parent = NULL, const char * name = NULL,
+  SoFlMaterialEditor(Fl_Widget * parent = NULL, const char * name = NULL,
                      SbBool embed = TRUE);
   ~SoFlMaterialEditor(void);
 
@@ -87,10 +87,10 @@ public:
   SoGuiMaterialEditor * getEditor(void) const;
 
 protected:
-  SoFlMaterialEditor(Fl_Window * parent, const char * const name,
+  SoFlMaterialEditor(Fl_Widget * parent, const char * const name,
                      SbBool embed, SbBool build);
 
-  Fl_Window * buildWidget(Fl_Window * parent);
+  Fl_Widget * buildWidget(Fl_Widget * parent);
 
   virtual const char * getDefaultWidgetName(void) const;
   virtual const char * getDefaultTitle(void) const;

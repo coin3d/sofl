@@ -42,12 +42,12 @@ class SOFL_DLL_API SoFlTransformSliderSet : public SoFlSliderSet {
   SOFL_OBJECT_HEADER(SoFlTransformSliderSet, SoFlSliderSet);
 
 public:
-  SoFlTransformSliderSet(Fl_Window * parent = NULL, const char * name = NULL,
+  SoFlTransformSliderSet(Fl_Widget * parent = NULL, const char * name = NULL,
                          SbBool embed = TRUE, SoNode * newEditNode = NULL);
   ~SoFlTransformSliderSet();
 
 protected:
-  SoFlTransformSliderSet(Fl_Window * parent, const char * name, SbBool embed,
+  SoFlTransformSliderSet(Fl_Widget * parent, const char * name, SbBool embed,
                          SoNode * newEditNode, SbBool build);
 
   virtual SbBool isNodeAccepted(SoNode * node) const;

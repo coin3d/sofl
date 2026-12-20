@@ -71,7 +71,7 @@ main(int argc, char ** argv)
 
     int ac = 1;
     char * av[] = { argv[0], nullptr };
-    Fl_Window * window = SoFl::init(ac, av, argv[0]);
+    Fl_Widget * window = SoFl::init(ac, av, argv[0]);
     if (!window) {
         std::printf("FAIL: SoFl::init() returned no window\n");
         return 2;

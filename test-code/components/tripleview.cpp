@@ -139,7 +139,7 @@ build_default_scene()
 int
 main(int argc, char ** argv)
 {
-    Fl_Window * window = SoFl::init(argv[0]);
+    Fl_Window * window = SoFl::init(argv[0])->as_window();
     window->size(600, 400);
     window->begin();
     Fl_Grid * grid = new Fl_Grid(0, 0, 600, 400);

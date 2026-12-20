@@ -66,7 +66,7 @@
 void add_output(const char *format, ...);
 
 SoFlRenderArea *
-buildFlRenderArea(Fl_Window *parent, int x, int y, int w, int h) {
+buildFlRenderArea(Fl_Widget *parent, int x, int y, int w, int h) {
     // Initialize Inventor.
     SoFl::init(parent); // pass the app name
 
@@ -160,9 +160,9 @@ int main(int argc, char **argv) {
     // 300x300 part.
     Fl_Light_Button *lb = output_win();
     auto *win = buildFlRenderArea(topwin,0, 0, 300, 300);
-    win->getGLWidget()->end();
+    win->getGLWidget()->as_window()->end();
     lb->user_data(win->getGLWidget());
-    add_widgets(win->getGLWidget());
+    add_widgets(win->getGLWidget()->as_window());
     topwin->end();
     topwin->resizable(win->getGLWidget());
     topwin->copy_label("Click GL panel to reshape");

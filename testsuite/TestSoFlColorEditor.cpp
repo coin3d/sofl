@@ -69,8 +69,9 @@ namespace {
 
 // R, G, B, H, S, V: the sliders in the order of the form
 std::vector<Fl_Hor_Slider *>
-sliders(Fl_Group * form) {
+sliders(Fl_Widget * widget) {
     std::vector<Fl_Hor_Slider *> list;
+    Fl_Group * form = widget->as_group();
     for (int i = 0; i < form->children(); i++) {
         Fl_Hor_Slider * slider = dynamic_cast<Fl_Hor_Slider *>(form->child(i));
         if (slider) list.push_back(slider);
@@ -154,7 +155,7 @@ BOOST_AUTO_TEST_CASE(shouldSurviveWindowClosedByUser) {
     editor->show();
     processEvents();
 
-    Fl_Window * form = editor->getBaseWidget();
+    Fl_Widget * form = editor->getBaseWidget();
     BOOST_REQUIRE(form != NULL);
     moveSlider(sliders(form)[0], 400);
     Fl_Choice * choice = find<Fl_Choice>(editor, "The sliders shown");
@@ -206,7 +207,7 @@ BOOST_AUTO_TEST_CASE(shouldSurviveOwnWindowClosedByUser) {
     editor->attach(&material.node->diffuseColor);
     editor->show();
     processEvents();
-    Fl_Window * shell = editor->getShellWidget();
+    Fl_Widget * shell = editor->getShellWidget();
     BOOST_REQUIRE(shell != NULL);
     // the user closes the window (FLTK hides it) ...
     shell->do_callback();
@@ -475,7 +476,7 @@ BOOST_AUTO_TEST_CASE(shouldEmbedInApplicationWindow) {
     Fl_Window * window = new Fl_Window(500, 300);
     window->end();
     SoFlColorEditor * editor = new SoFlColorEditor(window);
-    Fl_Window * form = editor->getBaseWidget();
+    Fl_Widget * form = editor->getBaseWidget();
     BOOST_REQUIRE(form != NULL);
     BOOST_CHECK(form->parent() == window);
     BOOST_CHECK_EQUAL(form->w(), 500);

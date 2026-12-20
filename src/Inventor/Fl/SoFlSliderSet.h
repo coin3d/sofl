@@ -56,12 +56,15 @@ public:
   SoFlSlider * getSlider(int index) const;
   SoFlSlider * findSlider(const char * title) const;
 
+  // Rebuilds the sliders (a new node) and fits the window.
+  void updateLayout(void);
+
 protected:
-  SoFlSliderSet(Fl_Window * parent, const char * name, SbBool embed,
+  SoFlSliderSet(Fl_Widget * parent, const char * name, SbBool embed,
                 SoNode * editNode);
   ~SoFlSliderSet();
 
-  Fl_Window * buildWidget(Fl_Window * parent);
+  Fl_Widget * buildWidget(Fl_Widget * parent);
 
   // Called for each node: adds the groups and the sliders of the node.
   virtual void buildSliders(SoNode * node) = 0;
@@ -70,8 +73,6 @@ protected:
                          SoFlSliderSetGetFunc * get, SoFlSliderSetSetFunc * set,
                          int which);
 
-  // Rebuilds the sliders (a new node) and fits the window.
-  void updateLayout(void);
   virtual void nodeChanged(void);
 
 private:

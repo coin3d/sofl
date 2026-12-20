@@ -51,7 +51,7 @@ public:
     explicit SoFlWalkViewerP(SoFlWalkViewer * api);
     ~SoFlWalkViewerP();
     // Callbacks of the "Height" wheel, in the SoFlFullViewerP idiom
-    // (stored as the thumbwheel user data, see WheelFunctions.h).
+    // (see WheelFunctions.h).
     WheelFunctions heightWheelFunctions;
 
     enum Mode { IDLE, WALKING, PANNING, TILTING, WAITING_FOR_SEEK, WAITING_FOR_UP_PICK };
@@ -67,7 +67,7 @@ public:
 
     // The extra "Height" thumb wheel above the "Tilt" wheel of the left
     // trim (an SoFlThumbWheel); null until buildLeftTrim() runs.
-    Fl_Window * heightWheel;
+    Fl_Widget * heightWheel;
     float heightWheelVal;
 
     void setMode(Mode mode);

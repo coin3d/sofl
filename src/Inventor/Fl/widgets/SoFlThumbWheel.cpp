@@ -51,7 +51,7 @@
 
 #include <FL/Enumerations.H>
 
-#include "../viewers/WheelFunctions.h"
+#include <algorithm>
 
 namespace
 {
@@ -165,9 +165,9 @@ SoFlThumbWheel::mousePressEvent(int /*event*/)
                            "state: %d mouseDownPos: %d mouseLastPos: %d",
                            state, mouseDownPos, mouseLastPos);
 #endif
-    auto wheelFunctions = static_cast<WheelFunctions*>(this->user_data());
-    if (wheelFunctions && wheelFunctions->fullViewer && wheelFunctions->onPress)
-        (wheelFunctions->fullViewer ->* wheelFunctions->onPress) ();
+    Fl_Widget_Tracker alive(this);
+    this->wheelPressed();
+    if (alive.deleted()) return;
 
     redraw();
 }
@@ -206,9 +206,9 @@ SoFlThumbWheel::mouseMoveEvent(int /*event*/)
                            this->tempWheelValue,
                            this->mouseDownPos);
 #endif
-    auto wheelFunctions = static_cast<WheelFunctions*>(this->user_data());
-    if (wheelFunctions && wheelFunctions->fullViewer && wheelFunctions->onMove)
-        (wheelFunctions->fullViewer ->* wheelFunctions->onMove) (this->tempWheelValue);
+    Fl_Widget_Tracker alive(this);
+    this->wheelMoved(this->tempWheelValue);
+    if (alive.deleted()) return;
     redraw();
 }
 
@@ -230,9 +230,9 @@ SoFlThumbWheel::mouseReleaseEvent(int /*event*/)
     this->wheelValue = this->tempWheelValue;
     this->mouseLastPos = this->mouseDownPos;
     this->state = Idle;
-    auto wheelFunctions = static_cast<WheelFunctions*>(this->user_data());
-    if (wheelFunctions && wheelFunctions->fullViewer && wheelFunctions->onRelease)
-        (wheelFunctions->fullViewer ->* wheelFunctions->onRelease) ();
+    Fl_Widget_Tracker alive(this);
+    this->wheelReleased();
+    if (alive.deleted()) return;
 
     redraw();
 }
@@ -274,21 +274,102 @@ SoFlThumbWheel::mouseWheelEvent(int /*event*/)
     this->mouseDownPos = pos;
     this->mouseLastPos = pos;
 
-    auto wheelFunctions = static_cast<WheelFunctions*>(this->user_data());
-    if (wheelFunctions && wheelFunctions->fullViewer && wheelFunctions->onPress)
-        (wheelFunctions->fullViewer ->* wheelFunctions->onPress) ();
+    Fl_Widget_Tracker alive(this);
+    this->wheelPressed();
+    if (alive.deleted()) return;
 
     this->tempWheelValue = this->wheel->calculateValue(this->wheelValue,
                                                        this->mouseDownPos,
                                                        delta);
-    if (wheelFunctions && wheelFunctions->fullViewer && wheelFunctions->onMove)
-        (wheelFunctions->fullViewer ->* wheelFunctions->onMove) (this->tempWheelValue);
     this->wheelValue = this->tempWheelValue;
+    this->wheelMoved(this->tempWheelValue);
+    if (alive.deleted()) return;
 
-    if (wheelFunctions && wheelFunctions->fullViewer && wheelFunctions->onRelease)
-        (wheelFunctions->fullViewer ->* wheelFunctions->onRelease) ();
+    this->wheelReleased();
+    if (alive.deleted()) return;
 
     redraw();
+}
+
+namespace {
+    template <typename CB>
+    void
+    removeCallback(std::vector<std::pair<CB *, void *> > & cbs, CB * callback, void * closure)
+    {
+        const auto it = std::find(cbs.begin(), cbs.end(), std::make_pair(callback, closure));
+        if (it != cbs.end()) cbs.erase(it);
+    }
+}
+
+void
+SoFlThumbWheel::addWheelPressedCallback(SoFlThumbWheelCB * callback, void * closure)
+{
+    this->pressedCBs.emplace_back(callback, closure);
+}
+
+void
+SoFlThumbWheel::removeWheelPressedCallback(SoFlThumbWheelCB * callback, void * closure)
+{
+    removeCallback(this->pressedCBs, callback, closure);
+}
+
+void
+SoFlThumbWheel::addWheelMovedCallback(SoFlThumbWheelMotionCB * callback, void * closure)
+{
+    this->movedCBs.emplace_back(callback, closure);
+}
+
+void
+SoFlThumbWheel::removeWheelMovedCallback(SoFlThumbWheelMotionCB * callback, void * closure)
+{
+    removeCallback(this->movedCBs, callback, closure);
+}
+
+void
+SoFlThumbWheel::addWheelReleasedCallback(SoFlThumbWheelCB * callback, void * closure)
+{
+    this->releasedCBs.emplace_back(callback, closure);
+}
+
+void
+SoFlThumbWheel::removeWheelReleasedCallback(SoFlThumbWheelCB * callback, void * closure)
+{
+    removeCallback(this->releasedCBs, callback, closure);
+}
+
+// The invocations copy the callbacks: a callback may remove itself, or
+// delete the wheel (the callers then stop, see Fl_Widget_Tracker).
+void
+SoFlThumbWheel::wheelPressed()
+{
+    Fl_Widget_Tracker alive(this);
+    const auto cbs = this->pressedCBs;
+    for (const auto & cb : cbs) {
+        cb.first(cb.second, this);
+        if (alive.deleted()) return;
+    }
+}
+
+void
+SoFlThumbWheel::wheelMoved(float value)
+{
+    Fl_Widget_Tracker alive(this);
+    const auto cbs = this->movedCBs;
+    for (const auto & cb : cbs) {
+        cb.first(cb.second, this, value);
+        if (alive.deleted()) return;
+    }
+}
+
+void
+SoFlThumbWheel::wheelReleased()
+{
+    Fl_Widget_Tracker alive(this);
+    const auto cbs = this->releasedCBs;
+    for (const auto & cb : cbs) {
+        cb.first(cb.second, this);
+        if (alive.deleted()) return;
+    }
 }
 
 SbVec2s

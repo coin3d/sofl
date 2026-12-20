@@ -102,6 +102,11 @@ set(SRCS
   Inventor/${Gui}/widgets/${Gui}NativePopupMenu.cpp
 )
 
+if(HAVE_JOYSTICK_LINUX)
+  list(APPEND HDRS Inventor/${Gui}/devices/So${Gui}LinuxJoystick.h)
+  list(APPEND SRCS Inventor/${Gui}/devices/So${Gui}LinuxJoystick.cpp)
+endif()
+
 file(GLOB_RECURSE COMMON_RESOURCES ${CMAKE_BINARY_DIR}/data/materials/*.h)
 
 # Create the library target
@@ -384,7 +389,12 @@ set(INST_DEVICES_HDRS
   "${CMAKE_CURRENT_BINARY_DIR}/Inventor/${Gui}/devices/So${Gui}Keyboard.h"
   "${CMAKE_CURRENT_BINARY_DIR}/Inventor/${Gui}/devices/So${Gui}Mouse.h"
   "${CMAKE_CURRENT_BINARY_DIR}/Inventor/${Gui}/devices/So${Gui}SpacenavDevice.h"
+  "${CMAKE_CURRENT_SOURCE_DIR}/Inventor/${Gui}/devices/6DOFEvents.h"
 )
+if(HAVE_JOYSTICK_LINUX)
+  list(APPEND INST_DEVICES_HDRS
+    "${CMAKE_CURRENT_SOURCE_DIR}/Inventor/${Gui}/devices/So${Gui}LinuxJoystick.h")
+endif()
 
 
 set(INST_EDITORS_HDRS

@@ -91,7 +91,7 @@
   {
     // Initializes SoFl library (and implicitly also the Coin and
     // FLTK libraries). Returns a top-level FLTK window to use.
-    Fl_Window * mainwin = SoFl::init(argc, argv, argv[0]);
+    Fl_Widget * mainwin = SoFl::init(argc, argv, argv[0]);
 
     // Make a dead simple scene graph by using the Coin library, only
     // containing a single yellow cone under the scene graph root.
@@ -217,7 +217,7 @@
   \sa The source code and issue tracker: <https://github.com/coin3d/sofl>.
 */
 
-Fl_Window*
+Fl_Widget*
 SoFl::init(int& argc,
            char** argv,
            const char* appname,
@@ -233,7 +233,7 @@ SoFl::init(int& argc,
         return (p->getMainWindow());
     }
 
-    Fl_Window* mainwindow = nullptr;
+    Fl_Widget* mainwindow = nullptr;
     if (Fl::first_window() == nullptr)
     {
         mainwindow = p->buildMainWindow(appname, classname);
@@ -260,7 +260,7 @@ SoFl::init(int& argc,
 }
 
 void
-SoFl::init(Fl_Window* toplevelwidget)
+SoFl::init(Fl_Widget* toplevelwidget)
 {
     SoFlP* p = SoFlP::instance();
     if (p->isInitialized())
@@ -293,11 +293,12 @@ SoFl::init(Fl_Window* toplevelwidget)
 void
 SoFl::mainLoop()
 {
-    Fl_Window* mainwindow = SoFlP::instance()->getMainWindow();
+    Fl_Widget* mainwindow = SoFlP::instance()->getMainWindow();
     // The window built by SoFl::init() is left as current group so the
     // application can populate it: close it before running.
-    if (mainwindow && Fl_Group::current() == mainwindow)
-        mainwindow->end();
+    Fl_Group* current = Fl_Group::current();
+    if (mainwindow && current == mainwindow)
+        current->end();
     Fl::run();
 }
 
@@ -305,7 +306,7 @@ void
 SoFl::exitMainLoop()
 {
     // Fl::run() returns when no window is shown anymore.
-    while (Fl_Window* w = Fl::first_window())
+    while (Fl_Widget* w = Fl::first_window())
         w->hide();
 }
 
@@ -319,21 +320,21 @@ SoFl::done()
 }
 
 void
-SoFl::show(Fl_Window* const widget)
+SoFl::show(Fl_Widget* const widget)
 {
     if (widget)
         widget->show();
 }
 
 void
-SoFl::hide(Fl_Window* const widget)
+SoFl::hide(Fl_Widget* const widget)
 {
     if (widget)
         widget->hide();
 }
 
 void
-SoFl::createSimpleErrorDialog(Fl_Window* /*widget*/,
+SoFl::createSimpleErrorDialog(Fl_Widget* /*widget*/,
                               const char* title,
                               const char* string1,
                               const char* string2)
@@ -345,26 +346,26 @@ SoFl::createSimpleErrorDialog(Fl_Window* /*widget*/,
         fl_alert("%s", string1 ? string1 : "");
 }
 
-Fl_Window*
+Fl_Widget*
 SoFl::getTopLevelWidget()
 {
-    Fl_Window* w = SoFlP::instance()->getMainWindow();
+    Fl_Widget* w = SoFlP::instance()->getMainWindow();
     return (w ? w : Fl::first_window());
 }
 
-Fl_Window*
-SoFl::getShellWidget(const Fl_Window* widget)
+Fl_Widget*
+SoFl::getShellWidget(const Fl_Widget* widget)
 {
     if (widget)
     {
-        Fl_Window* top = const_cast<Fl_Window*>(widget)->top_window();
-        return (top ? top : const_cast<Fl_Window*>(widget));
+        Fl_Widget* top = const_cast<Fl_Widget*>(widget)->top_window();
+        return (top ? top : const_cast<Fl_Widget*>(widget));
     }
     return (SoFl::getTopLevelWidget());
 }
 
 void
-SoFl::setWidgetSize(Fl_Window* const widget, const SbVec2s size)
+SoFl::setWidgetSize(Fl_Widget* const widget, const SbVec2s size)
 {
     if (!widget)
     {
@@ -388,7 +389,7 @@ SoFl::setWidgetSize(Fl_Window* const widget, const SbVec2s size)
 }
 
 SbVec2s
-SoFl::getWidgetSize(const Fl_Window* widget)
+SoFl::getWidgetSize(const Fl_Widget* widget)
 {
     SbVec2s size(-1, -1);
     if (widget)

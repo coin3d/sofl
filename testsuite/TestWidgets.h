@@ -85,7 +85,8 @@ findWindow(const char * label) {
 // (any tooltip with tip NULL).
 template <class T>
 T *
-findWidget(Fl_Group * group, const char * tip) {
+findWidget(Fl_Widget * widget, const char * tip) {
+    Fl_Group * group = widget ? widget->as_group() : NULL;
     if (group == NULL) return NULL;
     for (int i = 0; i < group->children(); i++) {
         Fl_Widget * w = group->child(i);
@@ -103,7 +104,8 @@ findWidget(Fl_Group * group, const char * tip) {
 // The controls under group that the user acts on and that have no tooltip
 // (the inner parts of a spinner or a choice are not looked at).
 inline void
-controlsWithoutTooltip(Fl_Group * group, std::vector<std::string> & missing) {
+controlsWithoutTooltip(Fl_Widget * widget, std::vector<std::string> & missing) {
+    Fl_Group * group = widget ? widget->as_group() : NULL;
     if (group == NULL) return;
     for (int i = 0; i < group->children(); i++) {
         Fl_Widget * w = group->child(i);

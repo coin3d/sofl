@@ -41,6 +41,16 @@
 
 #include <Inventor/SbVec2s.h>
 
+#include <utility>
+#include <vector>
+
+class SoFlThumbWheel;
+
+// The callbacks of the wheel, as the signals of SoQtThumbWheel:
+// wheelPressed(), wheelMoved(float) and wheelReleased().
+typedef void SoFlThumbWheelCB(void * closure, SoFlThumbWheel * wheel);
+typedef void SoFlThumbWheelMotionCB(void * closure, SoFlThumbWheel * wheel, float value);
+
 class SOFL_DLL_API SoFlThumbWheel : public Fl_Window {
 public:
     enum Orientation { Horizontal, Vertical };
@@ -72,7 +82,21 @@ public:
 
     SbVec2s sizeHint() const;
 
+    // Invoked when the wheel is pressed, turned (with the new value) and
+    // released; the mouse wheel over the wheel gives the three of them.
+    void addWheelPressedCallback(SoFlThumbWheelCB * callback, void * closure = nullptr);
+    void removeWheelPressedCallback(SoFlThumbWheelCB * callback, void * closure = nullptr);
+    void addWheelMovedCallback(SoFlThumbWheelMotionCB * callback, void * closure = nullptr);
+    void removeWheelMovedCallback(SoFlThumbWheelMotionCB * callback, void * closure = nullptr);
+    void addWheelReleasedCallback(SoFlThumbWheelCB * callback, void * closure = nullptr);
+    void removeWheelReleasedCallback(SoFlThumbWheelCB * callback, void * closure = nullptr);
+
 private:
+    std::vector<std::pair<SoFlThumbWheelCB *, void *> > pressedCBs, releasedCBs;
+    std::vector<std::pair<SoFlThumbWheelMotionCB *, void *> > movedCBs;
+    void wheelPressed();
+    void wheelMoved(float value);
+    void wheelReleased();
 
     enum State { Idle, Dragging, Disabled } state {Disabled};
 
@@ -93,7 +117,6 @@ private:
     void mouseReleaseEvent(int );
     void mouseMoveEvent(int );
     void mouseWheelEvent(int );
-    // TODO: void mouseWheel(int);
 
     void draw() override;
     int handle(int event) override;

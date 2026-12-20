@@ -58,7 +58,7 @@ static void teardown(void*) {
 
 
 int main(int argc, char** argv) {
-    Fl_Window* top = SoFl::init(argc, argv, "glshot");
+    Fl_Widget* top = SoFl::init(argc, argv, "glshot");
     if (!top) return 2;
     top->resize(0, 0, 640, 480);
     top->label("glshot: examiner viewer + cone");

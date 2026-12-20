@@ -78,7 +78,7 @@
   int
   main(int, char ** argv)
   {
-      Fl_Window * window = SoFl::init(argv[0]);
+      Fl_Widget * window = SoFl::init(argv[0]);
 
       SoSeparator * root = new SoSeparator;
       root->ref();
@@ -738,7 +738,7 @@ SOFL_OBJECT_SOURCE(SoFlPrintDialog);
   Constructor: the dialog in \a parent (embedded) or in its own window. It
   prints to the file "scene.ps", 6 x 4.5 inches at 150 dots per inch.
 */
-SoFlPrintDialog::SoFlPrintDialog(Fl_Window * parent, const char * name,
+SoFlPrintDialog::SoFlPrintDialog(Fl_Widget * parent, const char * name,
                                  SbBool embed)
         : SoFlComponent(parent, name, embed) {
     PRIVATE(this) = new SoFlPrintDialogP(this);
@@ -748,7 +748,7 @@ SoFlPrintDialog::SoFlPrintDialog(Fl_Window * parent, const char * name,
 /*!
   Constructor with the render action to use (see setGLRenderAction()).
 */
-SoFlPrintDialog::SoFlPrintDialog(SoGLRenderAction * action, Fl_Window * parent,
+SoFlPrintDialog::SoFlPrintDialog(SoGLRenderAction * action, Fl_Widget * parent,
                                  const char * name, SbBool embed)
         : SoFlComponent(parent, name, embed) {
     PRIVATE(this) = new SoFlPrintDialogP(this);
@@ -760,7 +760,7 @@ SoFlPrintDialog::SoFlPrintDialog(SoGLRenderAction * action, Fl_Window * parent,
   Protected constructor, for the derived classes: with \a build FALSE they
   build the widgets themselves.
 */
-SoFlPrintDialog::SoFlPrintDialog(Fl_Window * parent, const char * name,
+SoFlPrintDialog::SoFlPrintDialog(Fl_Widget * parent, const char * name,
                                  SbBool embed, SbBool build)
         : SoFlComponent(parent, name, embed) {
     PRIVATE(this) = new SoFlPrintDialogP(this);
@@ -771,7 +771,7 @@ void
 SoFlPrintDialog::constructor(SbBool build) {
     this->setClassName("SoFlPrintDialog");
     if (build) {
-        Fl_Window * w = this->buildWidget(this->getParentWidget());
+        Fl_Widget * w = this->buildWidget(this->getParentWidget());
         this->setBaseWidget(w);
         if (this->isTopLevelShell()) {
             this->setSize(SbVec2s(short(DIALOG_WIDTH),
@@ -795,17 +795,17 @@ SoFlPrintDialog::~SoFlPrintDialog() {
 /*!
   Builds the controls of the dialog in \a parent.
 */
-Fl_Window *
-SoFlPrintDialog::buildWidget(Fl_Window * parent) {
+Fl_Widget *
+SoFlPrintDialog::buildWidget(Fl_Widget * parent) {
     SoFlPrintDialogP * p = PRIVATE(this);
     Fl_Group * current = Fl_Group::current();
     p->build();
-    Fl_Window * form = p->form;
+    Fl_Widget * form = p->form;
     form->copy_label(this->getDefaultTitle());
     if (parent != NULL && parent != form) {
         SoFlInternal::addToParent(parent, form);
         form->set_visible();
-        form->resize(0, 0, parent->w(), parent->h());
+        SoFlInternal::fillParent(form, parent);
     }
     Fl_Group::current(current);
     return form;

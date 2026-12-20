@@ -60,7 +60,7 @@ public:
     SbBool decorations{FALSE};
     SbString menutitle;
     SbBool menuenabled{FALSE};
-    std::vector<Fl_Window *> appbuttons;
+    std::vector<Fl_Widget *> appbuttons;
     // SbPList because SoFlFullViewer::createViewerButtons() (public API) fills it.
     SbPList viewerbuttons;
 
@@ -68,7 +68,7 @@ public:
     WheelFunctions bottomWheelFunctions;
     WheelFunctions rightWheelFunctions;
 
-    static void setThumbWheelValue(Fl_Window*, float value);
+    static void setThumbWheelValue(Fl_Widget*, float value);
     void showDecorationWidgets(SbBool onOff);
 
     // Button row.

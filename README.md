@@ -107,7 +107,8 @@ See also [INSTALL](./INSTALL).
 | `SOFL_USE_CPACK` | `OFF` | Enable package generation (requires the `cpack.d` submodule). |
 | `SOFL_SANITIZE_ADDRESS` | `OFF` | Compile with AddressSanitizer. |
 | `SOFL_BUILD_MAC_FRAMEWORK` | `OFF` | macOS only: build a framework instead of a dylib (shared builds). |
-| `HAVE_SPACENAV_SUPPORT` | `ON` | Enable 3Dconnexion Space Navigator support. |
+| `HAVE_SPACENAV_SUPPORT` | `ON` | Register `SoFlSpacenavDevice` in the render areas (the device is a no-op, see Known limitations). |
+| `HAVE_JOYSTICK_LINUX` | `ON` | Enable Linux joystick support (`SoFlLinuxJoystick`, needs `linux/joystick.h`); the environment variable `SOFL_JOYSTICK_DEVICE` selects the device (default `/dev/input/js0`). |
 | `SOFL_VERBOSE` | `OFF` | Verbose build output. |
 
 Run `cmake -LH build` to see every available option.
@@ -141,7 +142,7 @@ A minimal program displaying a red cone with a trackball manipulator:
 
 int main(int, char** argv)
 {
-    Fl_Window* window = SoFl::init(argv[0]);
+    Fl_Widget* window = SoFl::init(argv[0]);
     if (!window) return 1;
 
     SoSeparator* root = new SoSeparator;
@@ -262,8 +263,10 @@ cpack --config build/cpack.d/debian.cmake
 ## Known limitations
 
 - **Overlay planes** are not supported: the overlay methods of the viewers are no-ops.
-- **Not implemented yet:** Linux joystick (see [TODO](./TODO)). The directional light editor has
-  no Edit menu (copy and paste of the light).
+- **Space Navigator:** `SoFlSpacenavDevice` is the no-op of the `common` submodule: it gives no
+  events (see [TODO](./TODO)). Use `SoFlLinuxJoystick` for a 6DOF device on Linux.
+- **Front buffer:** `setDrawToFrontBufferEnable(TRUE)` is kept for the API only: FLTK swaps the
+  buffers after drawing and EGL window surfaces have no front buffer.
 - **Editor nodes:** `getEditor()` of `SoFlMaterialEditor` and `SoFlColorEditor` creates the
   `SoGuiMaterialEditor` / `SoGuiColorEditor` node of the `common` submodule, which leaks some
   objects when it is deleted (see [BUGS.txt](./BUGS.txt)).

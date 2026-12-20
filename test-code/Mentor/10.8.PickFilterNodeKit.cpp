@@ -153,7 +153,7 @@ int
 main(int , char *argv[])
 {
    // Initialization
-   Fl_Window * mainWindow = SoFl::init(argv[0]);
+   Fl_Widget * mainWindow = SoFl::init(argv[0]);
 
    // Create our scene graph.
    SoSelection *sel = new SoSelection;

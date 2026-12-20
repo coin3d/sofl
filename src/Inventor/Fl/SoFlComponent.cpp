@@ -80,7 +80,7 @@ SoFlComponent::~SoFlComponent()
 
     // A window that outlives the component must not keep a callback to
     // it (setWindowCloseCallback() on a window of the application).
-    Fl_Window* cbwindow = PRIVATE(this)->closecbwindow;
+    Fl_Widget* cbwindow = PRIVATE(this)->closecbwindow;
     if (cbwindow && !PRIVATE(this)->closecbtracker->deleted() &&
         cbwindow->callback() == SoFlComponentP::windowCloseCB &&
         cbwindow->user_data() == PRIVATE(this)) {
@@ -92,7 +92,7 @@ SoFlComponent::~SoFlComponent()
     // The widgets of the component refer to it: they go with it. The own
     // shell deletes them together with itself; in a window of the
     // application the base widget is taken out and deleted.
-    Fl_Window* widget = PRIVATE(this)->widget;
+    Fl_Widget* widget = PRIVATE(this)->widget;
     if (!shell && widget && widget != PRIVATE(this)->parentWindow() &&
         !PRIVATE(this)->widgettracker->deleted()) {
         if (Fl_Group* group = widget->parent()) {
@@ -106,7 +106,8 @@ SoFlComponent::~SoFlComponent()
     }
 
     // iconlabel() does not copy the string owned by the private part.
-    Fl_Window* parent = PRIVATE(this)->parentWindow();
+    Fl_Widget* parentwidget = PRIVATE(this)->parentWindow();
+    Fl_Window* parent = parentwidget ? parentwidget->as_window() : nullptr;
     if (parent && parent->iconlabel() == PRIVATE(this)->icontitle.c_str())
         parent->iconlabel(nullptr);
 
@@ -125,7 +126,7 @@ SoFlComponent::~SoFlComponent()
     }
 }
 
-SoFlComponent::SoFlComponent(Fl_Window* const parent,
+SoFlComponent::SoFlComponent(Fl_Widget* const parent,
                              const char * const name,
                              const SbBool embed)
 {
@@ -207,7 +208,7 @@ SoFlComponent::setClassName(const char * const name)
 }
 
 void
-SoFlComponent::setBaseWidget(Fl_Window* w)
+SoFlComponent::setBaseWidget(Fl_Widget* w)
 {
     assert(w);
 #if SOFL_DEBUG
@@ -246,8 +247,8 @@ SoFlComponent::setBaseWidget(Fl_Window* w)
         }
     }
     else if (PRIVATE(this)->fillsParent()) {
-        Fl_Window* parent = PRIVATE(this)->parentWindow();
-        w->resize(0, 0, parent->w(), parent->h());
+        Fl_Group* parent = PRIVATE(this)->parentWindow()->as_group();
+        SoFlInternal::fillParent(w, parent);
         parent->resizable(w);
     }
 }
@@ -255,11 +256,11 @@ SoFlComponent::setBaseWidget(Fl_Window* w)
 void
 SoFlComponent::show()
 {
-    Fl_Window* widget = PRIVATE(this)->widget;
+    Fl_Widget* widget = PRIVATE(this)->widget;
     if (!widget) {
 #if SOFL_DEBUG
         SoDebugError::postWarning("SoFlComponent::show",
-                                  "Called while no Fl_Window has been set.");
+                                  "Called while no base widget has been set.");
 #endif
         return;
     }
@@ -270,7 +271,7 @@ SoFlComponent::show()
     const bool fillsInnerParent = PRIVATE(this)->fillsParent() &&
                                   !PRIVATE(this)->fillsTopLevelParent();
     if (storesize[0] > 0 && storesize[1] > 0 && !fillsInnerParent) {
-        Fl_Window* target = (PRIVATE(this)->embedded &&
+        Fl_Widget* target = (PRIVATE(this)->embedded &&
                              !PRIVATE(this)->fillsTopLevelParent())
                             ? widget : PRIVATE(this)->parentWindow();
         SoFl::setWidgetSize(target ? target : widget, storesize);
@@ -316,8 +317,10 @@ SoFlComponent::setComponentCursor(const SoFlCursor & cursor)
 }
 
 void
-SoFlComponent::setWidgetCursor(Fl_Window* w, const SoFlCursor & cursor)
+SoFlComponent::setWidgetCursor(Fl_Widget* widget, const SoFlCursor & cursor)
 {
+    // FLTK sets the cursor of a whole window.
+    Fl_Window* w = SoFlInternal::windowOf(widget);
     if (!w) {
         return;
     }
@@ -359,12 +362,14 @@ SoFlComponent::isFullScreen() const
 SbBool
 SoFlComponent::setFullScreen(const SbBool onoff)
 {
-    Fl_Window * w = this->getShellWidget();
-    if (w == nullptr) w = this->getParentWidget();
-    if (w == nullptr) w = this->getWidget();
-    if (!w) { return FALSE; }
+    Fl_Widget * widget = this->getShellWidget();
+    if (widget == nullptr) widget = this->getParentWidget();
+    if (widget == nullptr) widget = this->getWidget();
+    if (!widget) { return FALSE; }
     // Only a top-level window can go full screen.
-    w = w->top_window() ? w->top_window() : w;
+    Fl_Window * w = widget->top_window();
+    if (!w) w = widget->as_window();
+    if (!w) { return FALSE; }
 
     if (onoff)
         w->fullscreen();
@@ -378,7 +383,7 @@ SoFlComponent::setFullScreen(const SbBool onoff)
 SbBool
 SoFlComponent::isVisible()
 {
-    Fl_Window* w = PRIVATE(this)->widget;
+    Fl_Widget* w = PRIVATE(this)->widget;
     return (w && w->visible_r()) ? TRUE : FALSE;
 }
 
@@ -394,13 +399,13 @@ SoFlComponent::isTopLevelShell() const
     return PRIVATE(this)->embedded ? FALSE : TRUE;
 }
 
-Fl_Window*
+Fl_Widget*
 SoFlComponent::getWidget() const
 {
     return this->getBaseWidget();
 }
 
-Fl_Window*
+Fl_Widget*
 SoFlComponent::getBaseWidget() const
 {
     // The application may have deleted the widget (with its window): it is
@@ -410,7 +415,7 @@ SoFlComponent::getBaseWidget() const
     return PRIVATE(this)->widget;
 }
 
-Fl_Window*
+Fl_Widget*
 SoFlComponent::getParentWidget() const
 {
     return PRIVATE(this)->parentWindow();
@@ -436,7 +441,7 @@ SoFlComponent::setSize(const SbVec2s size)
         // The parent is inside a layout, which decides its size: the
         // widget keeps filling it and reports its actual size.
         PRIVATE(this)->storesize = size;
-        Fl_Window* widget = this->getBaseWidget();
+        Fl_Widget* widget = this->getBaseWidget();
         this->sizeChanged(SbVec2s(static_cast<short>(widget->w()),
                                   static_cast<short>(widget->h())));
         return;
@@ -445,7 +450,7 @@ SoFlComponent::setSize(const SbVec2s size)
         SoFl::setWidgetSize(this->getBaseWidget(), size);
     }
     else {
-        Fl_Window* shell = PRIVATE(this)->parentWindow();
+        Fl_Widget* shell = PRIVATE(this)->parentWindow();
         SoFl::setWidgetSize(shell ? shell : this->getBaseWidget(), size);
     }
     PRIVATE(this)->storesize = size;
@@ -457,7 +462,7 @@ SoFlComponent::setSize(const SbVec2s size)
 SbVec2s
 SoFlComponent::getSize() const
 {
-    const Fl_Window* widget = this->getBaseWidget();
+    const Fl_Widget* widget = this->getBaseWidget();
     if (widget != NULL)
         return SbVec2s(static_cast<short>(widget->w()),
                        static_cast<short>(widget->h()));
@@ -467,7 +472,7 @@ SoFlComponent::getSize() const
 void
 SoFlComponent::setTitle(const char * const title)
 {
-    Fl_Window* shell = this->getShellWidget();
+    Fl_Widget* shell = this->getShellWidget();
     if (!shell) shell = PRIVATE(this)->parentWindow();
     if (shell)
         shell->copy_label(title ? title : "");
@@ -482,7 +487,7 @@ SoFlComponent::setTitle(const char * const title)
 const char *
 SoFlComponent::getTitle() const
 {
-    Fl_Window* shell = this->getShellWidget();
+    Fl_Widget* shell = this->getShellWidget();
     if (!shell) shell = PRIVATE(this)->parentWindow();
     const char* label = shell ? shell->label() : nullptr;
     return (label ? label : "");
@@ -492,8 +497,9 @@ void
 SoFlComponent::setIconTitle(const char * const title)
 {
     PRIVATE(this)->icontitle = title ? title : "";
-    Fl_Window* shell = this->getShellWidget();
-    if (!shell) shell = PRIVATE(this)->parentWindow();
+    Fl_Widget* shellwidget = this->getShellWidget();
+    if (!shellwidget) shellwidget = PRIVATE(this)->parentWindow();
+    Fl_Window* shell = shellwidget ? shellwidget->as_window() : nullptr;
     if (shell)
         shell->iconlabel(PRIVATE(this)->icontitle.c_str());
 }
@@ -523,7 +529,7 @@ SoFlComponent::setWindowCloseCallback(SoFlComponentCB * const func,
     PRIVATE(this)->closeCB = func;
     PRIVATE(this)->closeCBdata = user;
 
-    Fl_Window* shell = this->getShellWidget();
+    Fl_Widget* shell = this->getShellWidget();
     if (!shell) shell = PRIVATE(this)->parentWindow();
     PRIVATE(this)->installCloseCallback(shell);
 }

@@ -58,7 +58,7 @@ SoFlFullViewerP::SoFlFullViewerP(SoFlFullViewer* pViewer)
 SoFlFullViewerP::~SoFlFullViewerP() = default;
 
 void
-SoFlFullViewerP::setThumbWheelValue(Fl_Window* wheel, float val)
+SoFlFullViewerP::setThumbWheelValue(Fl_Widget* wheel, float val)
 {
     auto * thumbwheel = dynamic_cast<SoFlThumbWheel*>(wheel);
     if (thumbwheel)
@@ -68,12 +68,12 @@ SoFlFullViewerP::setThumbWheelValue(Fl_Window* wheel, float val)
 void
 SoFlFullViewerP::showDecorationWidgets(SbBool onOff)
 {
-    Fl_Window* decorations[] = {
+    Fl_Widget* decorations[] = {
         PUBLIC(this)->leftDecoration,
         PUBLIC(this)->bottomDecoration,
         PUBLIC(this)->rightDecoration
     };
-    for (Fl_Window* w : decorations) {
+    for (Fl_Widget* w : decorations) {
         if (!w) continue;
         if (onOff) w->show(); else w->hide();
     }
@@ -95,12 +95,9 @@ SoFlFullViewerP::initThumbWheelEvent()
                                                &SoFlFullViewer::rightWheelStart,
                                                &SoFlFullViewer::rightWheelFinish,
                                                &SoFlFullViewer::rightWheelMotion);
-    if (PUBLIC(this)->leftWheel)
-        PUBLIC(this)->leftWheel->user_data(&this->leftWheelFunctions);
-    if (PUBLIC(this)->bottomWheel)
-        PUBLIC(this)->bottomWheel->user_data(&this->bottomWheelFunctions);
-    if (PUBLIC(this)->rightWheel)
-        PUBLIC(this)->rightWheel->user_data(&this->rightWheelFunctions);
+    this->leftWheelFunctions.connect(PUBLIC(this)->leftWheel);
+    this->bottomWheelFunctions.connect(PUBLIC(this)->bottomWheel);
+    this->rightWheelFunctions.connect(PUBLIC(this)->rightWheel);
 }
 
 void
@@ -178,7 +175,7 @@ SoFlFullViewerP::bottomTrimHeight() const
 void
 SoFlFullViewerP::layout()
 {
-    Fl_Window* container = this->viewerwidget;
+    Fl_Widget* container = this->viewerwidget;
     if (!container) return;
 
     const int W = container->w();
@@ -195,7 +192,7 @@ SoFlFullViewerP::layout()
 
     // Application buttons: top of the left trim.
     int y = XPM_BUTTON_PADDING;
-    for (Fl_Window* b : this->appbuttons) {
+    for (Fl_Widget* b : this->appbuttons) {
         b->resize(0, y, lw, lw);
         if (this->decorations) b->show(); else b->hide();
         y += lw + XPM_BUTTON_PADDING;
@@ -216,14 +213,14 @@ SoFlFullViewerP::layout()
 
     if (this->decorations) {
         const int wheellength = (std::max)(1, (std::min)(WHEEL_LENGTH, H - bh - y));
-        if (Fl_Window* left = PUBLIC(this)->leftWheel) {
+        if (Fl_Widget* left = PUBLIC(this)->leftWheel) {
             left->resize(0, H - bh - wheellength, WHEEL_THICKNESS, wheellength);
         }
-        if (Fl_Window* right = PUBLIC(this)->rightWheel) {
+        if (Fl_Widget* right = PUBLIC(this)->rightWheel) {
             right->resize(W - rw + (rw - WHEEL_THICKNESS) / 2, H - bh - wheellength,
                           WHEEL_THICKNESS, wheellength);
         }
-        if (Fl_Window* bottom = PUBLIC(this)->bottomWheel) {
+        if (Fl_Widget* bottom = PUBLIC(this)->bottomWheel) {
             // Leave room on the left for the labels of the left and
             // bottom wheels.
             fl_font(FL_HELVETICA, LABEL_FONT_SIZE);
@@ -242,7 +239,7 @@ SoFlFullViewerP::layout()
 void
 SoFlFullViewerP::drawWheelLabels()
 {
-    Fl_Window* container = this->viewerwidget;
+    Fl_Widget* container = this->viewerwidget;
     if (!container || !this->decorations) return;
 
     const int W = container->w();
@@ -259,7 +256,7 @@ SoFlFullViewerP::drawWheelLabels()
         x += static_cast<int>(fl_width(s)) + 8;
     }
     if (const char* s = PUBLIC(this)->bottomWheelStr) {
-        Fl_Window* bottom = PUBLIC(this)->bottomWheel;
+        Fl_Widget* bottom = PUBLIC(this)->bottomWheel;
         const int bx = bottom ? bottom->x() - static_cast<int>(fl_width(s)) - 4 : x;
         fl_draw(s, (std::max)(x, bx), baseline);
     }

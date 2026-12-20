@@ -55,7 +55,7 @@ int
 main(int ,
      char ** )
 {
-    Fl_Window* window = SoFl::init( "examinerviewer_with_callback" );
+    Fl_Widget* window = SoFl::init( "examinerviewer_with_callback" );
 
     SoFlExaminerViewer * viewer = new SoFlExaminerViewer( window );
     viewer->setSize(SbVec2s(800,800));

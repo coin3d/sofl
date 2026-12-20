@@ -58,7 +58,7 @@ main(int argc, char *argv[])
 {
    const char *filename = (argc == 2) ? argv[1] : "bird.iv";
 
-   Fl_Window *window = SoFl::init(argv[0]);
+   Fl_Widget *window = SoFl::init(argv[0]);
 
    SoInput in;
    SoSeparator *scene = NULL;

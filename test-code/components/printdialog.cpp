@@ -82,7 +82,7 @@ afterPrintCallback(void *uData, SoFlPrintDialog *)
 int
 main(int argc, char ** argv)
 {
-    Fl_Window *mainWindow = SoFl::init(argc, argv, "printdialog");
+    Fl_Widget *mainWindow = SoFl::init(argc, argv, "printdialog");
     if (mainWindow == NULL) return 1;   // no display: SoFl::init() failed
 
     SoSeparator *root = new SoSeparator;

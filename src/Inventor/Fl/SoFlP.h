@@ -49,11 +49,11 @@ public:
     void setInitialize(bool);
 
     // Common initialization for both SoFl::init() flavours.
-    void initCommon(Fl_Window* mainwindow);
+    void initCommon(Fl_Widget* mainwindow);
 
-    Fl_Window* buildMainWindow(const char* title, const char* classname);
-    void setMainWindow(Fl_Window*);
-    Fl_Window* getMainWindow() const;
+    Fl_Widget* buildMainWindow(const char* title, const char* classname);
+    void setMainWindow(Fl_Widget*);
+    Fl_Widget* getMainWindow() const;
     bool isMainWindowOwned() const;
 
     // Integration of the Coin sensor queues with the FLTK event loop.
@@ -71,7 +71,7 @@ private:
 
     bool init{false};
     bool main_window_owned{false};
-    Fl_Window* main_window{nullptr};
+    Fl_Widget* main_window{nullptr};
 };
 
 #endif //SOFL_SOFLP_H

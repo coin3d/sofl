@@ -48,17 +48,41 @@ namespace {
 }
 
 void
-SoFlInternal::addToParent(Fl_Group* parent, Fl_Widget* widget)
+SoFlInternal::addToParent(Fl_Widget* parentwidget, Fl_Widget* widget)
 {
-    if (!widget) return;
+    Fl_Group* parent = parentwidget ? parentwidget->as_group() : nullptr;
+    if (!widget || !parent) return;
     Fl_Group* current = Fl_Group::current();
     Fl_Group* target = parent;
     if (current && current != widget && isInside(current, parent) &&
         !isInside(current, widget->as_group()))
         target = current;
-    if (target && widget->parent() != target)
+    if (target && widget->parent() != target) {
+        // The widget is placed relative to its parent; the children of a
+        // group that is not a window use the coordinates of the window.
+        if (!target->as_window())
+            widget->position(widget->x() + target->x(), widget->y() + target->y());
         target->add(widget);
+    }
     Fl_Group::current(current);
+}
+
+Fl_Window*
+SoFlInternal::windowOf(Fl_Widget* widget)
+{
+    if (!widget) return nullptr;
+    Fl_Window* window = widget->as_window();
+    return window ? window : widget->window();
+}
+
+void
+SoFlInternal::fillParent(Fl_Widget* widget, Fl_Widget* parent)
+{
+    if (!widget || !parent) return;
+    if (parent->as_window())
+        widget->resize(0, 0, parent->w(), parent->h());
+    else
+        widget->resize(parent->x(), parent->y(), parent->w(), parent->h());
 }
 
 void
@@ -104,7 +128,7 @@ SoFlInternal::pixelHeight(Fl_Window* window)
 }
 
 std::string
-dumpWindowData(const Fl_Window* window) {
+dumpWindowData(const Fl_Widget* window) {
     return dumpWidgetData(window);
 }
 

@@ -75,13 +75,13 @@ namespace {
     }
 }
 
-Fl_Window*
-SoFlPlaneViewer::buildWidget(Fl_Window* parent) {
+Fl_Widget*
+SoFlPlaneViewer::buildWidget(Fl_Widget* parent) {
     return inherited::buildWidget(parent);
 }
 
 void
-SoFlPlaneViewer::createViewerButtons(Fl_Window* parent,
+SoFlPlaneViewer::createViewerButtons(Fl_Widget* parent,
                                      SbPList * buttons) {
     inherited::createViewerButtons(parent, buttons);
 
@@ -164,7 +164,7 @@ void SoFlPlaneViewerP::constructor(SbBool buildnow) {
 
     if (!buildnow) return;
 
-    Fl_Window * viewer = PUBLIC(this)->buildWidget(PUBLIC(this)->getParentWidget());
+    Fl_Widget * viewer = PUBLIC(this)->buildWidget(PUBLIC(this)->getParentWidget());
     PUBLIC(this)->setBaseWidget(viewer);
     // Default size of a top-level plane viewer (extra buttons -> more
     // height); an embedded viewer fills its parent.

@@ -86,19 +86,19 @@ public:
     // with its parent): the component has no window anymore.
     void shellDestroyed();
     // Sets windowCloseCB as callback of the shell window.
-    void installCloseCallback(Fl_Window * shell);
+    void installCloseCallback(Fl_Widget * shell);
     void invokeVisibilityCallbacks(SbBool visible);
 
     // Variables.
-    Fl_Window * parent{};
+    Fl_Widget * parent{};
     // Tells whether the window given by the application is still alive.
     std::unique_ptr<Fl_Widget_Tracker> parenttracker;
     // The window of the application, or its own shell; nullptr once the
     // application has deleted it.
-    Fl_Window * parentWindow() const {
+    Fl_Widget * parentWindow() const {
         return (parent && parenttracker && parenttracker->deleted()) ? nullptr : parent;
     }
-    Fl_Window * widget{};
+    Fl_Widget * widget{};
     // Tells whether the base widget is still alive: it is deleted with the
     // component, unless the application has already deleted it (e.g.
     // with the window that contains it).
@@ -110,7 +110,7 @@ public:
     // Window whose callback was set to windowCloseCB by
     // setWindowCloseCallback(): reset when the component is deleted, so
     // that a window of the application does not call a deleted component.
-    Fl_Window * closecbwindow{};
+    Fl_Widget * closecbwindow{};
     std::unique_ptr<Fl_Widget_Tracker> closecbtracker;
     SbBool embedded{}, shelled{};
     std::string classname, widgetname, icontitle;

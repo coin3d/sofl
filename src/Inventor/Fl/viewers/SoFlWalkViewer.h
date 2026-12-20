@@ -48,7 +48,7 @@ class SOFL_DLL_API SoFlWalkViewer : public SoFlConstrainedViewer {
   SOFL_OBJECT_HEADER(SoFlWalkViewer, SoFlConstrainedViewer);
 
 public:
-  SoFlWalkViewer(Fl_Window* parent = NULL,
+  SoFlWalkViewer(Fl_Widget* parent = NULL,
                  const char * name = NULL,
                  SbBool embed = TRUE,
                  SoFlFullViewer::BuildFlag flag = BUILD_ALL,
@@ -63,7 +63,7 @@ public:
   virtual void resetToHomePosition(void);
 
 protected:
-  SoFlWalkViewer(Fl_Window* parent,
+  SoFlWalkViewer(Fl_Widget* parent,
                  const char * const name,
                  SbBool embed,
                  SoFlFullViewer::BuildFlag flag,
@@ -78,7 +78,7 @@ protected:
   virtual void setSeekMode(SbBool enable);
   virtual void actualRedraw(void);
   virtual void rightWheelMotion(float value);
-  virtual Fl_Window* buildLeftTrim(Fl_Window* parent);
+  virtual Fl_Widget* buildLeftTrim(Fl_Widget* parent);
   virtual void afterRealizeHook(void);
 
   // The extra thumb wheel of the left trim: moves the camera along the up

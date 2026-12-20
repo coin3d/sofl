@@ -1,4 +1,29 @@
-SoFl 0.11.1 (unreleased):
+SoFl 1.0.0 (unreleased):
+* new:
+  - SoFlLinuxJoystick: Linux joystick device (joydev API, as
+    SoXtLinuxJoystick), registered by the render area when the device
+    exists; SOFL_JOYSTICK_DEVICE selects the device (/dev/input/js0 by
+    default); CMake option HAVE_JOYSTICK_LINUX (ON)
+  - 6DOFEvents.h: the event numbers of the 6DOF devices (installed)
+* changed:
+  - The widget type of the API is Fl_Widget* instead of Fl_Window*
+    (ABI and source change), as QWidget* in SoQt: any FLTK widget can be
+    passed where SoFl takes a widget (e.g. an Fl_Button to
+    SoFlFullViewer::addAppPushButton()), and any Fl_Group can be the
+    parent of a component. SoFl::init() still builds an Fl_Window: use
+    as_window() to call the window methods on it
+  - SoFlSliderSet::updateLayout() is public, as in SoXt
+* bugfixes:
+  - A device that dispatched events to its handlers (invokeHandlers())
+    crashed the render area: the event handler took the render area for
+    its private part
+  - SoFlGLWidget: setBorder(TRUE) before the GL area was built was lost
+  - SoFlGLWidget: a mode the OpenGL driver does not support (stereo,
+    accumulation, stencil, alpha, multisampling, single buffer) is no
+    longer kept: a warning, and the getter returns FALSE; before the GL
+    area is built the unsupported optional modes are dropped;
+    getSampleBuffers() returns the requested number while multisampling
+    is on
 
 SoFl 0.11.0 (2026-12-19):
 * new:

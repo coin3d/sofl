@@ -40,7 +40,7 @@
 #include <Inventor/SbBasic.h>
 #include <Inventor/Fl/SoFlBasic.h>
 
-class Fl_Window;
+class Fl_Widget;
 
 typedef void SoFlSliderCB(void * closure, const char * title, float value);
 
@@ -61,8 +61,8 @@ public:
 
   // The widgets: a group with the title label, the slider and the numeric
   // field.
-  Fl_Window * buildWidget(Fl_Window * parent);
-  Fl_Window * getWidget(void) const;
+  Fl_Widget * buildWidget(Fl_Widget * parent);
+  Fl_Widget * getWidget(void) const;
 
   // Called when the user changes the value.
   void addCallback(SoFlSliderCB * callback, void * closure = NULL);

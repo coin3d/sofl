@@ -68,7 +68,7 @@ namespace {
     class MyComponent : public SoFlComponent {
     public:
         // make visible protected c'tor
-        explicit MyComponent(Fl_Window * const parent = nullptr,
+        explicit MyComponent(Fl_Widget * const parent = nullptr,
                              const char * const name = nullptr,
                              const SbBool embed = TRUE)
             : SoFlComponent(parent, name, embed) {
@@ -79,13 +79,13 @@ namespace {
 
         // give the component a base widget, as the real components do
         void build() {
-            Fl_Window * parent = this->getParentWidget();
+            Fl_Widget * parent = this->getParentWidget();
             Fl_Group * current = Fl_Group::current();
             Fl_Group::current(nullptr);
             auto * w = new Fl_Window(0, 0, 100, 100);
             w->end();
             Fl_Group::current(current);
-            if (parent) parent->add(w);
+            if (parent) parent->as_group()->add(w);
             this->setBaseWidget(w);
         }
 
@@ -134,7 +134,7 @@ BOOST_AUTO_TEST_CASE(shouldNotDeleteShellDeletedByTheApplication) {
     int calls = 0;
     component->setWindowCloseCallback(countCloseCallback, &calls);
 
-    Fl_Window * shell = component->getParentWidget();
+    Fl_Widget * shell = component->getParentWidget();
     BOOST_REQUIRE(shell != nullptr);
     delete shell;
     BOOST_CHECK_EQUAL(calls, 1);
@@ -157,7 +157,7 @@ BOOST_AUTO_TEST_CASE(shouldIgnoreDeletedChildren) {
 
     auto * child = new Fl_Window(0, 0, 10, 10);
     child->end();
-    component->getParentWidget()->add(child);
+    component->getParentWidget()->as_group()->add(child);
     delete child;
     BOOST_CHECK_EQUAL(calls, 0);
 
@@ -193,12 +193,12 @@ BOOST_AUTO_TEST_CASE(shouldShowOwnShell) {
     component->build();
     component->setSize(SbVec2s(200, 100));
     component->show();
-    BOOST_CHECK(component->getParentWidget()->shown());
+    BOOST_CHECK(component->getParentWidget()->as_window()->shown());
     BOOST_CHECK(component->getWidget()->visible());
     BOOST_CHECK(component->isVisible());
     holdForInspection();
     component->hide();
-    BOOST_CHECK(!component->getParentWidget()->shown());
+    BOOST_CHECK(!component->getParentWidget()->as_window()->shown());
     delete component;
     flush();
 }
@@ -260,7 +260,7 @@ BOOST_AUTO_TEST_CASE(shouldInvokeAndRemoveVisibilityCallbacks) {
 }
 
 BOOST_AUTO_TEST_CASE(shouldIgnoreSecondInit) {
-    Fl_Window * top = SoFl::getTopLevelWidget();
+    Fl_Widget * top = SoFl::getTopLevelWidget();
     int argc = 1;
     char name[] = "again";
     char * argv[] = { name, nullptr };

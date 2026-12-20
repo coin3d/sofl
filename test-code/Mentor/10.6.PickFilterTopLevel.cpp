@@ -87,7 +87,7 @@ int
 main(int argc, char *argv[])
 {
    // Initialization
-   Fl_Window* mainWindow = SoFl::init(argv[0]);
+   Fl_Widget* mainWindow = SoFl::init(argv[0]);
     
    // The data file is searched in the current directory (run the example
    // from test-code/data): without it a few top-level objects made of

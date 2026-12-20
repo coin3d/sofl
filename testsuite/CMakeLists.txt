@@ -22,9 +22,11 @@ find_package(Boost 1.48)
 # system libraries (fontconfig, X11, OpenGL drivers) never free: suppress
 # them, so that the tests report only the leaks of SoFl. Every add_test()
 # is followed by sofl_test_environment(<test>), also in the subdirectories.
-set(SOFL_TEST_ENVIRONMENT "")
+# SOFL_JOYSTICK_DEVICE: a joystick plugged into the test machine never takes
+# part in the tests (SoFlRenderArea registers it when it is realized).
+set(SOFL_TEST_ENVIRONMENT "SOFL_JOYSTICK_DEVICE=/nonexistent/sofl-test-joystick")
 if(SO${GUI}_SANITIZE_ADDRESS AND NOT MSVC)
-    set(SOFL_TEST_ENVIRONMENT
+    list(APPEND SOFL_TEST_ENVIRONMENT
         "LSAN_OPTIONS=suppressions=${CMAKE_CURRENT_SOURCE_DIR}/lsan.supp:print_suppressions=0")
 endif()
 function(sofl_test_environment test)
@@ -56,7 +58,7 @@ if(Boost_FOUND)
                    TestSoFlPrintDialog.cpp TestSoFlGraphEditor.cpp
                    TestSoFlSliderSet.cpp TestSoFlMaterialEditor.cpp
                    TestSoFlColorEditor.cpp TestSoFlMaterialList.cpp
-                   TestSoFlDirectionalLightEditor.cpp)
+                   TestSoFlDirectionalLightEditor.cpp TestSoFlGLWidget.cpp)
     target_compile_definitions(${TEST_NAME} PRIVATE -DSOFL_INTERNAL=1)
     # the print dialog test reads the PNG files it writes (Fl_PNG_Image)
     target_link_libraries(${TEST_NAME} ${SOFL_INTERNAL_LIBRARY} ${SOFL_FLTK_IMAGES_LIBRARIES})
@@ -141,6 +143,21 @@ if(TARGET doc_clipboard)
                      ENVIRONMENT "${SOFL_INTERACTIVE_ENVIRONMENT}")
     endif()
     sofl_test_environment(test_code_doc_clipboard)
+endif()
+
+# The GL widget on the X11 display of the interactive tests (Xvfb, Mesa
+# software driver): its OpenGL driver lacks some modes (stereo,
+# accumulation buffer), so the widget must drop them.
+if(TARGET test_sofl)
+    add_test(NAME test_sofl_glwidget_x11
+             COMMAND ${SOFL_INTERACTIVE_LAUNCHER}
+                     $<TARGET_FILE:test_sofl> --run_test=TestSoFlGLWidget)
+    set_tests_properties(test_sofl_glwidget_x11 PROPERTIES TIMEOUT 120)
+    if(SOFL_INTERACTIVE_ENVIRONMENT)
+        set_property(TEST test_sofl_glwidget_x11 APPEND PROPERTY
+                     ENVIRONMENT "${SOFL_INTERACTIVE_ENVIRONMENT}")
+    endif()
+    sofl_test_environment(test_sofl_glwidget_x11)
 endif()
 
 foreach(viewer examiner plane examiner-shell)

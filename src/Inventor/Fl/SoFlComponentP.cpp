@@ -136,7 +136,7 @@ SoFlComponentP::shellDestroyed()
 #undef PUBLIC
 
 void
-SoFlComponentP::installCloseCallback(Fl_Window * shell)
+SoFlComponentP::installCloseCallback(Fl_Widget * shell)
 {
     if (!shell) return;
     shell->callback(SoFlComponentP::windowCloseCB, this);
@@ -149,7 +149,8 @@ SoFlComponentP::installCloseCallback(Fl_Window * shell)
 bool
 SoFlComponentP::fillsParent() const
 {
-    Fl_Window * parent = this->parentWindow();
+    Fl_Widget * parentwidget = this->parentWindow();
+    Fl_Group * parent = parentwidget ? parentwidget->as_group() : nullptr;
     return parent && this->widget &&
            parent != this->widget &&
            parent->children() == 1 &&

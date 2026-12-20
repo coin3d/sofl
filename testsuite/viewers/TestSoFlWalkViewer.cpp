@@ -67,7 +67,8 @@ void pump(double seconds = 0.5) {
 
 // The first widget below group with this label.
 Fl_Widget *
-findLabel(Fl_Group * group, const char * label) {
+findLabel(Fl_Widget * widget, const char * label) {
+    Fl_Group * group = widget->as_group();
     for (int i = 0; i < group->children(); i++) {
         Fl_Widget * w = group->child(i);
         if (w->label() && !std::strcmp(w->label(), label)) return w;
@@ -81,7 +82,7 @@ findLabel(Fl_Group * group, const char * label) {
 // are given as the GL area would give them.
 class WalkViewer : public SoFlWalkViewer {
 public:
-    explicit WalkViewer(Fl_Window * parent = NULL) : SoFlWalkViewer(parent) {}
+    explicit WalkViewer(Fl_Widget * parent = NULL) : SoFlWalkViewer(parent) {}
     using SoFlWalkViewer::getGLSize;
     using SoFlWalkViewer::processSoEvent;
     using SoFlWalkViewer::heightWheelMotion;
@@ -188,7 +189,7 @@ BOOST_AUTO_TEST_CASE(shouldCreateViewerInOwnWindow) {
     BOOST_CHECK(viewer->isViewing());
     BOOST_CHECK(viewer->getUpDirection() == SbVec3f(0, 1, 0));
 
-    Fl_Window * widget = viewer->getWidget();
+    Fl_Widget * widget = viewer->getWidget();
     BOOST_REQUIRE(widget != NULL);
     // the "Height" wheel above the "Tilt" wheel
     BOOST_CHECK(findLabel(widget, "height thumb wheel") != NULL);
@@ -197,7 +198,7 @@ BOOST_AUTO_TEST_CASE(shouldCreateViewerInOwnWindow) {
 
     viewer->show();
     pump(0.2);
-    Fl_Window * shell = viewer->getShellWidget();
+    Fl_Widget * shell = viewer->getShellWidget();
     BOOST_REQUIRE(shell != NULL);
     BOOST_CHECK_EQUAL(std::string(shell->label()), "Walk Viewer");
     delete viewer;

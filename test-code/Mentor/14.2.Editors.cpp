@@ -76,7 +76,7 @@ int
 main(int , char **argv)
 {
    // Initialize Inventor and FLTK
-   Fl_Window * myWindow = SoFl::init(argv[0]);
+   Fl_Widget * myWindow = SoFl::init(argv[0]);
    SoSceneKit *myScene = new SoSceneKit;
    myScene->ref();
 

@@ -50,7 +50,7 @@
 
 int main(int argc, char **argv) {
 
-    Fl_Window* window = SoFl::init("SoFl Split Example");
+    Fl_Window * window = SoFl::init("SoFl Split Example")->as_window();
     window->size(800, 600);
 
     Fl_Tile* tile = new Fl_Tile(0, 0, 800, 600);

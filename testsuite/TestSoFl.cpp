@@ -68,7 +68,7 @@ BOOST_AUTO_TEST_CASE(shouldVerifyVersion) {
 
 BOOST_AUTO_TEST_CASE(shouldReturnTopLevelWidget) {
     // SoFl::init() in TestSuiteMain builds the main window.
-    Fl_Window* top = SoFl::getTopLevelWidget();
+    Fl_Widget* top = SoFl::getTopLevelWidget();
     BOOST_CHECK(top != nullptr);
     BOOST_CHECK(SoFl::getShellWidget(top) == top);
 }
