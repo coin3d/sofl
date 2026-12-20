@@ -174,27 +174,22 @@ jobs:
   # state, but its failure does not fail the workflow.
   macos-build:
     name: macOS · shared (experimental)
-    runs-on: macos-15-intel  # the Coin CI build for macOS is x86_64
+    runs-on: macos-latest  # Apple Silicon
     continue-on-error: true
-    env:
-      DOWNLOAD_FILE_COIN: coin-latest-macos-sonoma-clang15-x64.tar.gz
     steps:
       - name: Checkout repository
         uses: actions/checkout@v7
         with:
           submodules: recursive
+      # No arm64 Coin in the CI-builds release: Coin of Homebrew (coin3d).
       - name: Install dependencies
-        run: brew install boost ninja
+        run: brew install coin3d boost ninja
       # The Homebrew FLTK has no CMake package files: build it from source.
       - name: Set up FLTK
         id: fltk
         uses: ./.github/actions/setup-fltk
-      - name: Download Coin
-        run: |
-          mkdir -p cmake_download_dir
-          curl -fsSL -o "$DOWNLOAD_FILE_COIN" "$COIN_RELEASE_URL/$DOWNLOAD_FILE_COIN"
-          tar xzf "$DOWNLOAD_FILE_COIN" -C cmake_download_dir
-          echo "SOFL_CI_PREFIX_PATH=${{ github.workspace }}/cmake_download_dir/Coin3D;${{ steps.fltk.outputs.prefix }};$(brew --prefix)" >> "$GITHUB_ENV"
+      - name: Set the prefix path
+        run: echo "SOFL_CI_PREFIX_PATH=${{ steps.fltk.outputs.prefix }};$(brew --prefix)" >> "$GITHUB_ENV"
       - name: Build and test
         run: .github/scripts/build-and-test.sh ON
       - name: Create Artifacts
